@@ -13,7 +13,9 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-`homological-observability` is a general-purpose, open-source research toolkit for studying homological observability. With your own network and detector model, you can identify which cycles remain hidden, infer accumulated counts from noisy records, and compare sensors or sampling schedules for your next measurement.
+This is a **general-purpose research toolkit for homological observability**.
+
+With your own network and detector model, you can identify which cycles remain hidden, infer accumulated counts from noisy records, and compare sensors or sampling schedules for your next measurement.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
 > *Stochastic Histories at Finite Temporal Resolution: Homological Observability
@@ -32,16 +34,16 @@ A detector can read the same state twice even though the system has completed a 
 **How fast must I sample to recover an integer winding?**<br>
 [Find the sampling threshold](#analyze-your-own-network), [compare counters](#compare-counter-configurations), or [compute recovery at critical sampling](docs/CRITICAL_EXPERIMENT.md).
 
-**Do my readouts determine the target count?**<br>
+**Do my readouts determine the target count?** *(extended in 2.3)*<br>
 Find [indistinguishable histories](docs/TARGET_TASKS.md#use-your-own-target) before fitting rates, [selecting channel sensors](docs/TARGET_TASKS.md#distinguish-parallel-physical-events), or [training a predictor](docs/SCIENTIFIC_ML.md).
 
-**Which counts fit this noisy record?**<br>
+**Which counts fit this noisy record?** *(new in 2.3)*<br>
 [Estimate the most likely count](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) and the probability that this choice is wrong.
 
-**For the next run, should I change the sensor or add a frame?**<br>
+**For the next run, should I change the sensor or add a frame?** *(new in 2.3)*<br>
 Compare the expected errors for [two sensors on an electron island](#which-sensor-wins-depends-on-your-target) or [six possible frame times](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
 
-**Can I use my own data and models?**<br>
+**Can I use my own data and models?** *(new in 2.3)*<br>
 Import [a measurement table](docs/AGENT_GUIDE.md#import-your-own-measurement-table) or [a fitted matrix or generator](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), then [save and replay the analysis](docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay).
 
 <a id="physical-interpretation"></a>
