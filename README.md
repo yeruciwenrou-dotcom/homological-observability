@@ -13,83 +13,14 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-`homological-observability` is a **general-purpose open-source research package for homological observability** in continuous-time Markov jump processes. It brings exact integer analysis and finite-time inference to your own networks, calibrated detectors, and measurement tables.
+`homological-observability` is a **general-purpose open-source research package for diagnosing hidden cycle histories, inferring counts from noisy records, and designing measurements** in continuous-time Markov jump processes—built for your own networks, calibrated detectors, and experimental tables.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
 > *Stochastic Histories at Finite Temporal Resolution: Homological Observability
 > and Information Phase Diagrams in Markov Jump Processes*.<br>
 > [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-**[Research questions](#research-questions)** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback) &ensp;**[Quick start](#quick-start)** · [Install](#install) · [Python API](#python-api)
-
-<a id="physical-interpretation"></a>
-
-## Physical interpretation
-
-<a id="continuous-time-evolution-meets-finite-physical-access"></a>
-
-Suppose a detector on a three-state ring records A and then B. The system could have jumped directly from A to B or reached B by way of C. Even exact transition rates leave both routes possible.
-
-<p align="center">
-  <img src="docs/snapshot_ambiguity.svg" width="584" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">
-</p>
-
-The two routes have the same endpoints. Follow the direct route and return along the other: the resulting loop is precisely the difference in their cycle histories.
-
-**Now take two readings one second apart, both at A.** With rate 1 s⁻¹ along each directed edge, the probability that this trajectory accumulated nonzero net winding is **15.83%**. At detailed balance the mean current vanishes, yet a particular trajectory can wind. Even exact knowledge of the rates leaves that uncertainty: the readings themselves must be produced by a physical measurement with finite time resolution.
-
-<a id="integer-homology-separates-what-real-rank-and-scalar-thresholds-miss"></a>
-
-### What changes as the observation gets longer?
-
-A longer observation supplies more snapshots while also lengthening the history
-to recover. Even a rare detour has many opportunities to occur over a long run,
-raising a sharp scaling question: how fast must the sampling interval shrink to
-keep pace with the growing history?
-
-**The [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) establishes an information phase diagram, sharp sampling
-thresholds, and critical conditional laws for recovering accumulated cycle
-histories.** Its asymptotic theorems apply to a known, fixed generator on a
-finite, connected simple graph with positive bidirectional rates, stationary
-preparation, regular noiseless snapshots, and exact integer counters.
-
-If the first hidden layer is $m$, its cumulative exposure scales as $T\delta^{m-1}$ over observation time $T$ with snapshot spacing $\delta$. Changing the sampling scale changes the growth of residual history entropy; its slopes reveal how many independent hidden directions enter at each layer.
-
-- **Same rank and threshold, different critical recovery.** On unit-rate
-  symmetric rings at the shared critical scale $T\delta \to 1$ with snapshots
-  alone, optimal mean integer-winding recovery is **46.58% on a three-state
-  ring** versus **67.37% on a four-state ring**. Opposite-vertex snapshots on
-  the four-cycle announce when a route choice occurred, whereas triangle
-  detours hide inside ordinary adjacent jumps.
-- **Torsion invisible to real rank.** In the 35-state
-  [critical experiment](docs/CRITICAL_EXPERIMENT.md) at $\theta = 1/2$,
-  averaging over opportunity counts and readouts gives joint recovery of
-  **54.56%** with no auxiliary counter, **55.87%** with free winding alone, and
-  **97.66%** with torsion parity alone. The hidden integer lattices are free;
-  their successive quotients can contain finite-order factors that ordinary
-  real rank misses completely.
-- **Counters reshape both thresholds and hidden directions.** On the
-  [wedge of a triangle and five-cycle](docs/END_TO_END_EXAMPLE.md), adding the
-  weighted readout $2n_3 + n_5$ changes the limiting probability of exact recovery at $\delta = T^{-3/4}$ from $0$ to $1$ as $T$ tends to infinity. In the [bridge study](#compare-counter-configurations),
-  two counters can tie on every scalar summary while each hides an integer
-  cycle the other detects.
-
-<a id="from-ideal-thresholds-to-parallel-channels-and-calibrated-experiments"></a>
-
-### What can a charge detector distinguish?
-
-On a two-contact island, an electron can enter
-an island from the source and leave through the drain, or travel in reverse—producing
-the same empty–filled–empty charge trace and a single source click while
-transferring opposite net charge. The software carries the same
-history-recovery question from asymptotic phase diagrams to finite experiments
-with directed parallel channels, explicit preparations, prescribed irregular
-noisy frames, and multiple candidate rate models. Given one record, you can
-infer the accumulated count and test decision sensitivity; before the next run,
-you can quantify how much an extra frame or counter would change the expected error.
-
-See [Scope and interpretation](#scope-and-interpretation) for result meanings
-and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
+[Research questions](#research-questions) · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · [Install](#install) · [Quick start](#quick-start) · [Python API](#python-api) · [Docs](#documentation-and-feedback)
 
 <a id="research-tasks"></a>
 <a id="choose-a-task"></a>
@@ -97,44 +28,94 @@ and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
 
 ## Research questions
 
-**Hidden cycles.** Find which integer cycles the snapshots miss. On finite, connected simple graphs, compute the sampling thresholds under the [paper’s assumptions](docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates).
-
-**Target and sensor choice.** Determine whether a graph readout fixes a target, or which parallel single events a sensor can distinguish. Inspect two histories that agree on the observations.
-
-**One recorded trajectory.** Infer an accumulated count from calibrated detector frames. Change the target or the cost of a missed event on those same readings.
-
-**The next experiment.** Compare an extra frame with an extra counter before acquiring another trajectory. Save a finite-record analysis or protocol comparison and replay it on another machine.
-
-| Question | Where to investigate |
+| Question | Start here |
 | --- | --- |
 | Which cycles stay hidden as sampling changes? | [Analyze a network](#analyze-your-own-network) · [Compare counters](#compare-counter-configurations) |
 | Can two histories give the same readout but different target counts? | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
 | Which counts fit this recorded trajectory? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy frames](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
-| Would another frame or a different counter reduce error on the next run? | [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| Would another frame or a different counter lower error on the next run? | [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
 | Which winding or parity values fit a critical observation? | [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
 | Do my features determine a prediction target? | [Scientific ML](#target-analysis-and-scientific-ml) |
 
-To work with your own measurements, [import a table and replay the analysis](docs/AGENT_GUIDE.md). To check the paper’s calculations, [reproduce the reference results](#reproduce-the-paper-evidence).
+To work with your own measurements, [import a table and replay the analysis](docs/AGENT_GUIDE.md). To verify the paper's calculations, [reproduce the frozen reference results](#reproduce-the-paper-evidence).
 
 <a id="new-in-23"></a>
 
 ## New in 2.3 (release candidate)
 
-**The best sensor depends on the history you want to recover.** On a two-contact electron island, an electron can enter at one contact and leave at the other. A charge detector sees the island fill and empty in either direction. For a newly prepared trial, how often would each recording scheme give the wrong drain count?
+While earlier releases focused on ideal noiseless snapshots, **version 2.3 makes homological observability practical for realistic, noisy experiments**—supporting directed parallel channels, irregular or missing frames, per-frame detector likelihoods, piecewise-constant rates, finite-efficiency counters with Poisson dark counts, and candidate-model uncertainty.
 
-| Readout | Net transfer | Crossings |
-| --- | ---: | ---: |
-| Charge alone | 16.58% | 17.27% |
-| + total source clicks | 1.55% | **1.08%** |
-| + signed source current | **0%** | 1.65% |
+**The best sensor depends on the history you want to recover.** On a two-contact electron island, an electron can enter at one contact and leave at the other, while a charge detector only sees the island fill and empty. For a newly prepared trial, how often does each recording scheme give the wrong drain count?
 
-*Each sensor is added separately to the same charge readout. Expected wrong-count probabilities are for the [unit-rate island model](docs/TWO_CONTACT.md), with known initial charge and ideal charge frames at 0.1 and 0.2 s.* Given the final charge, an exact signed source count fixes net drain transfer by charge conservation. For total activity, crossings in either direction add up; total clicks then give the lower error.
+| Target at the drain | Charge only | + total source clicks | + signed source current |
+| --- | ---: | ---: | ---: |
+| Net transfer | 16.58% | 1.55% | **0%** |
+| Total crossings | 17.27% | **1.08%** | 1.65% |
 
-**A different decision on the same record.** Use a calibrated noisy detector to infer a channel count. Keep the measured frames and change the loss for missing a nonzero count.
+*Expected wrong-count probabilities in the [unit-rate island model](docs/TWO_CONTACT.md), with known initial charge and ideal charge frames at 0.1 and 0.2 s.* Given the final charge, an exact signed source count fixes net drain transfer by charge conservation. For total activity, crossings in either direction add up; total clicks then give the lower error.
 
-**A different time for the next measurement.** In a double-dot model, compare six candidate times for a third frame alongside the 10 and 20 ms readings. For the question “was the net count nonzero?”, 5 ms gives the lowest expected loss at equal costs. When a miss costs five times a false alarm, 15 ms wins. [Reproduce the six-time comparison](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
+**A different decision on the same record.** Use a calibrated noisy detector to infer a channel count. Keep the measured frames fixed and change the target or the loss for missing a nonzero count.
+
+**A different time for the next measurement.** In a double-dot model, compare six candidate times for a third frame alongside the 10 and 20 ms readings. For the question "was the net count nonzero?", 5 ms gives the lowest expected loss at equal costs. When missing a nonzero count costs five times a false alarm, 15 ms wins. [Reproduce the six-time comparison](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
+
+**A lower barrier to modeling your own data.** Import raw CSV or NumPy tables with `onboard` to inspect measured displacements immediately and emit an editable `posterior_request` draft alongside a structured `missing_inputs` calibration checklist, import upstream fitted transition matrices or generators directly, or pair `--save-template` and the 22 versioned JSON schemas with an AI assistant and verify every run with `replay`.
 
 [Full changelog](CHANGELOG.md)
+
+<a id="physical-interpretation"></a>
+
+## Physical interpretation
+
+<a id="continuous-time-evolution-meets-finite-physical-access"></a>
+
+**Knowing the dynamical law does not tell you which history actually occurred.**
+Transition rates govern the probability of each path, yet even with exact rates and noiseless snapshots, a finite-time record maps distinct trajectories onto the same observation. Suppose a detector on a three-state ring records A and then B: the system could have jumped directly from A to B or detoured through C.
+
+![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](docs/snapshot_ambiguity.svg)
+
+Because both routes share the same endpoints, following one and returning along the other closes a loop—precisely the difference between their cycle histories. Across many sampling intervals these missed differences add as integers, so the first integer homology of the network emerges directly from finite temporal access rather than from an arbitrary choice of coordinates.
+
+**Now take two readings one second apart, both at A.** With unit rate 1 s⁻¹ along every directed edge, there is still a **15.83%** chance that this single trajectory accumulated nonzero net winding. At thermal equilibrium under detailed balance, mean currents and steady-state entropy production both vanish—yet individual trajectories still wind, and finite temporal resolution still hides them. Homological observability does not require nonequilibrium driving or dissipation.
+
+<a id="integer-homology-separates-what-real-rank-and-scalar-thresholds-miss"></a>
+<a id="what-changes-as-the-observation-gets-longer"></a>
+
+### Growing histories, sharp thresholds, and integer homology
+
+In ordinary parameter estimation, longer observation simply supplies more data. Here, longer observation also lengthens the history to recover, creating more windows in which rare detours can occur. Taking the sampling interval $\delta \to 0$ is therefore not enough: **resolution must sharpen fast enough to keep pace with the growing history.**
+
+To let this exact structure stand out cleanly, the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) analyzes a minimal idealized model (fixed bidirectional graph with known rates, regular noiseless snapshots, and exact integer counters). Finite sampling neither alters the underlying graph nor erases the realized trajectory; instead, it induces a hierarchy of distinguishable history sectors governed by the cumulative exposure $T\delta^{m-1}$ of the earliest hidden cycle layer $m$. As $T\delta^{m-1}$ crosses from $0$ through a finite critical constant to $\infty$, the recovery problem passes sharply from asymptotic exact recovery, through a universal critical posterior law, to supercritical diffusion where residual history entropy grows logarithmically and exact integer recovery fails. Slopes of that entropy curve reveal how many independent hidden directions enter at each scale.
+
+Because physical counts are integers, real linear rank misses essential structure that still controls recovery:
+
+- **Same rank and threshold, different critical recovery.** On unit-rate
+  symmetric rings at the shared critical scale $T\delta \to 1$ with snapshots
+  alone, optimal mean integer-winding recovery is **46.58% on a three-state
+  ring** versus **67.37% on a four-state ring**: opposite-vertex snapshots on
+  the four-cycle signal that a route choice occurred, whereas triangle detours
+  hide inside ordinary adjacent jumps.
+- **Torsion invisible to real rank.** In the 35-state
+  [critical experiment](docs/CRITICAL_EXPERIMENT.md) at $\theta = 1/2$, joint
+  recovery is **54.56%** with no auxiliary counter and rises only to **55.87%**
+  with free winding alone, yet jumps to **97.66%** with **torsion parity**
+  alone—a finite-order quotient factor that ordinary real rank cannot see.
+- **Counters reshape thresholds and hidden directions.** On the
+  [wedge of a triangle and five-cycle](docs/END_TO_END_EXAMPLE.md), adding the
+  weighted readout $2n_3 + n_5$ flips asymptotic exact recovery at
+  $\delta = T^{-3/4}$ from $0$ to $1$. In the
+  [bridge study](#compare-counter-configurations), two counters can tie on every
+  scalar summary while each hides an integer cycle the other resolves.
+
+<a id="from-ideal-thresholds-to-parallel-channels-and-calibrated-experiments"></a>
+<a id="what-can-a-charge-detector-distinguish"></a>
+
+### From minimal ideal models to realistic noisy experiments
+
+The paper's minimal model isolates the exact topological mechanism in an idealized limit. Real experiments introduce two further physical sources of ambiguity: **parallel physical channels** that produce the same visible state transition (such as source-to-drain versus drain-to-source tunneling across a single-electron island, or an ATP-driven motor step versus a thermal slip), and **finite-bandwidth, noisy, or irregularly timed detectors**. Both fold distinct trajectories into the same physical record in the same fundamental way.
+
+**Version 2.3 brings this homological history-recovery framework out of the idealized theoretical model and directly into realistic, noisy experiments**—turning it into a practical tool for inferring hidden counts from real recordings and deciding which frame or sensor improves the next measurement.
+
+See [Scope and interpretation](#scope-and-interpretation) for exact theorem assumptions and solver guarantees, and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical boundaries.
 
 ## Install
 
@@ -240,10 +221,11 @@ homological-observability design --example parallel-channel --output-dir motor-d
 
 ### Use your own measurements
 
-For a CSV of detector readings or trajectories, [map its columns, units, and
-calibration](docs/AGENT_GUIDE.md) with `onboard`. To start directly from state
-snapshots, export the three-state ring template, edit it for your model, run
-into a fresh directory, and verify the archive:
+Starting from raw experimental data no longer requires writing a full model JSON by hand:
+
+- **Import a raw CSV or NumPy table with `onboard`.** Even before transition rates or detector calibration are known, a position trace yields the measured displacement and, if requested, a plateau fit. Set the goal to `physical_count` to obtain an editable `posterior_request` draft and a `missing_inputs` checklist for the channel model and calibration.
+- **Reuse an upstream fitted model.** Already have a fitted transition matrix or generator from another tool? Import it with its state labels and time units. For a physical channel count, supply the channel identities and their count increments separately.
+- **Edit templates manually or with an AI assistant.** Export any bundled template with `--save-template`, edit it yourself or pass your table and the package's versioned JSON schemas to an AI assistant using the [table import and agent guide](docs/AGENT_GUIDE.md), then run into a fresh directory and verify with `replay`:
 
 ```sh
 homological-observability posterior --example triangle --save-template my-ring.json
@@ -257,15 +239,18 @@ for input fields, numerical precision, and protocol comparisons.
 
 ## Worked examples across domains
 
-These examples show how to formulate cumulative-count questions on finite-state jump networks. The origin of the data determines what each example can establish. [Data sources and licenses](docs/DATA_SOURCES.md)
+The package applies to any finite-state Markov jump network with cumulative
+integer targets. These worked examples span active matter, mesoscopic
+transport, single-molecule biophysics, and scientific ML; the origin of the data
+determines what each example can establish. [Data sources and licenses](docs/DATA_SOURCES.md)
 
 | System | What can be recovered or tested? |
 | --- | --- |
 | [Air-table spinners](docs/FINITE_RECORDS.md#real-spinner-recordings) | Compare a predicted benefit with the change observed on held-out rotor recordings. Results below. |
 | [Double dot](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Two-contact island](docs/TWO_CONTACT.md) | The double dot uses [published rates](https://doi.org/10.1103/PhysRevLett.122.230602) and simulated detector frames. The island uses illustrative unit rates and ideal charge readings. |
-| [MINFLUX kinesin](docs/AGENT_GUIDE.md) · [Six-state motor](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) | The measured trace retains 331 localizations from 1,202 source rows. In a separate six-state model, endpoints 1 and 4 and two zero net counts (mechanical and one chemical edge) determine one net ATP hydrolysis. |
+| [MINFLUX kinesin](docs/AGENT_GUIDE.md) · [Six-state motor](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) | Onboard a real single-molecule trace (331 localizations from 1,202 source rows) to examine mechanical displacement without fabricating hidden chemical channels. In a separate six-state model, endpoints 1 and 4 and two zero net counts (mechanical and one chemical edge) determine one net ATP hydrolysis. |
 | [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) | Bound a posterior for hypothetical observations on a published rotary mechanism with 972 states and 8,856 directed channels. |
-| [Flashing ratchet](docs/SCIENTIFIC_ML.md) · [35-state graph](docs/CRITICAL_EXPERIMENT.md) | Test whether a predictor’s inputs determine its target, or how much a parity readout improves critical recovery. |
+| [Flashing ratchet](docs/SCIENTIFIC_ML.md) · [35-state graph](docs/CRITICAL_EXPERIMENT.md) | Test whether a predictor's inputs determine its target, or how much a parity readout improves critical recovery. |
 
 ### Does one more frame help on real rotor recordings?
 
@@ -494,16 +479,19 @@ certificates are exact on their reported scope. Long-time sampling thresholds
 and entropy coefficients apply under the paper's asymptotic assumptions (a
 known, fixed generator on a finite connected simple graph, positive
 bidirectional rates, stationary preparation, regular noiseless snapshots, and
-exact integer readouts).
+exact integer readouts). At critical sampling, the limiting experiment has a common
+form. Its conditional probabilities depend on the network, rates and readout.
+The logarithmic entropy slopes refer to power-law sampling in observation time.
 
 On a regular noiseless grid, `posterior` conditions on the first state and
 estimates one scalar integer target at effective joint target-and-counter rank
 one or two (determined targets decode at any rank). For finite marked records,
 specify directed physical channels, preparation, and a detector model;
-prescribed irregular frames, frame likelihoods, piecewise-constant rates, and
-multiple candidate rate models are supported, and unit-mark ideal-mask models
-also admit an outward Fourier enclosure. Estimating an unknown graph or fitting
-transition rates from raw data belongs upstream; see
+prescribed irregular or missing frames, per-frame likelihoods,
+piecewise-constant rates, finite-efficiency and Poisson dark-count counters,
+and multiple candidate rate models are supported, and unit-mark ideal-mask
+models also admit an outward Fourier enclosure. Estimating an unknown graph or
+fitting transition rates from raw data belongs upstream; see
 [scientific scope](docs/SCIENTIFIC_SCOPE.md) and the [paper map](PAPER_MAP.md).
 
 ### Exact sampling requests
@@ -608,7 +596,9 @@ your work uses both, cite them separately.
 
 ### Paper
 
-[Archived paper and version DOI](https://doi.org/10.5281/zenodo.23424849).
+> Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026). *Stochastic Histories at Finite
+> Temporal Resolution: Homological Observability and Information Phase Diagrams
+> in Markov Jump Processes*. Zenodo. https://doi.org/10.5281/zenodo.23424849
 
 <details>
 <summary>Copy the paper citation as BibTeX</summary>

@@ -77,11 +77,11 @@ Simple cycles of length at most four include the triangle but not the
 five-cycle. Therefore
 
 $$
-\begin{gathered}
-L_2=\langle e_3\rangle, \\
-\pi(L_2)=2\mathbb Z, \\
+L_2=\langle e_3\rangle,
+\qquad
+\pi(L_2)=2\mathbb Z,
+\qquad
 K_2=L_2\cap\ker\pi=0.
-\end{gathered}
 $$
 
 Relative to the zero previous layer, the exposure and visible quotients each
@@ -93,10 +93,9 @@ integer scale is necessary for detecting what changes at the next layer.
 At length bound six, the five-cycle becomes available:
 
 $$
-\begin{gathered}
-L_3=\langle e_3,e_5\rangle=\mathbb Z^2, \\
+L_3=\langle e_3,e_5\rangle=\mathbb Z^2,
+\qquad
 \pi(L_3)=\langle2,1\rangle=\mathbb Z,
-\end{gathered}
 $$
 
 and
@@ -108,11 +107,11 @@ $$
 The three graded quotients are
 
 $$
-\begin{gathered}
-\frac{L_3}{L_2}\cong\mathbb Z, \\
-\frac{\pi(L_3)}{\pi(L_2)}\cong\mathbb Z/2\mathbb Z, \\
+\frac{L_3}{L_2}\cong\mathbb Z,
+\qquad
+\frac{\pi(L_3)}{\pi(L_2)}\cong\mathbb Z/2\mathbb Z,
+\qquad
 \frac{K_3}{K_2}\cong\mathbb Z.
-\end{gathered}
 $$
 
 ### Why real rank is insufficient

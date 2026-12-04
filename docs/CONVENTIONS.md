@@ -102,10 +102,9 @@ complete catalogue. Exceeding this limit stops the filtration with `LIMIT_REACHE
 The two readout-dependent filtrations are
 
 $$
-\begin{gathered}
-\pi(L_m)\subseteq\mathbb Z^q, \\
+\pi(L_m)\subseteq\mathbb Z^q,
+\qquad
 K_m=L_m\cap\ker\pi\subseteq\Lambda.
-\end{gathered}
 $$
 
 The visible image records exposed information retained by the readout. The
@@ -134,11 +133,9 @@ free rank.
 The graded free ranks obey
 
 $$
-\begin{gathered}
-\mathrm{rank}\frac{L_m}{L_{m-1}}= \\
+\mathrm{rank}\frac{L_m}{L_{m-1}} =
 \mathrm{rank}\frac{\pi(L_m)}{\pi(L_{m-1})} +
 \mathrm{rank}\frac{K_m}{K_{m-1}}.
-\end{gathered}
 $$
 
 Smith factors retain the torsion information alongside this rank identity.

@@ -8,10 +8,12 @@ together.
 
 Choose the example that matches your starting material.
 
-- **Time and position measurements.** Import the MINFLUX example to inspect endpoint and plateau displacements, units and source.
-- **Directed mechanisms and candidate counters.** Compare two realizable histories and their ATP counts in the parallel-channel example.
-- **A calibrated mechanism and detector readings.** Inspect candidate evidence, the combined integer posterior and the decision in the noisy double-dot example.
-- **A critical catalogue.** Call `critical_request_from_catalogue(catalogue)` in Python to retain the named group coordinates, original endpoint types and readout map.
+| Materials in hand | First command or Python function | Read first |
+| --- | --- | --- |
+| Directed mechanisms, a target and candidate counters | `homological-observability target --example parallel-channel --output-dir motor` | The two realizable histories and their different ATP counts |
+| A mechanism and actual instrument symbols | `homological-observability posterior --example noisy-double-dot --output-dir electron` | Candidate evidence, the combined integer posterior and decision |
+| Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
+| A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
 
 ```sh
 homological-observability onboard --example minflux --output-dir motion

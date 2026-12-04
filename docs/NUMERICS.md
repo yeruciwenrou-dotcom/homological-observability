@@ -21,10 +21,8 @@ both vectors have the same $\mathrm{Bin}(k,1/2)$ split. Summing absolute
 differences on the disjoint total-count supports gives
 
 $$
-\begin{gathered}
-\mathrm{TV}\bigl((A,B),(A_\infty,B_\infty)\bigr) \\
+\mathrm{TV}\bigl((A,B),(A_\infty,B_\infty)\bigr)
 =\mathrm{TV}\bigl(\mathrm{Bin}(N,2q),\mathrm{Pois}(2\lambda)\bigr).
-\end{gathered}
 $$
 
 `tv_c3_count_vector` evaluates this one-dimensional distance through total

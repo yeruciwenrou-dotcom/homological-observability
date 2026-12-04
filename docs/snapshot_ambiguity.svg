@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="536" height="230" viewBox="0 0 460 198" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="198" viewBox="0 0 460 198" role="img" aria-labelledby="title desc">
   <title id="title">Two paths, the same snapshots</title>
   <desc id="desc">On the three-state ring the direct path A to B and the path A through C to B give identical readings. Following one path and returning along the other gives one complete cycle.</desc>
   <defs>
@@ -7,7 +7,7 @@
   </defs>
   <rect width="460" height="198" rx="8" fill="#f6f8fa"/>
   <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#172b3a">
-    <g font-size="21" font-weight="600">
+    <g font-size="18" font-weight="600">
       <text x="116" y="28">One jump</text><text x="344" y="28">Two jumps</text>
     </g>
     <g fill="none" stroke="#a6b3bf" stroke-width="2">
@@ -25,7 +25,9 @@
     <g font-size="22">
       <text x="45" y="138">A</text><text x="116" y="73">C</text><text x="187" y="138">B</text>
       <text x="273" y="138">A</text><text x="344" y="73">C</text><text x="415" y="138">B</text>
-      <text x="230" y="180">Both records: A, then B</text>
+    </g>
+    <g font-size="16">
+      <text x="230" y="179">Same snapshots: A, then B. Cycle counts differ by one.</text>
     </g>
   </g>
 </svg>

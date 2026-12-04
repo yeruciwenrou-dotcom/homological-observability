@@ -18,11 +18,10 @@ write $P:H\to\mathbb{Z}^k$ for fixed readouts and $F:H\to\mathbb{Z}^q$ for the t
 All targets are determined by $P$ on the full cycle group exactly when
 
 ```math
-\begin{gathered}
-\ker_{\mathbb{Z}}P\subseteq\ker_{\mathbb{Z}}F \\
-\Longleftrightarrow\quad \mathrm{rank}_{\mathbb{Q}}P=
+\ker_{\mathbb{Z}}P\subseteq\ker_{\mathbb{Z}}F
+\quad\Longleftrightarrow\quad
+\mathrm{rank}_{\mathbb{Q}}P=
 \mathrm{rank}_{\mathbb{Q}}\begin{bmatrix}P\\F\end{bmatrix}.
-\end{gathered}
 ```
 
 For the forward direction, every rational vector in $\ker P$ becomes an integer
@@ -54,11 +53,7 @@ path with the same boundary. Then $x-h=Bc$ for a unique integer $c$. For raw coc
 matrices $A$ and $G$, the evaluator uses
 
 $$
-\begin{gathered}
-p'=Ax-Ah=Pc, \\
-Gx=D p'+Gh, \\
-P=AB,\ F=GB.
-\end{gathered}
+p'=Ax-Ah=Pc,\qquad Gx=D p'+Gh,\qquad P=AB,\ F=GB.
 $$
 
 Known endpoints therefore determine pure-gradient targets, whose cycle
@@ -102,11 +97,8 @@ Use the paper's integer exposure filtration $L_m$. The existing backend construc
 it from simple cycles of length at most $2m$. Define
 
 $$
-\begin{gathered}
-K_P^m=L_m\cap\ker P, \\
-K_{P,F}^m=L_m\cap\ker P\cap\ker F, \\
-M_m=F(K_P^m).
-\end{gathered}
+K_P^m=L_m\cap\ker P,\qquad
+K_{P,F}^m=L_m\cap\ker P\cap\ker F,\qquad M_m=F(K_P^m).
 $$
 
 Restriction of $F$ gives a short exact sequence
@@ -119,10 +111,8 @@ Ranks therefore add at each $m$. Nested $L_m$ imply nested $K_P^m$ and $M_m$,
 so the graded target rank
 
 $$
-\begin{gathered}
-g_m=\mathrm{rank}M_m-\mathrm{rank}M_{m-1} \\
+g_m=\mathrm{rank}M_m-\mathrm{rank}M_{m-1}
 =r_P^m-r_{P,F}^m\geq0
-\end{gathered}
 $$
 
 is nonnegative. Here $r$ denotes the corresponding hidden graded free rank.
@@ -134,11 +124,8 @@ Let $C$ be the latent integer cycle history, $S$ the snapshots and $PC$ the obse
 cochain record. Since $FC$ is a function of $C$, the conditional entropy chain rule is
 
 $$
-\begin{gathered}
-H(FC\mid S,PC) \\
-= H(C\mid S,PC)-H(C\mid S,PC,FC) \\
-= R_P-R_{(P,F)}.
-\end{gathered}
+H(FC\mid S,PC)=H(C\mid S,PC)-H(C\mid S,PC,FC)
+=R_P-R_{(P,F)}.
 $$
 
 Under the original paper's fixed finite connected bidirectional positive-rate
@@ -147,21 +134,15 @@ to both entropies on the **same** model gives, for fixed $\alpha>0$,
 $\delta=T^{-\alpha}$ and $T/\delta\in\mathbb{N}$ as $T\to\infty$,
 
 $$
-\begin{gathered}
-H(FC\mid S,PC) \\
-=\frac12\sum_{m\geq2}g_m[1-\alpha(m-1)]_+\log T \\
-{}+o(\log T).
-\end{gathered}
+H(FC\mid S,PC)=
+\frac12\sum_{m\geq2}g_m[1-\alpha(m-1)]_+\log T+o(\log T).
 $$
 
 For a fixed snapshot interval $\delta_0>0$, Proposition 5.3 applied to the same
 two entropies instead gives, along $T/\delta_0\in\mathbb{N}$,
 
 $$
-\begin{gathered}
-H(FC\mid S,PC) \\
-=\frac12\mathrm{rank}F(\ker P)\log T+O(1).
-\end{gathered}
+H(FC\mid S,PC)=\frac12\mathrm{rank}F(\ker P)\log T+O(1).
 $$
 
 Here $\mathrm{rank}F(\ker P)=\sum_m g_m$, matching the leading coefficient at

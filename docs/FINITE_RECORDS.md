@@ -383,7 +383,7 @@ The Fourier posterior in estimate mode checks the conditional probability of int
 
 ## Choose a sensor or acquisition time
 
-The [two-contact dot](TWO_CONTACT.md) follows the same transport target from a channel ambiguity through a simulated record to a prospective sensor comparison. In the noisy double-dot example, an extra frame can also depend on the relative cost of a missed event. The built-in protocol comparison asks for the **entire integer count**: adding a 5 ms frame to the 10 and 20 ms readings lowers its predicted error from 25.20% to 23.85%. Here the question changes to **whether the net count is nonzero**. Keep the model, the weights, and the two existing frames; choose one additional time among six candidates.
+The [two-contact dot](TWO_CONTACT.md) follows the same transport target from a channel ambiguity through a simulated record to a prospective sensor comparison. In the noisy double-dot example, an extra frame can also depend on the relative cost of a missed nonzero count. The built-in protocol comparison asks for the **entire integer count**: adding a 5 ms frame to the 10 and 20 ms readings lowers its predicted error from 25.20% to 23.85%. Here the question changes to **whether the net count is nonzero**. Keep the model, the weights, and the two existing frames; choose one additional time among six candidates.
 
 ```python
 from homological_observability import compare_recording_protocols
@@ -399,7 +399,7 @@ for cost in (0.5, 1, 5):
     request["query"] = {"kind": "nonzero", "false_positive": 1, "false_negative": cost}
     doc = compare_recording_protocols(request)
     rows = doc["result"]["protocols"]
-    print("Missed-event cost", cost, "status", doc["status"])
+    print("Missed nonzero-count cost", cost, "status", doc["status"])
     for row in rows:
         comparison = row.get("improvement_status") or row.get(
             "paired_improvement_interval"
@@ -409,7 +409,7 @@ for cost in (0.5, 1, 5):
 
 Each enumerated row gives the estimated loss and the direction of change relative to the two-frame baseline. Sampled comparisons show a paired improvement interval. An unresolved difference does not establish a loss improvement. Two improvements over the baseline can also be indistinguishable from one another. To compare those alternatives directly, place one first in the protocol list and rerun.
 
-| Missed-event cost | Two-frame expected loss | Added frame with lowest estimated loss | Expected loss |
+| Missed nonzero-count cost | Two-frame expected loss | Added frame with lowest estimated loss | Expected loss |
 | ---: | ---: | ---: | ---: |
 | 0.5 | 0.128153 | 2 ms | 0.126262 |
 | 1 | 0.245880 | 5 ms | 0.229510 |
