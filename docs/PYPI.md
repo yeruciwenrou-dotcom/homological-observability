@@ -36,6 +36,7 @@ A detector can read the same state twice even though the system has completed a 
 To work with your own measurements, [import a table and replay the analysis](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md). To verify the paper's calculations, [reproduce the frozen reference results](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#reproduce-the-paper-evidence).
 
 <a id="new-in-23"></a>
+<a id="user-content-new-in-23"></a>
 
 ## New in 2.3 (release candidate)
 
