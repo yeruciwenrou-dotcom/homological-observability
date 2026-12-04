@@ -4,50 +4,26 @@
 [![Software DOI: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
 [![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-**Homological observability is the recoverability of a system's accumulated
-cycle history from observations with finite temporal resolution.**
+**Homological observability** is the recoverability of a system's accumulated cycle history from finite-resolution observations, arising because physical evolution unfolds in continuous time while every real measurement is finite.
 
-Its physical origin lies in the fact that physical evolution unfolds in continuous time, while every real measurement is finite.
-
-A detector can read the same state twice even though the system has completed a whole cycle between the two readings. In a real instrument, noisy frames and parallel transition channels can likewise hide different histories in the same record.
-
-*Which part of that history can this instrument recover?*
-
-This is a **general-purpose research toolkit for homological observability**.
-
-With your own network and detector model, you can identify which cycles remain hidden, infer accumulated counts from noisy records, and compare sensors or sampling schedules for your next measurement.
+`homological-observability` is a **general-purpose open-source toolkit for Markov jump networks**: diagnose hidden cycles, infer accumulated counts from noisy detector records, and compare sensors or frame schedules before your next measurement.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
 > *Stochastic Histories at Finite Temporal Resolution: Homological Observability
 > and Information Phase Diagrams in Markov Jump Processes*.<br>
 > [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-**[Physical interpretation](#physical-interpretation)** · [Examples](#worked-examples-across-domains) &emsp; [Install](#install) · [Quick start](#quick-start) &emsp; [Python API](#python-api) · [Documentation](#documentation-and-feedback)
+[Physical interpretation](#physical-interpretation) · [Research questions](#research-questions) · [Install](#install) · **[Quick start](#quick-start)** · [Examples](#worked-examples-across-domains) · [Python API](#python-api) · [Docs](#documentation-and-feedback)
 
-<a id="research-tasks"></a>
-<a id="choose-a-task"></a>
-<a id="what-you-can-do"></a>
-<a id="research-questions"></a>
+**Exact integer observability beyond real rank.** Compute integer cycle lattices, hidden directions, finite torsion quotients, asymptotic sampling thresholds, and critical-limit recovery on any connected graph. Capture trajectory ambiguities that persist even at thermal equilibrium and that real linear rank or scalar summaries miss ([analyze a network](#analyze-your-own-network) · [bridge study](#compare-counter-configurations) · [critical experiments](docs/CRITICAL_EXPERIMENT.md)).
 
-## Core capabilities
+**Rate-free target auditing and parallel-channel separation** *(extended in 2.3)*. Before fitting transition rates or training an ML predictor, prove whether existing readouts fix an integer target or distinguish competing single-step mechanisms (such as an ATP-driven step and a thermal slip), inspect concrete ambiguity witnesses, and select the smallest separating sensor set ([target and sensor guide](docs/TARGET_TASKS.md) · [scientific ML](#target-analysis-and-scientific-ml)).
 
-**How fast must I sample to recover an integer winding?**<br>
-[Find the sampling threshold](#analyze-your-own-network), [compare counters](#compare-counter-configurations), or [compute recovery at critical sampling](docs/CRITICAL_EXPERIMENT.md).
+**Count inference from realistic, noisy detectors** *(new in 2.3)*. Go beyond idealized noiseless snapshots to infer accumulated counts from irregular or missing frames, per-frame detector likelihoods, piecewise-constant rates, finite-efficiency dark-count counters, and candidate rate models. Keep one calibrated record fixed in `ChannelExperiment` and `RecordStudy` to test different targets or missed nonzero-count costs without acquiring new data ([quick start](#quick-start) · [Python API](#python-api)).
 
-**Do my readouts determine the target count?** *(extended in 2.3)*<br>
-Find [indistinguishable histories](docs/TARGET_TASKS.md#use-your-own-target) before fitting rates or [selecting channel sensors](docs/TARGET_TASKS.md#distinguish-parallel-physical-events).
+**Quantitative measurement design before the next run** *(new in 2.3)*. Predict how adding a frame, changing acquisition times, or choosing a different counter lowers expected error on a newly prepared trajectory. See how the winning sensor flips between net transport and total activity ([two-contact comparison](#which-sensor-wins-depends-on-your-target)) or shifts with missed nonzero-count penalties ([six-time study](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time)).
 
-**Does my machine learning model have the inputs it needs?**<br>
-[Check whether identical inputs can have different target counts](#target-analysis-and-scientific-ml), then [score your predictions on held-out trajectories](docs/SCIENTIFIC_ML.md#supply-your-models-predictions).
-
-**Which counts fit this noisy record?** *(new in 2.3)*<br>
-[Estimate the most likely count](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) and the probability that this choice is wrong.
-
-**For the next run, should I change the sensor or add a frame?** *(new in 2.3)*<br>
-Compare the expected errors for [two sensors on an electron island](#which-sensor-wins-depends-on-your-target) or [six possible frame times](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
-
-**Can I use my own data and models?** *(new in 2.3)*<br>
-Import [a measurement table](docs/AGENT_GUIDE.md#import-your-own-measurement-table) or [a fitted matrix or generator](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), then [save and replay the analysis](docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay).
+**Direct import of your own data and models, with replayable archives** *(new in 2.3)*. Start from raw CSV or NumPy tables with `onboard` for immediate displacement and plateau analysis, or set `goal` to `physical_count` for an editable `posterior_request` draft and `missing_inputs` calibration checklist without fabricating unobserved channels. Import [upstream fitted transition matrices or generators](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), use `--save-template` and 22 versioned JSON schemas for manual or AI-assisted setup, and verify saved runs across machines with `replay` ([import and agent guide](docs/AGENT_GUIDE.md)).
 
 <a id="physical-interpretation"></a>
 
@@ -55,64 +31,51 @@ Import [a measurement table](docs/AGENT_GUIDE.md#import-your-own-measurement-tab
 
 <a id="continuous-time-evolution-meets-finite-physical-access"></a>
 
-**Knowing the dynamical law does not tell you which history actually occurred.**
-Transition rates govern the probability of each path, yet even with exact rates and noiseless snapshots, a finite-time record maps distinct trajectories onto the same observation. Suppose a detector on a three-state ring records A and then B: the system could have jumped directly from A to B or detoured through C.
+**Knowing the dynamical law does not tell you which history actually occurred.** Even with exact transition rates and noiseless snapshots, a finite-time record maps distinct trajectories onto the same observation. Suppose a detector on a three-state ring records A and then B: both the direct jump and the detour A → C → B fit those readings while differing by one closed loop.
 
 <p align="center">
   <img src="docs/snapshot_ambiguity.svg" width="460" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">
 </p>
 
-The detector gives the same readings for both routes. Follow one route and retrace the other, and the difference is one complete turn around the ring. Across sampling intervals, these differences add as integers. This is how first integer homology emerges from the physical question of which histories a finite record can distinguish.
-
-**Now take two readings one second apart, both at A.** With unit rate 1 s⁻¹ along every directed edge, there is still a **15.83%** chance that this single trajectory accumulated nonzero net winding. At thermal equilibrium under detailed balance, mean currents and steady-state entropy production both vanish, yet individual trajectories still wind, and finite temporal resolution still hides them. Homological observability does not require nonequilibrium driving or dissipation.
+Across many sampling intervals these missed loop differences add as integers, so first integer homology emerges directly from finite temporal access. Even at thermal equilibrium under detailed balance, where mean currents and steady-state entropy production both vanish, two readings of state A one second apart at unit rate 1 s⁻¹ still leave a **15.83%** chance of nonzero net winding. Homological observability does not require nonequilibrium driving or dissipation.
 
 <a id="integer-homology-separates-what-real-rank-and-scalar-thresholds-miss"></a>
 <a id="what-changes-as-the-observation-gets-longer"></a>
 
-### Growing histories, sharp thresholds, and integer homology
+### Growing histories, sharp thresholds, and integer torsion
 
-In ordinary parameter estimation, longer observation simply supplies more data. Here, longer observation also lengthens the history to recover, creating more windows in which rare detours can occur. Taking the sampling interval $\delta \to 0$ is therefore not enough: **resolution must sharpen fast enough to keep pace with the growing history.**
-
-The [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) studies a stationary continuous-time Markov jump process on a fixed finite simple graph, with known positive rates in both directions, regular noiseless snapshots, and exact integer counters. Which history differences remain hidden depends on the resolution and on the counters recorded. The earliest hidden cycle layer determines the exposure scale.
-
-When the exposure $T\delta^{m-1}$ of the earliest hidden layer $m$ tends to zero, the probability of exact recovery approaches one. At a finite positive limit, the critical posterior has a common mathematical form. The probabilities it assigns depend on the network, rates and readout. When exposure diverges, hidden winding spreads and exact integer recovery fails.
-
-With power-law sampling, $\delta=T^{-\alpha}$, residual history entropy has a leading term proportional to $\log T$. As the sampling exponent $\alpha$ varies, changes in the slope of that coefficient reveal how many independent hidden cycle directions appear at each scale.
-
-Because physical counts are integers, real linear rank misses essential structure that still controls recovery:
-
-- **Same rank and threshold, different critical recovery.** On unit-rate
-  symmetric rings at the shared critical scale $T\delta \to 1$ with snapshots
-  alone, optimal mean integer-winding recovery is **46.58% on a three-state
-  ring** versus **67.37% on a four-state ring**: opposite-vertex snapshots on
-  the four-cycle signal that a route choice occurred, whereas triangle detours
-  hide inside ordinary adjacent jumps.
-- **Torsion invisible to real rank.** In the 35-state
-  [critical experiment](docs/CRITICAL_EXPERIMENT.md) at $\theta = 1/2$, joint
-  recovery is **54.56%** with no auxiliary counter and rises only to **55.87%**
-  with free winding alone, yet jumps to **97.66%** with **torsion parity**
-  alone. This finite-order quotient factor is invisible to ordinary real rank.
-- **Counters reshape thresholds and hidden directions.** On the
-  [wedge of a triangle and five-cycle](docs/END_TO_END_EXAMPLE.md), adding the
-  weighted readout $2n_3 + n_5$ flips asymptotic exact recovery at
-  $\delta = T^{-3/4}$ from $0$ to $1$. In the
-  [bridge study](#compare-counter-configurations), two counters can tie on every
-  scalar summary while each hides an integer cycle the other resolves.
+Because longer observation also lengthens the history to recover, taking $\delta \to 0$ alone is not enough: resolution must sharpen fast enough to keep pace with the growing history. On its minimal idealized model (fixed bidirectional graph with known rates, regular noiseless snapshots, and exact integer counters), the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) shows that the cumulative exposure $T\delta^{m-1}$ of the earliest hidden cycle layer $m$ drives a sharp transition from asymptotic exact recovery, through a critical posterior law, to supercritical diffusion with logarithmic residual entropy growth. Because physical counts are integers, real linear rank misses essential structure: at the same critical scale $T\delta \to 1$, optimal winding recovery is **46.58%** on a three-state ring versus **67.37%** on a four-state ring, and in the 35-state [critical experiment](docs/CRITICAL_EXPERIMENT.md) at $\theta = 1/2$, a single **torsion parity** readout raises joint recovery from **54.56%** to **97.66%** (versus **55.87%** for free winding). See the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) for full derivations and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for physical assumptions.
 
 <a id="from-ideal-thresholds-to-parallel-channels-and-calibrated-experiments"></a>
 <a id="what-can-a-charge-detector-distinguish"></a>
 
 ### From minimal ideal models to realistic noisy experiments
 
-On a two-contact electron island, an electron entering from either contact produces the same change from empty to occupied. Faster charge readings can resolve a short visit to the island, yet even a perfectly timed charge reading cannot identify the contact. A counter at one contact supplies that missing information.
+The paper's minimal model isolates this topological mechanism cleanly. Real experiments add **parallel physical channels** sharing the same visible state transition (such as opposite electron transfers on a two-contact island or an ATP step versus a thermal slip) and **imperfect, noisy, or irregularly timed detectors**, which fold distinct trajectories into the same record in the same way. **Version 2.3 brings this framework out of the idealized model and directly into realistic, noisy experiments**, making it practical for real recordings and measurement design. See [Scope and interpretation](#scope-and-interpretation) for exact guarantees.
 
-See [Scope and interpretation](#scope-and-interpretation) for exact theorem assumptions and solver guarantees, and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical boundaries.
+<a id="research-tasks"></a>
+<a id="choose-a-task"></a>
+<a id="what-you-can-do"></a>
+
+## Research questions
+
+| Question | Start here |
+| --- | --- |
+| Which cycles stay hidden as sampling changes? | [Analyze a network](#analyze-your-own-network) · [Compare counters](#compare-counter-configurations) |
+| Can two histories give the same readout but different target counts? | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| Which counts fit this recorded trajectory? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy frames](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
+| Would another frame or a different counter lower error on the next run? | [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| Which winding or parity values fit a critical observation? | [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
+| Do my features determine a prediction target? | [Scientific ML](#target-analysis-and-scientific-ml) |
+
+To work with your own measurements, [import a table and replay the analysis](docs/AGENT_GUIDE.md). To verify the paper's calculations, [reproduce the frozen reference results](#reproduce-the-paper-evidence).
 
 <a id="new-in-23"></a>
 <a id="new-in-23-release-candidate"></a>
 
-**[New in 2.3](CHANGELOG.md)** *(release candidate)*<br>
-Diagnose parallel channels, infer counts from calibrated noisy detectors, and compare sensors or frame schedules for your next run.
+## New in 2.3 (release candidate)
+
+Version 2.3 brings homological observability out of idealized noiseless snapshots into realistic, noisy experiments: adding rate-free parallel-channel diagnosis, imperfect and dark-count detector inference, prospective measurement planning, direct table and upstream-model import, and cross-machine replay verification. See the [full changelog](CHANGELOG.md) for all user-visible changes.
 
 ## Install
 
@@ -221,7 +184,7 @@ homological-observability design --example parallel-channel --output-dir motor-d
 Starting from raw experimental data no longer requires writing a full model JSON by hand:
 
 - **Import a raw CSV or NumPy table with `onboard`.** Even before transition rates or detector calibration are known, a position trace yields the measured displacement and, if requested, a plateau fit. Set the goal to `physical_count` to obtain an editable `posterior_request` draft and a `missing_inputs` checklist for the channel model and calibration.
-- **Reuse an upstream fitted model.** Already have a fitted transition matrix or generator from another tool? Import it with its state labels and time units. For a physical channel count, supply the channel identities and their count increments separately.
+- **Reuse an upstream fitted model.** Already have a fitted transition matrix or generator from another tool? [Import it with its state labels and time units](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator). For a physical channel count, supply the channel identities and their count increments separately.
 - **Edit templates manually or with an AI assistant.** Export any bundled template with `--save-template`, edit it yourself or pass your table and the package's versioned JSON schemas to an AI assistant using the [table import and agent guide](docs/AGENT_GUIDE.md), then run into a fresh directory and verify with `replay`:
 
 ```sh
