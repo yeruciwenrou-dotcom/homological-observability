@@ -97,6 +97,7 @@ where = ["src"]
   "src/homological_observability/homology.py",
   "src/homological_observability/integer_lattice.py",
   "src/homological_observability/lattice.py",
+  "src/homological_observability/marked_records.py",
   "src/homological_observability/model.py",
   "src/homological_observability/phase.py",
   "src/homological_observability/posterior.py",
