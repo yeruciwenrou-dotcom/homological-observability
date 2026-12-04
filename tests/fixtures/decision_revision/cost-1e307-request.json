@@ -1,0 +1,91 @@
+{
+  "model": {
+    "states": [
+      "A",
+      "B"
+    ],
+    "channels": [
+      {
+        "id": "x",
+        "from": "A",
+        "to": "B"
+      },
+      {
+        "id": "y",
+        "from": "A",
+        "to": "B"
+      }
+    ]
+  },
+  "initial": {
+    "A": 1
+  },
+  "target": {
+    "name": "x count",
+    "increments": {
+      "x": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "X",
+      "rates": {
+        "x": 0.6238324625039507,
+        "y": 0.06931471805599451
+      }
+    },
+    {
+      "name": "Y",
+      "rates": {
+        "x": 0.06931471805599453,
+        "y": 0.6238324625039507
+      }
+    }
+  ],
+  "emissions": {
+    "A": {
+      "0": 0.9,
+      "1": 0.1
+    },
+    "B": {
+      "0": 0.1,
+      "1": 0.9
+    }
+  },
+  "schema_version": 2,
+  "source": "Independent single jump synthetic model",
+  "time_unit": "s",
+  "weights": {
+    "basis": "prior",
+    "source": "equiprobable",
+    "values": {
+      "X": 0.5,
+      "Y": 0.5
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1e+307,
+    "false_negative": 1e+307
+  },
+  "protocols": [
+    {
+      "name": "one",
+      "times": [
+        1.0
+      ]
+    },
+    {
+      "name": "three",
+      "times": [
+        0.25,
+        0.5,
+        1.0
+      ]
+    }
+  ],
+  "sampling": {
+    "pairs": 256,
+    "seed": 457
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "operation": "analyze",
+  "model": {
+    "states": ["0", "1"], "initial_states": ["0"],
+    "channels": [
+      {"id":"ATP forward","from":"0","to":"1"},{"id":"thermal slip","from":"0","to":"1"},
+      {"id":"ATP reverse","from":"1","to":"0"},{"id":"reverse slip","from":"1","to":"0"}
+    ]
+  },
+  "target": {"name":"net ATP","unit":"molecules","increments":{"ATP forward":1,"ATP reverse":-1}},
+  "readouts": [],
+  "candidates": [{"name":"ATP counter","increments":{"ATP forward":1,"ATP reverse":-1}}]
+}

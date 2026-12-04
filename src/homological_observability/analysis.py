@@ -11,6 +11,7 @@ from sympy import ImmutableMatrix, eye
 
 from ._sampling import Alpha
 from ._short_generators import GeneratorLimitExceeded, generator_exposure
+from ._task_contract import native_task
 from .filtration import (
     CycleLimitExceeded,
     FiltrationAnalysis,
@@ -109,6 +110,7 @@ def _shared_exposure(model, reverse, backend, max_generators):
     return _Exposure(basis, catalogue, layers, None)
 
 
+@native_task("integer-structure", "global integer relations")
 def analyze_model(
     model: GraphModel,
     *,

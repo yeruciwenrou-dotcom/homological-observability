@@ -1,0 +1,121 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "E",
+      "L",
+      "R"
+    ],
+    "channels": [
+      {
+        "id": "source-in",
+        "from": "E",
+        "to": "L"
+      },
+      {
+        "id": "source-out",
+        "from": "L",
+        "to": "E"
+      },
+      {
+        "id": "hop-right",
+        "from": "L",
+        "to": "R"
+      },
+      {
+        "id": "hop-left",
+        "from": "R",
+        "to": "L"
+      },
+      {
+        "id": "drain-out",
+        "from": "R",
+        "to": "E"
+      },
+      {
+        "id": "drain-in",
+        "from": "E",
+        "to": "R"
+      }
+    ]
+  },
+  "target": {
+    "name": "net electrons delivered to drain",
+    "unit": "electrons",
+    "increments": {
+      "drain-out": 1,
+      "drain-in": -1
+    }
+  },
+  "initial": {
+    "E": 1
+  },
+  "emissions": {
+    "E": {
+      "0": 0.95,
+      "1": 0.05
+    },
+    "L": {
+      "0": 0.05,
+      "1": 0.95
+    },
+    "R": {
+      "0": 0.05,
+      "1": 0.95
+    }
+  },
+  "candidates": [
+    {
+      "name": "fast drain",
+      "rates": {
+        "source-in": 3,
+        "source-out": 1,
+        "hop-right": 4,
+        "hop-left": 1,
+        "drain-out": 5,
+        "drain-in": 0.2
+      }
+    },
+    {
+      "name": "slow drain",
+      "rates": {
+        "source-in": 3,
+        "source-out": 1,
+        "hop-right": 4,
+        "hop-left": 1,
+        "drain-out": 1,
+        "drain-in": 0.2
+      }
+    }
+  ],
+  "source": "Independently constructed synthetic three-state serial electron shuttle; rates chosen for this internal fresh-agent usability trial, not measured or fitted data. E empty, L/R left/right occupied. Preparation at t=0. Binary charge detector: 5% independent symmetric errors; cannot resolve L versus R. Rates in 1/s.",
+  "time_unit": "s",
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1,
+    "false_negative": 5
+  },
+  "weights": {
+    "basis": "prior",
+    "source": "Equal illustrative prior on two drain-rate hypotheses, not calibrated from this record",
+    "values": {
+      "fast drain": 0.5,
+      "slow drain": 0.5
+    }
+  },
+  "limits": {
+    "tolerance": 1e-08
+  },
+  "record": {
+    "times": [
+      0.2,
+      0.5,
+      1.0
+    ],
+    "symbols": [
+      "1",
+      "1",
+      "0"
+    ]
+  }
+}

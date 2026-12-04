@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "source": "One marked opportunity and one independent parity clock. The event is a nonzero first coordinate.",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      4,
+      2
+    ]
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        4,
+        2
+      ]
+    },
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "readouts": {
+    "none": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": []
+      },
+      "matrix": []
+    }
+  },
+  "levy": [
+    {
+      "mark": [
+        0,
+        1
+      ],
+      "intensity": 1
+    }
+  ],
+  "opportunities": [
+    {
+      "name": "attempt",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "2/5"
+        },
+        {
+          "mark": [
+            1,
+            0
+          ],
+          "probability": "3/5"
+        }
+      ]
+    }
+  ],
+  "operation": "condition",
+  "counts": {
+    "attempt": 1
+  },
+  "readout": "none",
+  "residue": [],
+  "target_shift": [
+    0,
+    0
+  ],
+  "event": {
+    "nonzero_coordinate": 0,
+    "false_positive": 3,
+    "false_negative": 2
+  },
+  "limits": {
+    "event_cutoff": 32
+  }
+}

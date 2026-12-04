@@ -120,6 +120,7 @@ def new_document(
     record=None,
     *,
     explain=False,
+    explanation_backend="cycles",
 ):
     if type(explain) is not bool:
         raise TypeError("explain must be boolean")
@@ -134,6 +135,12 @@ def new_document(
         "record": record,
         "explain": explain,
     }
+    if explanation_backend not in ("cycles", "generators") or (
+        explanation_backend == "generators" and not explain
+    ):
+        raise ValueError("a generator explanation requires explain=true")
+    if explanation_backend != "cycles":
+        request["explanation_backend"] = explanation_backend
     encoded = json.dumps(
         request,
         ensure_ascii=False,

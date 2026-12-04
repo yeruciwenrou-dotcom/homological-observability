@@ -12,6 +12,7 @@ from typing import Any
 import pandas as pd
 
 from . import reference_appendix, reference_critical
+from ._task_contract import native_task
 
 REFERENCE_NAMES = (
     "critical_kernel_results.csv",
@@ -153,6 +154,7 @@ def validated_output_path(output_dir: Path, name: str) -> Path:
     return output
 
 
+@native_task("paper-reproduction", "regenerated tables compared with frozen reference")
 def run_reproduction(
     output_dir: str | Path,
     *,

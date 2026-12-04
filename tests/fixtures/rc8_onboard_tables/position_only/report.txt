@@ -1,0 +1,10 @@
+Task: measured trajectory
+Status: COMPLETE
+Verdict: Raw endpoint displacement: 8 nm.
+Observed 2 frames, window [0.1, 0.2] s.
+These positions support a mechanical displacement estimate. A chemical count also requires a channel model and calibrated observations.
+Archived two-frame record of a calibrated 0.1/s counting process
+
+Full inputs: request.json. Numerical results: result.json.
+Verify from this directory, choosing a fresh output directory:
+homological-observability replay . --output-dir ../replayed-run

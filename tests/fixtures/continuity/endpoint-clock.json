@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "s"
+    ],
+    "initial_states": [
+      "s"
+    ],
+    "channels": [
+      {
+        "id": "tick",
+        "from": "s",
+        "to": "s"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "name": "calibrated",
+      "rates": {
+        "tick": 1.0
+      },
+      "segments": [
+        {
+          "start": 1.0,
+          "rates": {
+            "tick": 100000000.0
+          }
+        }
+      ]
+    }
+  ],
+  "initial": {
+    "s": 1.0
+  },
+  "emissions": {
+    "s": {
+      "unknown": 1.0
+    }
+  },
+  "target": {
+    "name": "physical ticks",
+    "increments": {
+      "tick": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero"
+  },
+  "record": {
+    "times": [
+      1.0
+    ],
+    "symbols": [
+      "unknown"
+    ],
+    "exact_readout": {
+      "quantity": {
+        "name": "physical ticks",
+        "increments": {
+          "tick": 1
+        }
+      },
+      "value": 0
+    }
+  },
+  "time_unit": "s",
+  "source": "Independent effective-window control"
+}

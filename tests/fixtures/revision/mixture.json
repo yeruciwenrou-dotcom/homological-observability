@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "source": "Competing mechanisms. Only rare mechanism supports the target. Frame has no discriminating power.",
+  "time_unit": "s",
+  "model": {
+    "states": [
+      "S",
+      "P"
+    ],
+    "channels": [
+      {
+        "id": "A",
+        "from": "S",
+        "to": "P"
+      }
+    ]
+  },
+  "initial": {
+    "S": 1
+  },
+  "target": {
+    "name": "a conversion",
+    "increments": {
+      "A": 1
+    }
+  },
+  "emissions": {
+    "S": {
+      "x": 1
+    },
+    "P": {
+      "x": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "yes",
+      "rates": {
+        "A": 1e-200
+      }
+    },
+    {
+      "name": "no",
+      "rates": {
+        "A": 0
+      }
+    }
+  ],
+  "weights": {
+    "basis": "prior",
+    "source": "known prior",
+    "values": {
+      "yes": 1e-200,
+      "no": 1.0
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1e-200,
+    "false_negative": 1e+201
+  },
+  "record": {
+    "times": [
+      1
+    ],
+    "symbols": [
+      "x"
+    ]
+  }
+}

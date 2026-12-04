@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,29 @@ def environment_python(environment: Path) -> Path:
     if os.name == "nt":
         return environment / "Scripts" / "python.exe"
     return environment / "bin" / "python"
+
+
+def check_installed_guides(share: Path) -> int:
+    """Walk the installed reading paths and check each target against this revision."""
+    if not (share / "PAPER_MAP.md").is_file():
+        raise AssertionError(f"missing installed paper map in {share}")
+    checked = 0
+    for page in sorted(share.rglob("*.md")):
+        for target in re.findall(
+            r"!?\[[^]]*\]\(([^)]+)\)", page.read_text(encoding="utf-8")
+        ):
+            if "://" in target or target.startswith(("#", "mailto:")):
+                continue
+            path = (page.parent / target.partition("#")[0]).resolve()
+            expected = ROOT / path.relative_to(share.resolve())
+            if not path.exists() or (
+                path.is_file() and path.read_bytes() != expected.read_bytes()
+            ):
+                raise AssertionError(
+                    f"missing or changed target in {page.name}: {target}"
+                )
+            checked += 1
+    return checked
 
 
 def check_biased_ring(finite, run_directory: Path) -> None:
@@ -153,6 +177,7 @@ def smoke_artifact(
         cwd=run_directory,
     )
     subprocess.run([str(python), "-m", "pip", "check"], check=True, cwd=run_directory)
+    check_installed_guides(environment / "share" / "homological-observability")
     identity = subprocess.run(
         [
             str(python),
@@ -254,6 +279,37 @@ def smoke_artifact(
         else "homological-observability"
     )
 
+    # Exercise redirected output for each installed artifact, including the
+    # native .exe launcher when the distribution matrix runs on Windows.
+    legacy_env = {**os.environ, "PYTHONIOENCODING": "cp1252:strict"}
+    for output_format in ("text", "json"):
+        folder = run_directory / f"redirected-{output_format}"
+        completed = subprocess.run(
+            [
+                str(cli),
+                "posterior",
+                "--example",
+                "noisy-double-dot",
+                "--output-dir",
+                str(folder),
+                "--format",
+                output_format,
+            ],
+            cwd=run_directory,
+            env=legacy_env,
+            capture_output=True,
+            check=True,
+        )
+        captured = completed.stdout.decode("cp1252")
+        saved = json.loads((folder / "result.json").read_bytes())
+        assert saved["status"] == "COMPLETE"
+        if output_format == "json":
+            assert json.loads(captured) == saved
+        else:
+            assert "52.77%" in captured and "→" in (folder / "report.txt").read_text(
+                encoding="utf-8"
+            )
+
     def finite(*args):
         completed = subprocess.run(
             [str(cli), *args, "--format", "json"],
@@ -288,6 +344,31 @@ def smoke_artifact(
         raise AssertionError("installed paired DFR study failed")
     if finite("posterior", "--example", "kinesin")["result"]["map_candidates"] != [1]:
         raise AssertionError("installed kinesin endpoint correction failed")
+
+    motor = finite("design", "--example", "parallel-channel")
+    if motor["result"]["minimum_designs"] != [["ATP counter"]]:
+        raise AssertionError("installed design lost the physical channel identity")
+    measured = finite("onboard", "--example", "minflux", "--output-dir", "motion")[
+        "result"
+    ]
+    if (
+        measured["rows"] != 331
+        or abs(measured["measured_displacement"]["value"] - 76.10456247535) > 1e-7
+    ):
+        raise AssertionError("installed MINFLUX data or calibration changed")
+    if abs(measured["plateau_fit"]["net_fitted_displacement"] - 94.50103001934) > 1e-7:
+        raise AssertionError("installed MINFLUX step fit changed")
+    recovered = finite("critical", "--example", "two-opportunities")["result"]
+    if recovered["schemes"]["parity"]["map_success_retained_submeasure"] != 0.75:
+        raise AssertionError("installed conditional critical recovery changed")
+    electron = finite("posterior", "--example", "noisy-double-dot")["result"]
+    if abs(electron["mixture"]["decision"]["risk"] - 0.47227661082289) > 1e-10:
+        raise AssertionError("installed 51-frame posterior changed")
+    future = finite("compare-protocols", "--example", "noisy-double-dot")["result"][
+        "protocols"
+    ]
+    if abs(future[1]["mixture_risk"] - 0.2385319) > 1e-7:
+        raise AssertionError("installed 5 ms sampling proposal changed")
 
     # The installed application must carry its fixed data and optional target
     # explanation modules. Exercise it outside the checkout for both artifacts.
@@ -603,6 +684,7 @@ def smoke_artifact(
             "dfr_data_target_design_reconstruction_prediction_replay": "PASS",
             "posterior_edited_input_kinesin_and_paired_protocols": "PASS",
             "biased_ring_user_model_against_poisson_walk": "PASS",
+            "channel_design_raw_minflux_critical_and_noisy_record_tasks": "PASS",
         }
         (evidence_dir / (name + ".json")).write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8"
@@ -624,7 +706,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--upgrade-from",
-        choices=("1.2.1", "2.0.0", "2.1.0"),
+        choices=("1.2.1", "2.0.0", "2.1.0", "2.2.0"),
         help="also verify an in-place wheel upgrade",
     )
     parser.add_argument(

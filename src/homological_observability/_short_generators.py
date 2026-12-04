@@ -14,7 +14,7 @@ class GeneratorLimitExceeded(RuntimeError):
         self.limit = limit
 
 
-def generator_exposure(basis, horizon, max_generators):
+def generator_exposure(basis, horizon, max_generators, *, matrix_guard=None):
     """Generate every requested layer over Z with one shortest-path tree per root.
 
     On any simple cycle of length L, root the BFS at a vertex of the cycle.
@@ -29,6 +29,8 @@ def generator_exposure(basis, horizon, max_generators):
     seen = set()
     if horizon >= 2 and basis.rank:
         for root in basis.vertices:
+            if matrix_guard:
+                matrix_guard(0)
             paths = nx.single_source_shortest_path(graph, root, cutoff=horizon)
             for u, pu in paths.items():
                 for v in graph[u]:
@@ -51,11 +53,15 @@ def generator_exposure(basis, horizon, max_generators):
     for cycle in generators:
         by_layer.setdefault((len(cycle) + 1) // 2, []).append(cycle)
     chords = {edge: i for i, edge in enumerate(basis.chord_edges)}
+    if matrix_guard:
+        matrix_guard(basis.rank**2)
     lattice = zero_lattice(basis.rank)
     full = ImmutableMatrix(eye(basis.rank))
     exposure = [lattice, lattice]
     for layer in range(2, horizon + 1):
         if lattice != full and layer in by_layer:
+            if matrix_guard:
+                matrix_guard(basis.rank * (lattice.cols + len(by_layer[layer])))
             cols = []
             for cycle in by_layer[layer]:
                 column = [0] * basis.rank

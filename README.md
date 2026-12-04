@@ -7,10 +7,10 @@
 **Homological observability is the recoverability of a system's accumulated
 cycle history from observations with finite temporal resolution.**
 
-This is a **general-purpose research toolkit for homological observability**.
-On [your own network](docs/MODEL_GUIDE.md#from-a-physical-model-to-an-input),
-you can identify hidden cycle directions, compare recording schemes, and use
-exact integer calculations to find which counters recover a chosen trajectory target.
+Even at equilibrium, two snapshots can conceal a complete turn. On a symmetric
+three-state ring with each directed rate 1 s⁻¹, observing the same state one
+second apart leaves a **15.83% probability of nonzero winding**. Which histories
+fit your measurements, and what extra observation would distinguish them?
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
 > *Stochastic Histories at Finite Temporal Resolution: Homological Observability
@@ -20,25 +20,22 @@ exact integer calculations to find which counters recover a chosen trajectory ta
 [Physical interpretation](#physical-interpretation) · [Install](#install) ·
 [Quick start](#quick-start) · [Python API](#python-api) · [Documentation](#documentation-and-feedback)
 
-<a id="new-in-22"></a>**Software update** · [v2.2.0](https://github.com/yeruciwenrou-dotcom/homological-observability/releases/tag/v2.2.0)<br>
-With known transition rates, estimate the distribution of a target such as net
-winding from a single record. Compare sampling schedules and counters on the
-same trajectories to see how they change the risk of a wrong estimate.
-
-<a id="choose-a-task"></a>
+**Version 2.3 release candidate** · [Changelog](CHANGELOG.md)<br>
+Follow parallel physical channels through noisy observations and compare the next measurement across candidate models. Import a trajectory table, recover winding and parity at a critical scale, and replay a saved calculation.
 
 ## Research tasks
 
 | Research question | Start here |
 | --- | --- |
 | What can snapshots hide about a trajectory? | [Physical interpretation](#physical-interpretation) |
-| Which target values fit my record, and how likely is each? | [Use your own record](docs/FINITE_RECORDS.md#use-your-own-model) |
-| Would more snapshots or another counter reduce error? | [Compare recording protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) |
+| Which target values fit my record, and how likely is each? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy detector](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
+| Would more snapshots or another counter reduce error? | [Compare protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) · [Spinner recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
 | Which cycles stay hidden as sampling changes? | [Analyze a network](#analyze-your-own-network) · [Sampling thresholds](docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates) |
 | Do two counter schemes reveal the same information? | [Compare counters](#compare-counter-configurations) |
-| Which extra counters would determine my target? | [Design a readout](docs/TARGET_TASKS.md#use-your-own-target) · [Kinesin model example (net ATP hydrolysis)](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) |
+| Which extra counters would determine my target? | [Readout design and parallel-channel motors](docs/TARGET_TASKS.md) · [Kinesin ATP](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) |
 | Do my model’s inputs determine the target I want to predict? | [Scientific ML example](#target-analysis-and-scientific-ml) · [Test predictions](docs/SCIENTIFIC_ML.md#supply-your-models-predictions) |
-| At a critical sampling scale, which paths can give the same pair of snapshots, and how do their probabilities compare? | [Compute critical path weights](docs/CRITICAL_EXPERIMENT.md) |
+| Which paths and winding or parity values fit a critical observation? | [Path weights and target recovery](docs/CRITICAL_EXPERIMENT.md) |
+| How do I turn a measurement table into a replayable run? | [Import a table and replay](docs/AGENT_GUIDE.md) |
 | Can I reproduce the paper’s calculations? | [Run the reproduction checks](#reproduce-the-paper-evidence) |
 
 ## Physical interpretation
@@ -79,14 +76,30 @@ scale, the limiting posterior law describes the uncertainty that remains.
 These information transitions persist at equilibrium under detailed balance.
 Forward and reverse circulations then balance on average, and the steady-state
 entropy production rate is zero. An individual trajectory can still accumulate
-net turns between snapshots.
+net turns between snapshots, as in the three-state example above.
 
-The supported graph is finite, connected, and simple, with positive
-transition-rate support in both directions on every edge. The recording
-protocol uses regular noiseless state snapshots and optional exact counters.
-Integer calculations use the graph and the counter definitions. Transition
-rates enter when estimating probabilities for a finite record or computing
-path weights in a [critical experiment](docs/CRITICAL_EXPERIMENT.md).
+Two other calculations illustrate what the integer structure records. In the
+35-state [critical experiment](docs/CRITICAL_EXPERIMENT.md) at θ = 1/2,
+averaging over opportunity counts and readouts gives joint recovery of 54.56%
+with no auxiliary readout, 55.87% with free winding alone, and 97.66% with
+torsion parity alone. The hidden integer lattices are free. Their successive
+quotients can contain a finite-order factor that real rank misses. In the
+[bridge and theta studies](docs/COMPARISON_GUIDE.md), counters can tie on a
+scalar objective while each hides an integer cycle the other detects. At a
+sampling threshold, `Fraction("1/3")` selects the critical law exactly.
+
+The phase diagram assumes a known, fixed generator on a finite, connected,
+simple graph, positive rates in both directions on every edge, a stationary
+initial state, regular noiseless snapshots and fixed exact integer readouts.
+Under those conditions the integer cycle structure determines the sampling
+thresholds.
+
+The software carries that same history-recovery question to finite records from calibrated experiments. You can specify the
+elementary physical channels, the preparation, and a calibrated noisy detector
+or several candidate rate models. A noisy frame can then inform an accumulated
+count even when it leaves individual jumps ambiguous, and the same model lets
+you compare an extra frame, an extra counter, or better detector calibration
+before collecting the next trajectory.
 
 See [Scope and interpretation](#scope-and-interpretation) for result meanings
 and the [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
@@ -109,20 +122,35 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install version 2.2.0 in the activated environment on either platform.
+From the 2.3 candidate source directory, install and check the version.
 
 ```sh
-python -m pip install homological-observability==2.2.0
+python -m pip install .
 homological-observability --version
 ```
 
-The command reports `2.2.0`. You can run the [quick start](#quick-start) from any
+The candidate reports `2.3.0rc14`. Run the [quick start](#quick-start) from any
 working directory. Examples that refer to files in `examples/` and the full
 verification script require a [source checkout](#full-verification-from-source).
+
+If you have downloaded the wheel, open PowerShell in the directory containing it.
+With 64-bit Python 3.12 installed, use an isolated environment and call its executable directly.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .\homological_observability-2.3.0rc14-py3-none-any.whl
+.\.venv\Scripts\homological-observability.exe --version
+.\.venv\Scripts\homological-observability.exe posterior --example noisy-double-dot --output-dir dot-run
+```
+
+The source distribution installs with the same command using the local
+`homological_observability-2.3.0rc14.tar.gz` in place of the wheel. pip resolves
+the scientific dependencies for the chosen Python. The saved report uses UTF-8.
 
 <details>
 <summary>Using an earlier version</summary>
 
+For the published [2.2.0 installation and examples](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md), use the versioned guide.
 Follow the [2.1.0 usage guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.1.0/README.md#install)
 for an existing 2.1.0 installation. To reproduce work with version 2.0.0, install
 `homological-observability==2.0.0` in a separate environment and follow its
@@ -133,60 +161,80 @@ For upgrades from 1.x, see the [format and API changes](docs/OUTPUT_CONTRACT.md#
 
 ## Quick start
 
-In the flashing ratchet example, a particle can turn while the potential is
-ON or OFF. A counter records the sum of the two signed turn counts (`W`).
-How well can you infer their difference (`DeltaW`, ON minus OFF) from that
-total and a set of snapshots?
+A double quantum dot has a detector with a finite response time. Given its
+record, how many electrons crossed the middle junction? This example simulates
+51 frames with physical rates from Singh et al. and three illustrative detector
+models. Run the two tasks from a directory with room for new archives.
+[Physical rate source](https://doi.org/10.1103/PhysRevLett.122.230602)
+
+```sh
+homological-observability posterior --example noisy-double-dot --output-dir dd-record
+homological-observability compare-protocols --example noisy-double-dot --output-dir dd-study
+```
+
+| Question | What the calculation says |
+|---|---|
+| Net electrons in this record? | The best count is 0 (52.77%). All three detector models select 0. |
+| If only a nonzero transfer matters? | Its probability is 47.23%. Equal error costs favor reporting zero. Knowing the detector would reduce error from 47.23% to 44.78%. If a miss costs five false alarms, the reporting threshold is 1/6 and the decision switches to nonzero. |
+| How should the next 20 ms trajectory be recorded? | An extra frame at 5 ms reduces predicted wrong-count risk from 25.20% to 23.85%. Perfect detector knowledge under the baseline schedule saves only 0.000134 percentage points. |
+
+Open `dd-record/report.txt` for the integer-count estimate and `dd-study/report.txt`
+for the next-trajectory comparison. To see the two nonzero-event decisions on
+the same 51 frames, run the first [Python API example](#python-api). You can
+also [verify a saved run](#use-your-own-measurements).
+
+In a motor with parallel channels, the same observed step can be ATP-driven
+or a thermal slip. These two commands use the allowed transitions and exact
+counter definitions. The first finds competing histories. The second proves
+that one ATP counter from the supplied pool separates the single-step alternatives.
+
+```sh
+homological-observability target --example parallel-channel --output-dir motor-check
+homological-observability design --example parallel-channel --output-dir motor-design
+```
+
+The flashing ratchet illustrates how much a signed counter can resolve.
+The target is the difference between ON and OFF turns. For 64 simulated paths
+with eight snapshots each, the mean wrong-count risk is 39.95% with snapshots,
+15.42% with total turns `W`, and zero with `W` and ON turns `W_ON`: on every
+path, `DeltaW = 2 W_ON − W`. On one record with 50 snapshots and the total
+count, the most probable difference is zero (99.63%).
 
 ```sh
 homological-observability posterior --example dfr --output-dir my-record
 homological-observability compare-protocols --example dfr --output-dir my-study
 ```
 
-Open `my-record/report.txt` for one trajectory observed at 50 snapshot times.
-Its total-turn count allows only even values of `DeltaW`. With the supplied
-transition rates, the most probable value is zero (99.63%).
-
-Open `my-study/report.txt` to compare three ways to observe the **same 64
-simulated trajectories** with eight snapshots per path. For each protocol,
-the table gives the conditional probability of a wrong best guess for `DeltaW`,
-averaged over the 64 records.
-
-| Recorded observations | Mean error risk |
-| --- | ---: |
-| Snapshots | 39.95% |
-| Snapshots and total turns | 15.42% |
-| Snapshots, total turns and ON turns | 0% |
-
-Recording signed ON turns (`W_ON`) gives `DeltaW = 2 W_ON − W` on every
-trajectory. That identity explains the zero risk in the last row. The report
-also gives the snapshot count, counter count and encoded record size for each
-protocol.
-
 ### Use your own measurements
 
-Use the three-state ring example as a template for your own record. Each run
-with `--output-dir` needs a new directory and saves the input, a human-readable
-report, and a machine-readable `result.json`.
+Use the three-state ring example as a template for your own record. Export an
+independent input file before creating a run archive.
 
 ```sh
-homological-observability posterior --example triangle --output-dir my-ring
+homological-observability posterior --example triangle --save-template my-ring.json
 ```
 
-Edit `my-ring/request.json` to supply your states, directed rates, target
-and observations. Run the saved request to see the result for your record.
+Edit `my-ring.json` to supply your states, directed rates, target and
+observations. Run into a new directory to save the input, a human-readable
+report and a machine-readable `result.json`, then verify that archive.
 
 ```sh
-homological-observability posterior my-ring/request.json
+homological-observability posterior my-ring.json --output-dir my-ring
+homological-observability replay my-ring --output-dir my-ring-replayed
 ```
+
+Keep the files inside `my-ring` unchanged. To change the question or model,
+edit the independent input file and run into another new output directory.
 
 The [finite-record guide](docs/FINITE_RECORDS.md) explains the input fields,
 numerical precision and how to import event trajectories for a comparison.
-The [kinesin example](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target)
-uses the six-state molecular motor model of [Liepelt and Lipowsky (2007)](https://doi.org/10.1103/PhysRevLett.98.258102).
-In the example record, the endpoints and net mechanical step count establish
-that net ATP hydrolysis is odd. One additional chemical count fixes it at one ATP molecule.
 For a network with proposed counters, [compare their hidden cycle directions](#compare-counter-configurations).
+
+### More worked examples
+
+- In the [six-state kinesin model](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) of [Liepelt and Lipowsky (2007)](https://doi.org/10.1103/PhysRevLett.98.258102), the example record starts in state 1, ends in state 4 and has zero net mechanical steps. An additional chemical edge count of zero fixes net hydrolysis at one ATP molecule.
+- In the simulated [two-contact island](docs/TWO_CONTACT.md), all four rates are 1 s⁻¹. With ideal sensors, wrong net-transfer probability on a new trial falls from 16.58% with endpoint frames to 1.55% with gross source clicks and zero with a signed source current.
+- In the [spinner study](docs/FINITE_RECORDS.md#real-spinner-recordings), one recording supplies training data and three are held out. Across 50,575 scored one-second windows, adding a midpoint frame lowers the model's crossing-count error from 37.02% to 11.18%. A training-frequency decoder using the same observations goes from 32.75% to 8.08%. These rates give each held-out recording equal weight. The reference count is reconstructed from the 30 Hz angle record. To try your own measurements, [map their units and columns](docs/AGENT_GUIDE.md).
 
 ### Target analysis and scientific ML
 
@@ -358,6 +406,30 @@ explains how to continue each calculation.
 
 ## Python API
 
+Use a `ChannelExperiment` to keep the physical channels and calibration together.
+Its `RecordStudy` retains this acquisition when you change the target or loss.
+Here the integer estimate and both event decisions use exactly the same frames.
+
+```python
+from homological_observability import ChannelExperiment, RecordStudy
+from homological_observability.record_io import recording_example, render_record_result
+
+request = recording_example("posterior", "noisy-double-dot")
+device = ChannelExperiment.from_request(request)
+study: RecordStudy = device.record(
+    "double-dot-51",
+    request["record"],
+    target=request["target"],
+    query=request["query"],
+    weights=request["weights"],
+)
+integer = study.run()
+event = study.revise(query={"kind": "nonzero"}).run()
+costly_miss = study.revise(query={"kind": "nonzero", "false_negative": 5}).run()
+print(render_record_result(event))
+print(render_record_result(costly_miss))
+```
+
 Run this example with `python` in the activated environment. The installed
 package includes the bridge model.
 
@@ -404,15 +476,19 @@ hidden directions. It retains finite-index information, such as parity,
 that ordinary real rank can miss. Counter comparisons use these exact
 relations on the reported scope.
 
-Sampling thresholds, phase labels, and entropy coefficients apply the
-long-time asymptotic results for a fixed graph, generator, and readout, with
-a stationary initial law. For a finite observation, `posterior` conditions
-on the first recorded state and uses the known rates to estimate the
-distribution of one integer target. The numerical solver supports up to two
-independent integer coordinates across the target and all counters. An exact
-target can also be decoded at higher rank. The [scientific scope](docs/SCIENTIFIC_SCOPE.md)
-gives the assumptions behind each result.
+The long-time thresholds and entropy coefficients assume a known, fixed generator
+on a finite, connected simple graph, positive rates in both directions on each
+edge, a stationary initial state, regular noiseless snapshots and fixed exact
+integer readouts.
 
+On a regular noiseless grid, `posterior` conditions on the first state and
+estimates the distribution of one integer target at joint target-and-counter
+rank one or two. A target already determined by the observations can also be
+decoded at higher rank. For finite marked records, specify the directed physical
+channels, initial preparation and detector model. Prescribed irregular frames,
+frame likelihoods and several candidate rate models are supported. Unit marks
+and ideal masks also admit a Fourier enclosure.
+See the [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the assumptions.
 The [paper map](PAPER_MAP.md) connects implemented objects to the theoretical
 results and the reproduced finite-model calculations.
 
@@ -451,7 +527,7 @@ below links to the repository’s reference copies.
 
 | What to inspect | Reference files |
 | --- | --- |
-| Interpretation of the checks | [Computational report](results/REPORT.md) |
+| Interpretation of the checks | [Computational report](results/REPORT.md) · [Data sources](docs/DATA_SOURCES.md) |
 | Three numerical checks in one figure | [PNG preview](results/companion_summary.png) · [Scalable SVG](results/companion_summary.svg) |
 | Numerical values | [Appendix checks](results/selected_appendix_checks.csv) · [Critical kernels](results/critical_kernel_results.csv) |
 
@@ -462,15 +538,7 @@ explains the numerical tolerances and how to read the file checksums.
 
 ### Full verification from source
 
-To verify version 2.2.0, unpack the [source ZIP](https://github.com/yeruciwenrou-dotcom/homological-observability/archive/refs/tags/v2.2.0.zip) or clone its tag:
-
-```sh
-git clone --branch v2.2.0 --single-branch https://github.com/yeruciwenrou-dotcom/homological-observability.git
-cd homological-observability
-```
-
-If you unpacked the ZIP, open the directory containing `quickstart.py`.
-The [main branch](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main) tracks ongoing development.
+From the unpacked candidate source directory containing `quickstart.py`, use the same source revision for the tests and the paper reference calculations.
 
 Run `python3 quickstart.py` on macOS or Linux, or `py -3.12 quickstart.py` on
 Windows. To install the checkout in an existing activated environment for
@@ -513,16 +581,18 @@ On Windows:
 The two shortest routes have equal weight. The table also reports the
 probability mass covered by the displayed range.
 
+<a id="choose-a-task"></a>
+
 ## Documentation and feedback
 
 | What you need | Guides and references |
 | --- | --- |
-| Prepare inputs and compare measurements | [Model inputs](docs/MODEL_GUIDE.md) · [Counter comparisons](docs/COMPARISON_GUIDE.md) · [Worked two-loop example](docs/END_TO_END_EXAMPLE.md) |
-| Analyze observations or predictions | [Finite records and protocols](docs/FINITE_RECORDS.md) · [Target and readout design](docs/TARGET_TASKS.md) · [Scientific ML](docs/SCIENTIFIC_ML.md) |
+| Prepare inputs and compare measurements | [Model inputs](docs/MODEL_GUIDE.md) · [Counter comparisons](docs/COMPARISON_GUIDE.md) · [Table import and replay](docs/AGENT_GUIDE.md) |
+| Analyze observations or predictions | [Finite records and protocols](docs/FINITE_RECORDS.md) · [Target and readout design](docs/TARGET_TASKS.md) · [Two-contact example](docs/TWO_CONTACT.md) |
 | Connect a calculation to the theory | [Paper map](PAPER_MAP.md) · [Scientific scope](docs/SCIENTIFIC_SCOPE.md) · [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
 | Check a target derivation | [Technical note](docs/TARGET_THEORY.md) · [Printable PDF](docs/TARGET_THEORY.pdf) · [Validation results](docs/TARGET_VALIDATION.md) |
 | Interpret an output or check a method | [Output fields and status codes](docs/OUTPUT_CONTRACT.md) · [Conventions](docs/CONVENTIONS.md) · [Numerical methods](docs/NUMERICS.md) |
-| Verify paper results | [Reproduction commands](#reproduce-the-paper-evidence) · [Computational report](results/REPORT.md) |
+| Verify paper results | [Reproduction commands](#reproduce-the-paper-evidence) · [Computational report](results/REPORT.md) · [Data sources](docs/DATA_SOURCES.md) |
 
 For version history, see the [changelog](CHANGELOG.md). The
 [contributing guide](CONTRIBUTING.md) explains how to propose changes.
@@ -570,5 +640,4 @@ GitHub's citation menu and
 
 Software authors: HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng.
 
-The software is available under the [MIT License](LICENSE). The archived
-paper is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The code is licensed under MIT. The bundled MINFLUX trace is licensed under CC BY 4.0, and the F₁ channel export includes MIT-licensed upstream material. See the third-party [notices](NOTICE). The archived paper is licensed under CC BY 4.0.

@@ -1,9 +1,59 @@
 # Changelog
 
 All user-visible software changes are recorded here. The project follows
-semantic versioning for packaged interfaces; schema versions are tracked
+semantic versioning for packaged interfaces. Schema versions are tracked
 separately inside their JSON documents. Source archives are available from
 [GitHub Releases](https://github.com/yeruciwenrou-dotcom/homological-observability/releases).
+
+## 2.3.0 (release candidate)
+
+Version 2.3 extends homological observability from regular noiseless state
+snapshots to directed parallel physical channels, calibrated noisy detectors,
+multi-model decision analysis, and critical group recovery, while preserving
+all 2.2 interfaces and the frozen paper reproduction checks.
+
+- **Directed parallel channels and sensor design.** `target` and `design`
+  now support directed parallel mechanisms with explicit allowed preparations,
+  identifying reachable single-event substitutions and finding the smallest
+  set of supplied sensors that separates them (such as ATP hydrolysis versus thermal slip on the same step).
+- **Noisy detectors, multi-model inference and decision revision.** `posterior`
+  now accepts irregular noisy detector frames or per-frame likelihoods, noisy
+  and exact signed counters, piecewise-constant rate segments, and multiple
+  candidate rate models. Both integer counts and asymmetric-loss nonzero-event
+  decisions are supported, preserving rare-event probability mass even when the
+  complementary probability rounds to one.
+- **Calibrated workflows and prospective measurement design.** Adds immutable
+  `ChannelExperiment` and `RecordStudy` Python interfaces to revise targets,
+  losses or records on the same acquisition and compare future frames or
+  sensors on an independent trajectory. Model-weight provenance can be
+  declared, verified or explicitly adopted via `qualify-weights` and
+  `declare_current_weights` / `verify_current_weights` / `adopt_current_weights`.
+- **Table import, exact clocks and cross-platform replay.** Adds `onboard` to
+  import CSV or array trajectory tables with declared units, preparation origin
+  and optional plateau fitting, and `replay` to verify saved archives across
+  machines and versions while separating environment/provenance changes from
+  scientific results. A verified archived prior can survive a roundoff-sized
+  difference on reanalysis. Changes in adaptive solver step counts are reported
+  alongside checks of the decisions and posterior certificates. JSON and CSV clock coordinates retain exact decimal or
+  rational values through import, export and replay, and replayed `v1` results
+  validate against the same bundled schemas.
+- **Critical group recovery and certified enclosures.** `critical` now solves
+  conditioned and averaged recovery for combined free-winding and finite-order
+  torsion targets using exact rational conditional masses and shared omitted-tail
+  bounds, ranking candidate readouts honestly across unique winners, exact ties
+  and unresolved ranges. Ideal-mask single-model posteriors also support
+  optional outward Fourier total-variation enclosures (`--certify enclosure`)
+  with interactive terminal progress reporting.
+- **New worked examples, real-data benchmarks and third-party notices.** Adds
+  the noisy double quantum dot, two-contact electron island, 35-state
+  winding-and-parity critical model, bundled MINFLUX kinesin displacement trace
+  (CC BY 4.0), 972-state F₁-ATPase mechanism export (MIT), and the held-out
+  chiral-spinner scoring script (`examples/score_spinner_holdout.py`), together
+  with composite licensing (`MIT AND CC-BY-4.0`) and `NOTICE`.
+- **Clearer reports and command organization.** Reorganizes `homological-observability --help`
+  by research task and simplifies generated text reports so the physical
+  verdict, candidate evidence and next replay command appear up front without
+  changing structured JSON fields.
 
 ## 2.2.0 — 2026-11-21
 

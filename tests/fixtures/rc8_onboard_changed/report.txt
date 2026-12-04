@@ -1,0 +1,20 @@
+Task: measured trajectory
+Status: COMPLETE
+Observed 2 frames, window [0, 0.1] s.
+Target: crossings
+Status: COMPLETE
+Verdict: Report nonzero. Nonzero probability 72.07%, reporting threshold 50.0% (missed event 1, false report 1). Expected loss 27.93%.
+
+Candidate evidence
+  known: report nonzero, wrong-decision risk 27.93%, P(nonzero) 72.07%.
+
+Scope and numerical bounds
+Observed 2 frames from 0 to 0.1 s. The count accumulates from preparation to the final frame.
+Conditional truncation bound at most 5.332e-67 across the reported distributions. Floating-point propagation is estimated.
+Known delayed onset
+Observations used: symbols. Mechanism clock: s.
+An absorbing gate opens after the last rational frame
+
+Full inputs: request.json. Numerical results: result.json.
+Verify from this directory, choosing a fresh output directory:
+homological-observability replay . --output-dir ../replayed-run

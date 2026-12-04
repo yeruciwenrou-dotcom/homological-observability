@@ -59,6 +59,10 @@ class FourierBridge:
         self.generator = q * dt
         self.transition = matrix_exp(self.generator)
         self.row_error = float(np.abs(self.transition.sum(axis=1) - 1).max())
+        # For a real tilt s, the maximum row sum of the integrated Metzler
+        # generator is bounded by load * expm1(s). Keep its exponential in
+        # range; use this same tilt in the grid and both Chernoff tails.
+        self.tilt = min(2.0, math.log1p(400 / self.load)) if self.load > 1 else 2.0
         self.tilted = []
         # Chernoff control per coordinate. Integer jumps are scaled by their
         # largest magnitude before taking the real exponential.
@@ -67,7 +71,7 @@ class FourierBridge:
             for sign in (-1, 1):
                 a = self.generator.copy()
                 for i, j, steps in self.chords:
-                    angle = sign * 2.0 * (steps[axis] / maximum)
+                    angle = sign * self.tilt * (steps[axis] / maximum)
                     a[i, j] *= math.exp(angle)
                     a[j, i] *= math.exp(-angle)
                 kernels.append(matrix_exp(a))
@@ -147,7 +151,8 @@ class FourierBridge:
                 # Compare against the budget before converting a potentially
                 # very large integer step to a binary float or creating arrays.
                 radius_units = max(
-                    1.0, (max(logs) + math.log(2 * self.rank / desired_tail)) / 2
+                    1.0,
+                    (max(logs) + math.log(2 * self.rank / desired_tail)) / self.tilt,
                 )
                 numerator, denominator = radius_units.as_integer_ratio()
                 radius = (maximum * numerator + denominator - 1) // denominator
@@ -158,7 +163,7 @@ class FourierBridge:
                 shape.append(max(8, 1 << (2 * radius - 1).bit_length()))
             shape = tuple(shape)
             tail = sum(
-                math.exp(min(0, log - 2 * (width // 2) / maximum))
+                math.exp(min(0, log - self.tilt * ((width // 2) / maximum)))
                 for maximum, logs, width in zip(self.max_steps, log_moments, shape)
                 for log in logs
             )
@@ -195,6 +200,8 @@ class FourierBridge:
             target, weights = self._fiber(shape, clipped / total, support)
             denominator = float(weights.sum())
             diagnostics["count_probability_given_snapshots"] = denominator
+            if error >= self.limits.tolerance / 4:
+                raise Unresolved("posterior_error_budget_exceeded")
             if denominator <= 0 or error >= self.limits.tolerance * denominator / 4:
                 raise Unresolved("cumulative_count_below_precision")
             if tail > self.limits.tolerance * denominator / 4:

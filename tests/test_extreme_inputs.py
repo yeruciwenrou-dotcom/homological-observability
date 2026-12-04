@@ -122,8 +122,14 @@ class ExtremeProbabilityTests(unittest.TestCase):
                     ),
                     places=14,
                 )
-                with self.assertRaisesRegex(ValueError, "could not be resolved"):
-                    ho.ring_bridge_probability(1000, 500, 0, d)
+                for winding in (-1, 0):
+                    self.assertAlmostEqual(
+                        ho.ring_bridge_probability(1000, 500, winding, d),
+                        0.5,
+                        places=14,
+                    )
+                with self.assertRaisesRegex(ValueError, "float range"):
+                    ho.residue_probability(1000, 500, d)
 
 
 class PublicInputBoundaryTests(unittest.TestCase):

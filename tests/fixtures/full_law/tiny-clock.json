@@ -1,0 +1,68 @@
+{
+  "schema_version": 2,
+  "time_unit": "s",
+  "source": "Poisson jumps with mean 1e-170, unit losses, one blind endpoint",
+  "model": {
+    "states": [
+      "a",
+      "b"
+    ],
+    "channels": [
+      {
+        "id": "ab",
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "id": "ba",
+        "from": "b",
+        "to": "a"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "name": "fixed",
+      "rates": {
+        "ab": 1e-170,
+        "ba": 1e-170
+      }
+    }
+  ],
+  "initial": {
+    "a": 1
+  },
+  "emissions": {
+    "a": {
+      "*": 1
+    },
+    "b": {
+      "*": 1
+    }
+  },
+  "target": {
+    "name": "all jumps",
+    "increments": {
+      "ab": 1,
+      "ba": 1
+    }
+  },
+  "record": {
+    "times": [
+      1.0
+    ],
+    "symbols": [
+      "*"
+    ]
+  },
+  "query": {
+    "kind": "nonzero"
+  },
+  "weights": {
+    "basis": "prior",
+    "source": "known",
+    "values": {
+      "fixed": 1
+    }
+  }
+}

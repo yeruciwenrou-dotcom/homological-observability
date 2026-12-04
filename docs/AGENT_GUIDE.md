@@ -1,0 +1,81 @@
+# Run, change and verify a task
+
+These commands use version 2.3. From a checkout, install with
+`python -m pip install .`. Keep the request, report and result of each run
+together.
+
+| Materials in hand | First command or Python function | Read first |
+| --- | --- | --- |
+| Directed mechanisms, a target and candidate counters | `homological-observability target --example parallel-channel --output-dir motor` | The two realizable histories and their different ATP counts |
+| A mechanism and actual instrument symbols | `homological-observability posterior --example noisy-double-dot --output-dir electron` | Candidate evidence, the combined integer posterior and decision |
+| Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
+| A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
+
+Use `--save-template PATH` with a bundled example to export the editable
+input. For instance, `homological-observability posterior --example f1 --save-template f1.json`
+writes the numerical mechanism and observation masks before any solver runs.
+
+**Change the question on the same record.** Save a copy of
+`electron/request.json` as `event.json`. Change only `query` to
+`{"kind":"nonzero"}`. Run
+`homological-observability posterior event.json --output-dir electron-event`.
+The integer and event reports identify different decisions on the same
+51 simulated frames. The combined nonzero probability is 0.472277. With equal losses the slower two detector candidates favor reporting the event, while the fastest candidate and the mixture favor silence. With false-negative loss 5 all three candidates and the mixture report it.
+
+**Check an action on a critical record.** Run
+`homological-observability critical --example two-opportunities --save-template critical.json`.
+Set `operation` to `"condition"`, choose a key from `readouts`, and provide its observed
+`residue`, an opportunity count for each named type, and the absolute `target_shift`.
+Run `homological-observability critical --request critical.json --output-dir critical-run`.
+To ask whether the first target coordinate is nonzero, add
+`"event": {"nonzero_coordinate": 0, "false_positive": 1, "false_negative": 2}`.
+Save under a new name and use a new output directory. Read the two action risks
+and the signed difference in `result.bounded_decision.certificate`. A full-law tie
+or an open decision can leave both actions feasible. The report explains which occurred.
+Replay the saved directory to compare archived and current actions.
+
+**Use your own table.** For a CSV with columns `t` and `x`, put the following
+in `mapping.json`. Supply the actual provenance, time unit, position unit and
+column names from the experiment.
+
+```json
+{"schema_version":1,"goal":"displacement","mapping":{"time":"t","position":"x"},"units":{"time":"s","position":"nm"},"source":"trajectory 1, instrument export"}
+```
+
+For position traces, an optional `"fit": {"median_width": 9, "min_step": 2, "penalty_factor": 12}` sets the median window in frames, the minimum plateau step in position units and the dimensionless fitting penalty.
+
+Run `homological-observability onboard trace.csv --settings mapping.json --output-dir trace-run`.
+Two-dimensional NumPy arrays use zero-based column numbers. In Python,
+`onboard_data(rows, mapping=..., units=..., source=...)` accepts rows or a
+dictionary of named columns. For a physical count, set the goal to
+`physical_count`. The report lists missing calibration and channel information.
+Supply an existing structure request in `structure` for a rate-free diagnosis.
+Supply a posterior template in `mechanism` with a measured symbol column for
+numerical inference. Preserve identities, orientation, units and observation
+semantics when importing an upstream model.
+
+**Replay.** Run
+`homological-observability replay electron --output-dir electron-recomputed`.
+The new result records the previous producer, source file hashes, task
+identity and equality of the scientific result. The original directory is
+read-only. Legacy runs without checksums are identified in the replay record.
+A changed physical question belongs in its own edited request. To reproduce
+the published paper tables, use `homological-observability reproduce --check`.
+
+**Read the status with the number.** A state sequence can hide distinct
+physical channels. A finite numerical PMF describes a specified model,
+preparation and acquisition. Check the distinction between an analytic
+truncation bound, a complete posterior error bound and the probability of the
+most likely value. [Critical experiments](CRITICAL_EXPERIMENT.md) ·
+[Finite records](FINITE_RECORDS.md) · [Target tasks](TARGET_TASKS.md)
+
+For a table with a calibrated mechanism, preserve the mechanism's time unit. The importer converts table times into that unit after subtracting `preparation_origin` in the table's units (default zero). Enter an explicit physical preparation origin in the original settings when absolute frame timestamps exceed the available clock resolution. The importer retains exact elapsed coordinates through unit conversion, inference and export. In Python, use `homological_observability.record_io.load_record_request` to read an authored posterior or protocol JSON file with its decimal clock coordinates, as in [the calibrated experiment example](FINITE_RECORDS.md#reuse-one-calibrated-experiment). Use `replay` for an older archive so that its saved clock and evidence interpretation are retained.
+
+Place this trajectory's measured `exact_readout`, noisy `counter` or calibrated frame `likelihoods` in `observations`. The likelihood vectors specify the complete per-frame likelihood when supplied. A template with earlier counts or frame likelihoods needs an explicit `template_observations` choice of `reuse` or `discard`, or replacement observations. If the model weights already used a trajectory, set `conditioned_weights` to `same_record` for a new query on that record or `prior_for_new_record` for an independent run. For example, to use weights from run A on independent table B, set `"acquisition_id": "run-B"` and `"conditioned_weights": "prior_for_new_record"` in the **onboard settings**. Keep A's ID in the mechanism template. The effective posterior names B and records A as its predecessor, with the supplied template digest and the origin of its weights. Give an independently collected table C its own ID even if every symbol matches B. For a new question on A, keep A's ID and select `same_record`. An anonymous mechanism may still be used with an anonymous table.
+
+Symbol-based counts and position-based fits have separate input requirements. If an interior position is missing, the report can return a completed count and the raw endpoint displacement while listing the samples needed for the plateau fit. A missing calibration is reported with the count request.
+
+Use `load_task_schema(task, document="request")` or `load_task_schema(task)` from the Python package for the versioned request and result contracts. The six task names are `channel-target`, `marked-posterior`, `marked-protocol-comparison`, `enclosed-posterior`, `critical-recovery` and `onboard`. Replay reports the archived fingerprints, task status, numerical discrepancies and changed decisions. Missing historic fingerprints are identified explicitly.
+
+For a study that changes the target or adds a measurement on one instrument,
+start with [Reuse one calibrated experiment](FINITE_RECORDS.md#reuse-one-calibrated-experiment).

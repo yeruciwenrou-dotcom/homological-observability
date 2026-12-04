@@ -1,0 +1,108 @@
+{
+  "candidates": [
+    {
+      "name": "forward",
+      "rates": {
+        "source-in": 0.9,
+        "drain-in": 0.1,
+        "source-out": 0.1,
+        "drain-out": 0.9
+      }
+    },
+    {
+      "name": "reverse",
+      "rates": {
+        "source-in": 0.1,
+        "drain-in": 0.9,
+        "source-out": 0.9,
+        "drain-out": 0.1
+      }
+    }
+  ],
+  "emissions": {
+    "empty": {
+      "0": 1,
+      "1": 0
+    },
+    "filled": {
+      "0": 0,
+      "1": 1
+    }
+  },
+  "initial": {
+    "empty": 1
+  },
+  "model": {
+    "channels": [
+      {
+        "from": "empty",
+        "id": "source-in",
+        "to": "filled"
+      },
+      {
+        "from": "empty",
+        "id": "drain-in",
+        "to": "filled"
+      },
+      {
+        "from": "filled",
+        "id": "source-out",
+        "to": "empty"
+      },
+      {
+        "from": "filled",
+        "id": "drain-out",
+        "to": "empty"
+      }
+    ],
+    "states": [
+      "empty",
+      "filled"
+    ]
+  },
+  "query": {
+    "kind": "integer"
+  },
+  "record": {
+    "symbols": [
+      "0",
+      "1",
+      "0"
+    ],
+    "times": [
+      0.0,
+      0.1,
+      0.2
+    ],
+    "exact_readout": {
+      "quantity": {
+        "increments": {
+          "source-in": 1,
+          "source-out": -1
+        },
+        "name": "signed source current",
+        "unit": "electrons"
+      },
+      "value": 1
+    }
+  },
+  "schema_version": 2,
+  "source": "Synthetic occupancy-only identifiability control: identical aggregate hazards under reversed contact labels",
+  "target": {
+    "increments": {
+      "drain-in": -1,
+      "drain-out": 1
+    },
+    "name": "net electrons delivered to the drain",
+    "unit": "electrons"
+  },
+  "time_unit": "s",
+  "weights": {
+    "basis": "prior",
+    "source": "fixed mechanistic alternatives; analytical control",
+    "values": {
+      "forward": 0.5,
+      "reverse": 0.5
+    }
+  }
+}

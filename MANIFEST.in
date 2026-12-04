@@ -10,8 +10,15 @@ include reproduce_all.py
 include requirements.txt
 include selected_appendix_checks.py
 recursive-include docs *.md *.svg *.pdf *.sty
-recursive-include examples *.json *.md
+recursive-include examples *.json *.md *.py
 recursive-include results *.csv *.md *.png *.svg
 include results/target_task_assessment.json
 recursive-include tests *.py
+recursive-include tests/fixtures/decision_revision *.json
 recursive-include tools *.py
+include .github/workflows/reproduce.yml
+recursive-include tests/fixtures *.json
+include tests/fixtures/rc8_enclosure/report.txt
+include tests/fixtures/rc8_named_switch/report.txt
+recursive-include tests/fixtures/rc8_onboard_* report.txt
+recursive-include tests/fixtures/rc12_source_update report.txt

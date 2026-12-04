@@ -2,7 +2,7 @@ name: Reproduce companion checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/2.3-candidate]
   pull_request:
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install --no-deps -e .
       - name: Run independent tests
-        run: python -W error -m unittest discover -s tests -v
+        run: python -W error -m unittest discover -s tests -t . -v
       - name: Run checks
         run: python -W error reproduce_all.py
       - name: Save reproduced evidence
@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [ubuntu-24.04, macos-15, windows-2025]
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,8 +62,8 @@ jobs:
           python-version: "3.12"
       - name: Run the one-command verification path
         run: python quickstart.py
-      - name: Run the documented Linux entry point
-        if: runner.os == 'Linux'
+      - name: Run the documented Unix entry point
+        if: runner.os != 'Windows'
         run: .venv/bin/homological-observability example wedge-c3-c5
       - name: Run the documented Windows entry point
         if: runner.os == 'Windows'
@@ -95,7 +95,7 @@ jobs:
           python -m build --no-isolation --outdir "$RUNNER_TEMP/minimum-dist"
           python -m twine check --strict "$RUNNER_TEMP"/minimum-dist/*
       - name: Build and test wheel and sdist outside the repository
-        run: python tests/validate_distribution.py --upgrade-from 2.1.0 --evidence-dir candidate-install-evidence
+        run: python tests/validate_distribution.py --upgrade-from 2.2.0 --evidence-dir candidate-install-evidence
       - name: Save candidate installation evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

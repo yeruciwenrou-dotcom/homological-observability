@@ -1,0 +1,77 @@
+{
+  "goal": "physical_count",
+  "mapping": {
+    "symbol": "y",
+    "time": "t"
+  },
+  "mechanism": {
+    "candidates": [
+      {
+        "name": "known",
+        "rates": {
+          "hit": 0
+        },
+        "segments": [
+          {
+            "rates": {
+              "hit": 5e+17
+            },
+            "start": "0.100000000000000003"
+          }
+        ]
+      }
+    ],
+    "emissions": {
+      "d": {
+        "x": 1
+      },
+      "r": {
+        "x": 1
+      }
+    },
+    "initial": {
+      "r": 1
+    },
+    "model": {
+      "channels": [
+        {
+          "from": "r",
+          "id": "hit",
+          "to": "d"
+        }
+      ],
+      "states": [
+        "r",
+        "d"
+      ]
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "schema_version": 2,
+    "source": "Known delayed onset",
+    "target": {
+      "increments": {
+        "hit": 1
+      },
+      "name": "crossings"
+    },
+    "time_unit": "s"
+  },
+  "preparation_origin": 0,
+  "rows": [
+    {
+      "t": "0",
+      "y": "x"
+    },
+    {
+      "t": "1/10",
+      "y": "x"
+    }
+  ],
+  "schema_version": 1,
+  "source": "An absorbing gate opens after the last rational frame",
+  "units": {
+    "time": "s"
+  }
+}

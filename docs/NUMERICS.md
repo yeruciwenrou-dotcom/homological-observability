@@ -148,3 +148,43 @@ returns a serializable `LIMIT_REACHED` result under the default 4096-digit
 budget. The CLI rejects `theta="1e5000"` as an input error (exit 2).
 Every accepted input retains its full model text and hash, including runs that
 reach a resource limit.
+
+## Conditional recovery on an Abelian group
+
+At fixed opportunity counts, convolve the finite mark laws on the joint image
+of the readout and target. Sum the compound Poisson terms through order $K$,
+using rational arithmetic after dropping their common positive exponential
+factor. Restrict these joint masses to the observed readout **before**
+normalizing. Let $a_1,a_0$ be the retained event and complement masses in this
+fiber, $A=a_1+a_0$, and $T_K$ an upper bound for the total omitted mass in the
+same units. A single tail is shared across all labels and both actions.
+
+For false-report cost $f$ and missed-event cost $g$, the signed unnormalized
+loss difference (report minus silence) has retained value $D=f a_0-g a_1$.
+Every omitted path contributes either $f$ or $-g$ per unit mass. The conditional
+loss difference therefore lies between $(D-gT_K)/(A+T_K)$ and
+$(D+fT_K)/(A+T_K)$ when $A>0$. A strict sign determines the action.
+For integer or group MAP, each competitor can gain at most the single tail.
+Translations that preserve the observed readout and leave the full joint law
+invariant give equal mass to every target on the same orbit. When that orbit
+contains every possible winner and outside labels are excluded, its tie is exact.
+The averaged floating-point calculation reports truncation ranges separately.
+
+## Fourier enclosure for ideal observation masks
+
+At each frequency $k$, propagate the tilted generator $Q_k$ between frame
+times and apply the observed mask. The modulus of its propagator is dominated
+by the stochastic propagator and a mask is contractive in the one-norm.
+For each local BDF interpolation polynomial $p$, the integral of
+$\|p'-Q_k p\|_1$ bounds its propagation defect. Interval arithmetic accumulates
+these defects and interpolation joins to give the character error $\eta_k$.
+Include conjugate frequencies in the sum. Parseval followed by Cauchy–Schwarz
+bounds the joint grid mass error in one-norm by
+$J=(\sum_k\eta_k^2)^{1/2}+E_{\rm inversion}$.
+
+With grid radius $R$, endpoint potential span $s$, and clock bound $\lambda$
+for marked jumps, the wraparound mass is at most
+$B=\Pr\{\mathrm{Poisson}(\lambda t)>R-s\}$. For a positive lower bound $L$
+on the record evidence, the reported conditional total-variation bound is
+$\min(1,(J+B)/L+E_{\rm display})$. In estimate mode the alias tail and numerical
+propagation accuracy are reported separately.

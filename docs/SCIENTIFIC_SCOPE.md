@@ -1,5 +1,7 @@
 # Physical interpretation and scientific scope
 
+The paper’s phase diagram concerns complete cycle lattices on simple bidirectional graphs. Target and finite-record tasks also support directed parallel mechanisms, irregular observations and calibrated noisy frames. Use [onboard and replay](AGENT_GUIDE.md) to connect an acquisition to its model and preserve the calculation.
+
 ## The observation problem
 
 State snapshots taken at finite intervals can be compatible with paths that
@@ -144,12 +146,13 @@ cumulative integer measurement. The study compares the information supplied by
 those candidates. The researcher supplies the candidate instruments and
 assesses their physical costs.
 
-A [finite record](FINITE_RECORDS.md#use-your-own-model) supplies the observed
-states on a regular grid and any whole-record signed counts. The posterior
-conditions on the first observed state. Known rates are needed to assign
-probabilities to unresolved target values. The numerical calculation supports
-one scalar target with at most two independent integer coordinates across
-the target and counters. Exact reconstruction can also succeed at higher rank.
+On a regular noiseless grid, `posterior` conditions on the first state and
+estimates the distribution of one integer target at joint target-and-counter
+rank one or two. A target already determined by the observations can also be
+decoded at higher rank. For finite marked records, specify the directed physical
+channels, initial preparation and detector model. Prescribed irregular frames,
+frame likelihoods and several candidate rate models are supported. Unit marks
+and ideal masks also admit a Fourier enclosure.
 
 The separate `critical` input adds:
 
@@ -236,9 +239,10 @@ marked-Poisson object.
 
 The inputs specify a support graph and exact measurement rules. Estimating an
 unknown graph, transition rates, or hidden states from data is a separate
-inference task. Noisy, adaptive, or irregular observations likewise need an
-observation model beyond the noiseless regular snapshots and exact integer
-counters used here. For protocol comparisons, supply complete event histories
+inference task. The asymptotic phase diagram assumes regular noiseless snapshots
+and fixed exact integer counters. Finite records can have a prescribed irregular
+schedule and calibrated observation noise. Choosing observation times in response
+to the evolving record requires a separate acquisition model. For protocol comparisons, supply complete event histories
 or simulate paths on your own supported graph from known rates and an initial
 distribution. The DFR application also accepts externally trained predictors
 and scores them against the recorded experimental targets.

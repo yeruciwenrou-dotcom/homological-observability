@@ -1,0 +1,349 @@
+{
+  "producer": {
+    "code_sha256": "d2689e6cadaa4724379e837be4d81377cbdf8b908645cb9b3590d09e39fb1a9a",
+    "environment": {
+      "dependencies": {
+        "mpmath": "1.3.0",
+        "networkx": "3.7",
+        "numpy": "2.3.5",
+        "scipy": "1.17.0",
+        "sympy": "1.14.0"
+      },
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "name": "homological-observability",
+    "source_commit": null,
+    "version": "2.3.0rc8"
+  },
+  "qualification": {
+    "evidence": "measurement_and_declared_calibration",
+    "execution": "COMPLETE"
+  },
+  "request": {
+    "goal": "physical_count",
+    "mapping": {
+      "symbol": "y",
+      "time": "t"
+    },
+    "mechanism": {
+      "candidates": [
+        {
+          "name": "known",
+          "rates": {
+            "hit": 0
+          },
+          "segments": [
+            {
+              "rates": {
+                "hit": 5e+17
+              },
+              "start": "0.100000000000000003"
+            }
+          ]
+        }
+      ],
+      "emissions": {
+        "d": {
+          "x": 1
+        },
+        "r": {
+          "x": 1
+        }
+      },
+      "initial": {
+        "r": 1
+      },
+      "model": {
+        "channels": [
+          {
+            "from": "r",
+            "id": "hit",
+            "to": "d"
+          }
+        ],
+        "states": [
+          "r",
+          "d"
+        ]
+      },
+      "query": {
+        "kind": "nonzero"
+      },
+      "schema_version": 2,
+      "source": "Known delayed onset",
+      "target": {
+        "increments": {
+          "hit": 1
+        },
+        "name": "crossings"
+      },
+      "time_unit": "s"
+    },
+    "preparation_origin": 0,
+    "rows": [
+      {
+        "t": "0",
+        "y": "x"
+      },
+      {
+        "t": "1/10",
+        "y": "x"
+      }
+    ],
+    "schema_version": 1,
+    "source": "An absorbing gate opens after the last rational frame",
+    "units": {
+      "time": "s"
+    }
+  },
+  "request_sha256": "1b670c738364a49fa916b300d1e1d21196527e5e7d666fd0ddced9055e47b925",
+  "result": {
+    "acquisition": {
+      "conditioned_weights": null,
+      "effective_times": [
+        0,
+        0.1
+      ],
+      "model_source": "Known delayed onset",
+      "model_time_unit": "s",
+      "preparation_origin": 0,
+      "table_source": "An absorbing gate opens after the last rational frame",
+      "table_time_unit": "s",
+      "template_observations": null,
+      "used_observations": [
+        "symbols"
+      ]
+    },
+    "elapsed": 0.1,
+    "posterior": {
+      "producer": {
+        "code_sha256": "d2689e6cadaa4724379e837be4d81377cbdf8b908645cb9b3590d09e39fb1a9a",
+        "environment": {
+          "dependencies": {
+            "mpmath": "1.3.0",
+            "networkx": "3.7",
+            "numpy": "2.3.5",
+            "scipy": "1.17.0",
+            "sympy": "1.14.0"
+          },
+          "implementation": "CPython",
+          "machine": "x86_64",
+          "platform": "Linux",
+          "python": "3.12.16"
+        },
+        "name": "homological-observability",
+        "source_commit": null,
+        "version": "2.3.0rc8"
+      },
+      "qualification": {
+        "evidence": "truncation_with_unenclosed_rounding",
+        "execution": "COMPLETE"
+      },
+      "request": {
+        "candidates": [
+          {
+            "name": "known",
+            "rates": {
+              "hit": 0
+            },
+            "segments": [
+              {
+                "rates": {
+                  "hit": 5e+17
+                },
+                "start": "0.100000000000000003"
+              }
+            ]
+          }
+        ],
+        "emissions": {
+          "d": {
+            "x": 1
+          },
+          "r": {
+            "x": 1
+          }
+        },
+        "initial": {
+          "r": 1
+        },
+        "model": {
+          "channels": [
+            {
+              "from": "r",
+              "id": "hit",
+              "to": "d"
+            }
+          ],
+          "states": [
+            "r",
+            "d"
+          ]
+        },
+        "query": {
+          "kind": "nonzero"
+        },
+        "record": {
+          "symbols": [
+            "x",
+            "x"
+          ],
+          "times": [
+            0,
+            0.1
+          ]
+        },
+        "schema_version": 2,
+        "source": "Known delayed onset",
+        "target": {
+          "increments": {
+            "hit": 1
+          },
+          "name": "crossings"
+        },
+        "time_unit": "s"
+      },
+      "request_sha256": "d6d4a3ff65437135362fbc1635b656baac4d0b6d3429625567a62ecf287e2729",
+      "result": {
+        "mixture": null,
+        "models": [
+          {
+            "conditional_truncation_bound": 5.3310696521052086e-67,
+            "decision": {
+              "action": true,
+              "action_status": "resolved_within_truncation",
+              "event_probability": 0.720724788319989,
+              "loss_if_negative": 0.720724788319989,
+              "loss_if_positive": 0.27927521168001096,
+              "risk": 0.27927521168001096,
+              "risk_if_negative_range": [
+                0.720724788319989,
+                0.720724788319989
+              ],
+              "risk_if_positive_range": [
+                0.27927521168001096,
+                0.27927521168001096
+              ],
+              "zero_probability": 0.27927521168001096
+            },
+            "floating_point": "unenclosed",
+            "log_evidence": -5.551115123125783e-17,
+            "name": "known",
+            "pmf": [
+              {
+                "probability": 0.27927521168001096,
+                "value": 0
+              },
+              {
+                "probability": 0.720724788319989,
+                "value": 1
+              }
+            ],
+            "propagation_methods": [
+              "log_positive_uniformization"
+            ]
+          }
+        ],
+        "target": "crossings"
+      },
+      "schema_name": "homological-observability.marked-posterior",
+      "schema_version": 1,
+      "software": {
+        "name": "homological-observability",
+        "version": "2.3.0rc8"
+      },
+      "status": "COMPLETE"
+    },
+    "posterior_request": {
+      "candidates": [
+        {
+          "name": "known",
+          "rates": {
+            "hit": 0
+          },
+          "segments": [
+            {
+              "rates": {
+                "hit": 5e+17
+              },
+              "start": "0.100000000000000003"
+            }
+          ]
+        }
+      ],
+      "emissions": {
+        "d": {
+          "x": 1
+        },
+        "r": {
+          "x": 1
+        }
+      },
+      "initial": {
+        "r": 1
+      },
+      "model": {
+        "channels": [
+          {
+            "from": "r",
+            "id": "hit",
+            "to": "d"
+          }
+        ],
+        "states": [
+          "r",
+          "d"
+        ]
+      },
+      "query": {
+        "kind": "nonzero"
+      },
+      "record": {
+        "symbols": [
+          "x",
+          "x"
+        ],
+        "times": [
+          0,
+          0.1
+        ]
+      },
+      "schema_version": 2,
+      "source": "Known delayed onset",
+      "target": {
+        "increments": {
+          "hit": 1
+        },
+        "name": "crossings"
+      },
+      "time_unit": "s"
+    },
+    "record": {
+      "symbols": [
+        "x",
+        "x"
+      ],
+      "times": [
+        0,
+        0.1
+      ]
+    },
+    "rows": 2,
+    "source": "An absorbing gate opens after the last rational frame",
+    "time_unit": "s",
+    "window": [
+      0,
+      0.1
+    ]
+  },
+  "schema_name": "homological-observability.onboard",
+  "schema_version": 1,
+  "software": {
+    "name": "homological-observability",
+    "version": "2.3.0rc8"
+  },
+  "status": "COMPLETE"
+}

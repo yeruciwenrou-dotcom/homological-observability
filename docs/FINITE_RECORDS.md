@@ -1,10 +1,12 @@
 # Inferring a target from a finite record
 
+Use regular state snapshots, [noisy detector frames](#observe-a-detector-and-infer-a-physical-channel-count), or [ideal masks with an enclosure](#certify-an-ideal-mask-observation). Compare future sensors under a shared calibration or [score a frame against measured trajectories](#real-spinner-recordings).
+
 Given [your own record](#use-your-own-model) of state snapshots and optional
 counters, `posterior` finds which values of a trajectory target are possible.
 With known transition rates, it can also estimate their probabilities.
 
-The examples use a flashing ratchet. The target `DeltaW` is the difference
+The first examples use a flashing ratchet. The target `DeltaW` is the difference
 between the signed turns made while the potential is ON and OFF.
 
 | Research question | Example result |
@@ -27,23 +29,30 @@ homological-observability compare-protocols --example dfr --output-dir dfr-proto
 
 Open `dfr-protocols/report.txt` for the comparison across the 64 paths.
 
-Each directory includes `result.json` for further analysis and an editable
-`request.json`. To replay the result, pass the saved request to the same command.
+Each directory includes `result.json` and the `request.json` used for that
+calculation. Keep the archived files unchanged. To verify the saved run, use
+`homological-observability replay RUN_DIR --output-dir NEW_REPLAY_DIR`.
+The replay report gives the archive checksum check and the scientific comparison.
+When the software or environment changes, `replay.run_provenance_changes` in
+`result.json` records the archived and current identities, including those of
+posterior and structure calculations embedded in an import. An identical scientific
+result can therefore be reproduced on a different machine.
+For a revised calculation, copy its request to an independent input file and
+write the new result into a new output directory.
 The Python functions `infer_target_posterior(request)` and
 `compare_recording_protocols(request)` accept the same dictionaries as the CLI.
 
 ## Use your own model
 
 The [installed package](../README.md#install) includes a three-state ring example.
-To use it as a template for your own model, save its input and report in a new
-directory named `ring`.
+To use it as a template for your own model, export an independent input file
+named `ring.json`.
 
 ```sh
-homological-observability posterior --example triangle --output-dir ring
+homological-observability posterior --example triangle --save-template ring.json
 ```
 
-Open `ring/report.txt` to see the example result. In `ring/request.json`,
-replace the state labels and support edges with those of your model.
+In `ring.json`, replace the state labels and support edges with those of your model.
 The graph follows the existing [model format](MODEL_GUIDE.md). Its `readouts`
 are observed counters. The `target` field is a single integer edge cochain in
 the same format. A coefficient on `["c","a"]` counts forward crossings
@@ -58,11 +67,16 @@ whole-record signed integer per channel in `record.counts`. The model assumes
 a time-homogeneous finite-state jump process, fully observed noiseless snapshot
 states and exact net counters. The posterior conditions on the first state. A
 single snapshot spans zero time, so all counters and the target must be zero
-on that empty path. After editing the request, run it again:
+on that empty path. After editing the independent request, save a new run and
+verify it:
 
 ```sh
-homological-observability posterior ring/request.json
+homological-observability posterior ring.json --output-dir ring
+homological-observability replay ring --output-dir ring-replayed
 ```
+
+Open `ring/report.txt` to read the result. For the next revision, edit
+`ring.json` and choose another new output directory; keep the previous run intact.
 
 If your instrument records integer ticks, keep them as JSON integers, including
 for absolute timestamps in nanoseconds. The solver takes exact differences
@@ -216,8 +230,8 @@ event history.
 
 Use `source.kind = "simulate"` with rates, an explicitly labeled
 `initial_distribution`, the number of trajectories and a nonnegative seed.
-To see a complete editable simulation request, run
-`homological-observability compare-protocols --example triangle --output-dir plans`.
+To export a complete simulation request for editing, run
+`homological-observability compare-protocols --example triangle --save-template plans.json`.
 The seeded generator is NumPy PCG64. The same simulated paths supply every
 candidate. The report gives a 95% Hoeffding interval for the expected paired
 risk difference across independent paths, with per-comparison sampling coverage conditional on the numerical risk estimates.
@@ -239,6 +253,8 @@ The producer record identifies the installed code and numerical environment.
 The request and result schemas are available through
 `load_posterior_request_schema()`, `load_posterior_schema()`,
 `load_protocol_request_schema()` and `load_protocol_comparison_schema()`.
+The [validation example](OUTPUT_CONTRACT.md#validate-a-replayed-result) reads
+both the original and replayed `result.json` with the same loader.
 
 ## A mechanical and chemical target
 
@@ -260,8 +276,10 @@ It determines $F=1$ exactly. To see why, assign $h=0$ to states 1, 2 and 3
 and $h=1$ to states 4, 5 and 6. The counts obey $F=2A-M+\Delta h$,
 and the observed endpoints give $\Delta h=1$.
 
-Remove channel `A` and its count from `motor/request.json`, then rerun
-`homological-observability posterior motor/request.json`. With the mechanical
+Copy `motor/request.json` to an independent `motor-mechanical.json`, remove
+channel `A` and its count from that copy, then run
+`homological-observability posterior motor-mechanical.json --output-dir motor-mechanical`.
+The original `motor` archive stays intact. With the mechanical
 count and endpoints alone, every odd value of $F$ is possible. The report
 gives this exact support with status `RATES_REQUIRED` because assigning
 probabilities to the odd values requires transition rates. To use a measured
@@ -271,3 +289,365 @@ transitions.
 **Model reference.** Steffen Liepelt and Reinhard Lipowsky,
 [*Kinesin’s Network of Chemomechanical Motor Cycles*](https://doi.org/10.1103/PhysRevLett.98.258102),
 *Physical Review Letters* **98**, 258102 (2007).
+
+## Observe a detector and infer a physical channel count
+
+```bash
+homological-observability posterior --example noisy-double-dot --output-dir observed
+homological-observability compare-protocols --example noisy-double-dot --output-dir future
+```
+
+The first command reads 51 simulated two-bit frames over 20 ms. Its target
+counts physical electron transfers across the middle junction, with opposite
+signs for opposite directions. Each hidden state consists of the physical
+charge state and the current detector state. The ten nominal physical rates
+come from Fig. 2(a) of Singh et al. The preparation, response rates, 2% bit
+error and candidate weights define this simulated experiment. [Article DOI](https://doi.org/10.1103/PhysRevLett.122.230602)
+
+Zero transfers **net** has posterior probability 0.527723. To ask whether
+the net count is nonzero, edit a copy of `observed/request.json` and set
+`query` to `{"kind":"nonzero"}`. With equal error costs the conditional risk
+is 0.472277. Learning which of the three response rates applies would lower
+it to 0.447815 on this record. Specify positive `false_positive` and
+`false_negative` costs to change the decision.
+
+The second command evaluates *another*, independently prepared trajectory.
+It uses the updated candidate weights from the first record. Observing at
+10 and 20 ms gives average integer error risk 0.251969. Adding a frame at
+5 ms lowers that risk to 0.238532. The computation sums over every possible
+future record (16 and 64 respectively). In Python, copy the `mixture.weights`
+result into the protocol request to use full precision.
+
+Use the saved JSON as a template. State preparation precedes the first
+observation. Each emission row gives the probability of each instrument symbol
+conditioned on a hidden state. Acquisition times may be irregular and are fixed
+in advance. A scheduled missing frame with state-dependent probability can
+have its own symbol. Candidates share the emission law and carry directed
+channel rates, including physical self events. Omit `weights` for separate
+candidate results. Supply their source and whether they already condition on
+the current record when combining them.
+
+The positive propagation engine bounds omitted Poisson paths and count-window
+escapes. The conditional truncation bound excludes floating-point roundoff
+and uncertainty about the physical model. A budget failure identifies the
+limiting resource in the result.
+
+The instrument record may instead supply a `likelihoods` array with a
+state-to-probability map per scheduled frame. For an independent detection
+counter, add `counter` to `record` with `value`, `efficiencies` for every
+channel and a `dark_mean` for the entire acquisition. The count likelihood
+includes missed events and independent Poisson dark counts. A candidate can
+replace its initial rates at prescribed times using `segments`, an array of
+`{"start": time, "rates": {...}}` records.
+
+Replaying a run verifies calculation and decisions for the declared observations, rates and preparation. Trace rates back to their calibration data and identify independent recording sessions before validating prediction error. Windows cut from one acquisition share its recording identity.
+
+## Certify an ideal-mask observation
+
+The F₁ example propagates a stiff 972-state mechanism. Allow several minutes even for an estimate. In an interactive text terminal each completed Fourier frequency is counted. A bounded run reports its completed work if the time limit is reached.
+
+```bash
+homological-observability posterior --example f1 --certify enclosure --budget-seconds 900 --output-dir f1-enclosed
+```
+
+This example uses a 972-state marked quotient of a 2,916-state F₁ mechanism,
+a uniform preparation and three hypothetical orbit-constant observations over
+1 ms. Its target is net hydrolysis minus synthesis. The package includes a
+numeric export derived from the authors' first FINAL parameter row at 1 µM
+ATP and 1 nM ADP. [Parameter source](https://github.com/YixinChen95/MarkovianF1/tree/858ac1190ee3502e5336e6858520b81e7a2ab503)
+
+The editable schema 3 request represents each directed event as source index,
+destination index, rate and signed unit clock increment. Its target adds the
+terminal potential and subtracts the initial potential. A uniformly prepared
+finite model with ideal masks can change rates, potentials and acquisition
+times and request a fresh enclosure. The Fourier calculation bounds residuals
+on BDF steps and carries them through mask conditioning, inverse transform,
+nonnegative normalization and a marked-event tail. Read the achieved total
+variation bound and the MAP margin separately from the scientific recovery
+threshold. Execution time depends on the process and hardware. A short time
+budget records how many frequencies completed.
+
+
+For an exact signed counter on a noisy instrument trajectory, use
+`record.exact_readout` with a physical channel `quantity` and its observed
+integer `value`. To compare that sensor before the next run, add a protocol
+with the same horizon and put the quantity itself in `protocols[i].exact_readout`.
+The calculation averages over the joint future frames and counter values.
+Each protocol reports its frame count and extra sensor. The counter and the
+target can have different increments and endpoint corrections.
+
+A Poisson clock with rate 0.5/s observed for 1 s illustrates the distinction. On a three-point grid the estimated zero residue has mass 0.61918 (counts 0, 3, 6, …). The most probable integer is already certified as 0 with probability at least 0.52897, above a requested 50% threshold. The full posterior TV bound is about 0.09021, above the requested 0.0001. With fifteen grid points the estimated probability of zero is 0.60653 and the TV bound is below 0.000001.
+
+## Choose a sensor or acquisition time
+
+The [two-contact dot](TWO_CONTACT.md) follows the same transport target from a channel ambiguity through a simulated record to a prospective sensor comparison. In the noisy double-dot example, an extra frame can also depend on the relative cost of a missed event. Start from the calibrated future request and compare six possible additions to the existing 10 and 20 ms frames.
+
+```python
+from homological_observability import compare_recording_protocols
+from homological_observability.record_io import recording_example
+
+request = recording_example("compare-protocols", "noisy-double-dot")
+request["protocols"] = [{"name": "baseline", "times": [0.010, 0.020]}]
+for ms in (2, 5, 8, 12, 15, 18):
+    request["protocols"].append(
+        {"name": f"{ms} ms", "times": sorted([ms / 1000, 0.010, 0.020])}
+    )
+for cost in (0.5, 1, 5):
+    request["query"] = {"kind": "nonzero", "false_positive": 1, "false_negative": cost}
+    doc = compare_recording_protocols(request)
+    rows = doc["result"]["protocols"]
+    print("Missed-event cost", cost, "status", doc["status"])
+    for row in rows:
+        comparison = row.get("improvement_status") or row.get(
+            "paired_improvement_interval"
+        )
+        print(row["name"], row.get("mixture_risk"), comparison)
+```
+
+Each enumerated row gives the estimated loss and the direction of change relative to the two-frame baseline. Sampled comparisons show a paired improvement interval. An unresolved difference does not establish a loss improvement. Two improvements over the baseline can also be indistinguishable from one another. To compare those alternatives directly, place one first in the protocol list and rerun.
+
+| Missed-event cost | Two-frame expected loss | Added frame with lowest estimated loss | Expected loss |
+| ---: | ---: | ---: | ---: |
+| 0.5 | 0.128153 | 2 ms | 0.126262 |
+| 1 | 0.245880 | 5 ms | 0.229510 |
+| 5 | 0.604501 | 15 ms | 0.570046 |
+
+Short protocols enumerate the frame sequences. For an exact counter, the reported number of records is the number of combinations inside the stated retained count window. The tail bound covers omitted mass. For long noisy protocols, add `"sampling": {"pairs": 200, "seed": 17, "confidence": 0.95}` to the same future request. Each independent replicate simulates one new path per candidate and shares that path and its detector draws across schedules. The intervals bound the sampling uncertainty of the resulting decision rule separately for each risk or paired improvement. An interval spanning zero leaves the direction of improvement open. Floating-point inference has its own numerical limits.
+
+The Fourier posterior in estimate mode checks the conditional probability of integer aliasing before it assigns an integer label. A locked grid can return a residue distribution and an unresolved integer. Enclosure mode additionally bounds total variation for the full posterior. For a requested recovery threshold, `true`, `false` and `null` mean reached, below and unresolved at the attained precision.
+
+## Reuse one calibrated experiment
+
+To resume a named acquisition already represented as a Python request, use
+`study = RecordStudy.from_request(request)`. This carries the acquisition ID,
+original model weights and evidence fingerprint into an amendment. Use `replay`
+to recompute a historical archive under its saved clock and evidence
+interpretation. For a new
+acquisition with the same calibration, use the constructor below. For independent
+runs sharing a model, use `study.next_experiment(...)` to carry its posterior
+model weights forward. A tied event decision on the first run can still leave
+usable model weights. For example, two mechanisms can exchange the rates of
+parallel channels while giving the same likelihood to every observed state.
+Then the source record preserves their prior odds even if the channels give
+different predictions for the next acquisition.
+
+An exact signed count can also distinguish mechanisms outright. If a detector
+records +1 and a candidate allows only negative increments throughout the
+record, its endpoint contribution sets the largest count it can produce.
+A reading above that limit rules out the candidate. A positive reverse rate,
+however small, still contributes to the possible histories.
+
+<a id="reuse-one-calibration"></a>
+
+A directed channel definition can serve a structure question, an observed
+trajectory and a future acquisition. Export the `two-contact-gross` posterior
+template as `record.json` and the `two-contact` protocol comparison template
+as `designs.json` with `--save-template`. The two examples share the physical
+mechanism. This script uses the calibration in the first file throughout.
+
+```python
+from homological_observability import ChannelExperiment
+from homological_observability.record_io import load_record_request
+
+q = load_record_request("record.json")
+design_request = load_record_request("designs.json")
+record_id = q.get("acquisition", {}).get("id", "sample-01")
+next_id = design_request.get("acquisition", {}).get("id", f"{record_id}-next")
+device = ChannelExperiment.from_request(q)
+target = q["target"]
+structure = device.structure(target)
+observed = device.record(
+    record_id, q["record"], target=target, query=q["query"], weights=q.get("weights")
+)
+current = observed.run()
+print(current["request"]["target"]["name"], current["request"]["acquisition"]["id"])
+event = observed.revise(query={"kind": "nonzero", "false_negative": 5}).run()
+next_trial = observed.next_experiment(next_id, design_request["protocols"])
+```
+
+Use this loader for your own JSON requests as well. It preserves decimal clock
+coordinates before they enter the experiment. A Python float supplied directly
+keeps its actual binary value. Rational strings and integer ticks remain exact.
+
+### Using a numerical posterior for planning
+
+Try `next_experiment` or `next_record` directly first. For example, models with
+the same observation law can carry their prior odds into the next acquisition.
+When exact transfer stops and the source run provides numerical model weights,
+you can choose to treat that estimate as a new planning assumption. Use the
+conditioned weights from the source result and record why you adopted them.
+This independent example starts with a named measurement from the bundled
+double-dot model. Substitute your own completed multi-model study for `study`.
+
+```python
+from homological_observability import (
+    ChannelExperiment,
+    RecordStudy,
+    adopt_current_weights,
+)
+from homological_observability.record_io import recording_example
+
+q = recording_example("posterior", "noisy-double-dot")
+study = ChannelExperiment.from_request(q).record(
+    "detector-51",
+    q["record"],
+    target=q["target"],
+    query=q["query"],
+    weights=q["weights"],
+)
+result = study.run()
+current_request = dict(
+    study.request(), weights=result["result"]["mixture"]["conditioned_weights"]
+)
+adopted = adopt_current_weights(
+    current_request, note="Use this estimate for planning the next acquisition"
+)
+planned = RecordStudy.from_request(adopted).next_experiment(
+    "independent-2", [{"name": "endpoint", "times": [0.005]}]
+)
+```
+
+To change the loss on a saved binary-event request and reuse it from the CLI,
+write the revised copy with the matching request writer:
+
+```python
+from homological_observability.record_io import (
+    load_record_request,
+    write_record_request,
+)
+
+q = load_record_request("record.json")
+q["query"] = {"kind": "nonzero", "false_positive": 3}
+write_record_request("new-loss.json", q)
+```
+
+```sh
+homological-observability posterior new-loss.json --output-dir new-loss-run
+```
+
+The writer preserves native clock values at frame and rate-switch coordinates,
+including source observations bound to model weights. General JSON writers
+may shorten a binary clock to a different authored decimal time. Use this
+reader and writer together when editing numerical requests.
+
+For a calibrated experiment, the structure query uses the prepared states with positive initial probability. An explicit `model.initial_states` declaration selects the declared support by default. Pass `preparation_scope="prepared"` or `preparation_scope="allowed"` to choose the question; the saved result and report list the starting states. The latter choice covers every allowed start even if it has zero probability in this preparation.
+
+When resuming an archived study, changing a name or a loss preserves the evidence already used. A legacy conditional model distribution without a verifiable link to the observations can be recomputed from its original prior. If neither is available, the result requests the missing model knowledge.
+
+
+If an exported template has no acquisition ID, replace the example IDs with the labels for your two samples.
+Use `revise(record=...)` with the complete amended record to add observations
+on the same trajectory. A revision retains its acquisition identity and refers
+to its parent request. An independent trial uses the preceding posterior model
+weights as its new prior and the declared preparation. The experimenter supplies
+the conditional independence assumption. Whole-record inference requires rates
+and preparation. Channel structure uses the directed support and exact target
+increments, and identifies reachable one-event substitutions.
+
+A marked record accepts `propagation="log_uniformization"` or
+`propagation="dense_exponential"` through `device.infer(...)` or the JSON
+`propagation` field. Sparse log uniformization keeps intermediate path weights
+on a logarithmic scale. Dense propagation supports at most 160 augmented cells
+and checks representable transitions before evaluating observations. The default
+selects an applicable method. Both provide floating-point estimates.
+
+An external posterior declared on the original record can be reused when only
+the target or loss changes. For additional observations on the same acquisition,
+the study uses the original prior or the ratio of the complete new and old record
+likelihoods for each model. Removing evidence can restore a previously excluded
+model and requires the original prior. A source record and its identity travel
+with a revision so that a saved JSON request recomputes the same update.
+
+A single homogeneous channel model with uniform preparation, unit marks, an
+integer query, and ideal state masks at positive times can request a full
+posterior enclosure using `"certification": {"method": "enclosure"}`. The saved
+request retains the named states, channels, measurement times and acquisition.
+
+## Test an observation schedule on experimental trajectories
+
+<a id="real-spinner-recordings"></a>
+
+The [spinner example](../examples/score_spinner_holdout.py) fits sector-transition
+rates on one 36-spinner recording and scores integer cut crossings on three
+separate recordings. Run it with the installed package from the source archive:
+
+```sh
+python examples/score_spinner_holdout.py --download --data spinner-input --output spinner-score
+```
+
+With a wheel installation, the scoring script is at `share/homological-observability/examples/score_spinner_holdout.py` under the environment’s data prefix (`python -c "import sysconfig; print(sysconfig.get_path('data'))"`). The four original MAT files are obtained separately. See [the dataset and experiment paper](DATA_SOURCES.md).
+
+Each one-second window has two observation schedules: known start and terminal
+sector, or the same endpoints plus the middle sector. The 30 Hz trajectory
+supplies a finite-resolution reference. The report includes integer error,
+a frequency decoder trained with the same observations, nonzero-event Brier
+scores, exclusions and a comparison with a Skellam calculation under the fitted
+model. Runs receive equal weight in the primary comparison. Source: Shengkai Li
+(2024), [Zenodo](https://doi.org/10.5281/zenodo.10899899), CC BY 4.0.
+
+
+The three-recording primary comparison gives each held-out run equal weight.
+The observed integer decoding error for endpoints versus endpoints plus midpoint
+is 37.02% versus 11.18% for the fitted model, and 32.75% versus 8.08% for
+training frequencies using the same information. Pooling all qualified windows
+gives 32.73% versus 8.07% for the frequency baseline. The JSON keeps these
+aggregations separate. In `summary.json`, read `equal_run_clean` for the equal-run comparison. For the binary nonzero event, mean predicted loss and
+observed action error are compared on that event. The integer error rate uses
+the integer crossing count reconstructed from the 30 Hz angular reference.
+
+Both decoders rank the extra frame first, although the same-information training frequencies give lower error. Unlabelled observations alone cannot establish whether the hidden crossing-count error has changed.
+
+To test how the scoring reference itself resolves winding, hold the 50,575 qualified windows, predictions and observations fixed and thin only the angular reference at a fixed phase. At 15 Hz and 10 Hz the crossing labels agree with 30 Hz in these three recordings. At 2 Hz, 14,027 labels change (27.74%); the training-frequency decoder then scores 24.56% error with endpoints and 25.70% with an added midpoint. Thus the reported 30 Hz result measures crossings resolvable by that reference.
+
+## Carrying current weights to an independent acquisition
+
+A numerical posterior records its truncation bound and floating-point qualification in
+`result.mixture.conditioned_weights.qualification`. To reuse a current distribution,
+attach those weights to the complete marked request that produced them. Then choose
+the operation appropriate to the scientific input.
+
+| Python function | Meaning |
+| --- | --- |
+| `declare_current_weights(request, note=...)` | Supply externally obtained, bound current weights as an explicit input assumption. |
+| `verify_current_weights(request)` | Request fresh verification against the original prior. The public inference and transfer paths recompute the witness. |
+| `adopt_current_weights(request, note=...)` | Make the represented values a new input assumption, retaining the parent record, original prior, logs, and evidence binding. |
+
+The CLI writes a reusable qualified request to standard output, for example
+`homological-observability qualify-weights verify source.json > qualified.json`.
+The same request can be used as the mechanism in an independent table import, or
+passed to `RecordStudy.from_request(...).next_experiment(...)`. The destination
+prior and its archive retain the source. A new posterior update creates a new
+numerical estimate. A legacy unlabelled current distribution needs an explicit
+operation for a new independent experiment. Historical replay retains the contract
+under which the archived study was executed.
+
+The exact witness covers single-step absorbing channels with a common total exit
+rate and a terminal indicator observation. The common time factor cancels from
+Bayes' rule. If an input declares both a prior and a posterior, their relation must
+be supported. A contradiction returns `INPUTS_REQUIRED`; an unproved relation
+returns `LIMIT_REACHED`. Editing the source description cannot establish that
+relation. Additional frames from one acquisition continue through the joint-record
+update. The source action and its loss do not establish model-weight validity.
+
+### Continuing a calibrated experiment
+
+Use `study.next_record("B", record, initial=..., target=..., query=...)` to
+prepare an independent trajectory of the same candidate mechanisms. A table
+with `conditioned_weights="prior_for_new_record"` accepts the same overrides
+in its `destination` object. The source record retains its own preparation.
+The returned study can be run, revised, or saved as a marked-posterior request.
+
+A finite source proof can produce normalized rational or rational-exponential
+model weights. The weight document records its exact definition, named support
+and input interpretation. The displayed probabilities are binary64 projections.
+For a supported one-frame absorption observation, the result gives bounds on
+the joint event mass divided by a positive observation probability. An exact
+decision tie selects False and records that both actions minimize the loss.
+An unproved likelihood ratio returns a limit. To explicitly use a computed
+point as a new assumption, call `adopt_current_weights` and supply a note.
+
+When revisiting numerical weights on the same observation, the solver
+recomputes their formation and reports the original weight error alongside
+the fresh conditional errors in `result.error_ledger`. The combined bound
+covers ideal nonnegative truncation. Floating-point propagation remains
+unenclosed. A tighter budget can therefore leave the decision unresolved.

@@ -1,0 +1,82 @@
+{
+  "counts": {
+    "attempt": 1
+  },
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      4,
+      2
+    ]
+  },
+  "levy": [
+    {
+      "mark": [
+        0,
+        1
+      ],
+      "intensity": 1
+    }
+  ],
+  "operation": "condition",
+  "opportunities": [
+    {
+      "law": [
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "2/5"
+        },
+        {
+          "mark": [
+            1,
+            0
+          ],
+          "probability": "3/5"
+        }
+      ],
+      "name": "attempt",
+      "rate": 1
+    }
+  ],
+  "readouts": {
+    "none": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": []
+      },
+      "matrix": []
+    }
+  },
+  "schema_version": 1,
+  "source": "A binary label is independent of an invisible parity clock.",
+  "target": {
+    "codomain": {
+      "finite_moduli": [
+        4
+      ],
+      "free_rank": 0
+    },
+    "matrix": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "target_shift": [
+    0
+  ],
+  "readout": "none",
+  "residue": [],
+  "event": {
+    "nonzero_coordinate": 0,
+    "false_positive": 3,
+    "false_negative": 2
+  },
+  "limits": {
+    "event_cutoff": 32
+  }
+}

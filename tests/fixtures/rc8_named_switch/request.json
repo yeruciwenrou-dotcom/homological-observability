@@ -1,0 +1,63 @@
+{
+  "candidates": [
+    {
+      "name": "known",
+      "rates": {
+        "tick": 0.1
+      },
+      "segments": [
+        {
+          "rates": {
+            "tick": 4
+          },
+          "start": "0.299999999999999995"
+        }
+      ]
+    }
+  ],
+  "certification": {
+    "method": "enclosure"
+  },
+  "emissions": {
+    "s": {
+      "x": 1
+    }
+  },
+  "initial": {
+    "s": 1
+  },
+  "model": {
+    "channels": [
+      {
+        "from": "s",
+        "id": "tick",
+        "to": "s"
+      }
+    ],
+    "states": [
+      "s"
+    ]
+  },
+  "query": {
+    "kind": "integer"
+  },
+  "record": {
+    "symbols": [
+      "x",
+      "x"
+    ],
+    "times": [
+      0.1,
+      0.3
+    ]
+  },
+  "schema_version": 2,
+  "source": "Historical named and ordinary clocks, same calibrated Poisson record",
+  "target": {
+    "increments": {
+      "tick": 1
+    },
+    "name": "ticks"
+  },
+  "time_unit": "s"
+}

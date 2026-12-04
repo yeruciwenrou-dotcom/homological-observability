@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import sys
 from numbers import Integral
 
 from scipy.special import ive
@@ -24,22 +25,73 @@ def _check_cycle_inputs(n: int, delta: float, cutoff: int) -> None:
         raise ValueError("cycle probability exceeds the 100001-term winding budget")
 
 
-def _congruence_bessel_sum(n: int, residue: int, delta: float, cutoff: int) -> float:
-    _check_cycle_inputs(n, delta, cutoff)
-    if isinstance(residue, bool) or not isinstance(residue, Integral):
-        raise ValueError("residue must be an integer")
+def _large_window_probability(
+    n: int, residue: int, delta: float, cutoff: int, order: int | None = None
+) -> float:
+    """Sum lifted masses, preserving a common scale when the endpoint is rare."""
     argument = 2.0 * delta
     if not math.isfinite(argument):
         raise ValueError("Bessel argument is outside the finite float range")
-    residue = int(residue) % int(n)
     tail_cutoff = math.ceil((residue + 12.0 * math.sqrt(argument)) / n)
     effective_cutoff = max(cutoff, tail_cutoff)
     if effective_cutoff > _MAX_WINDING_CUTOFF:
         raise ValueError("cycle probability exceeds the 100001-term winding budget")
-    return math.fsum(
-        ive(abs(residue + n * winding), argument)
-        for winding in range(-effective_cutoff, effective_cutoff + 1)
-    )
+    shifts = range(-effective_cutoff, effective_cutoff + 1)
+    denominator = math.fsum(ive(abs(residue + n * w), argument) for w in shifts)
+    try:
+        numerator = 1.0 if order is None else float(ive(float(order), argument))
+    except OverflowError as error:
+        raise ValueError("Bessel order is outside the finite float range") from error
+    if not math.isfinite(denominator):
+        raise ValueError("endpoint probability could not be resolved")
+    # AMOS may discard terms even before the final binary64 underflow limit.
+    # Well away from this range the original scaled-Bessel sum is sufficient.
+    safe_mass = math.sqrt(sys.float_info.min)
+    if denominator >= safe_mass and numerator >= safe_mass:
+        return denominator if order is None else numerator / denominator
+
+    from scipy.stats import skellam
+
+    base = min(residue, n - residue)
+    base_width = math.hypot(base, argument)
+    base_tilt = math.asinh(base / argument)
+    # Factor exp(-I(base)) out of every term. I'(k) = asinh(k/(2*delta)).
+    base_cost = base * (base_tilt - base / (base_width + argument))
+    base_mean = 0.5 * (base + base_width)
+    base_peak = float(skellam.pmf(base, base_mean, delta * (delta / base_mean)))
+    if not 0 < base_peak <= 1:
+        raise ValueError("tilted endpoint probability could not be resolved")
+    log_base_peak = math.log(base_peak)
+
+    def log_weight(k: int) -> float:
+        if k == base:
+            return log_base_peak
+        gap = k - base
+        # The integral of I' over the upper half of [base,k] bounds the cost
+        # difference from below. Even after division by base_peak, such a
+        # term rounds to zero. This also bounds work on enormous windings.
+        if (gap / 2) * math.asinh((base + gap / 2) / argument) > 750 - log_base_peak:
+            return -math.inf
+        width = math.hypot(k, argument)
+        width_gap = gap * ((k + base) / (width + base_width))
+        tilt_gap = math.log1p((gap + width_gap) / (base + base_width))
+        cost_gap = gap * base_tilt + k * tilt_gap - width_gap
+        # Tilt the two Poisson rates so that their difference has mean k.
+        mean = 0.5 * (width + k)
+        peak = float(skellam.pmf(k, mean, delta * (delta / mean)))
+        if not 0 < peak <= 1:
+            raise ValueError("tilted displacement probability could not be resolved")
+        return math.log(peak) - cost_gap
+
+    if denominator >= safe_mass:
+        log_denominator = math.log(denominator) + base_cost
+    else:
+        log_denominator = math.log(
+            math.fsum(math.exp(log_weight(abs(residue + n * w))) for w in shifts)
+        )
+    if order is None:
+        return math.exp(log_denominator - base_cost)
+    return math.exp(log_weight(order) - log_denominator)
 
 
 def _small_window_bessel_series(order: int, delta: float) -> float:
@@ -127,17 +179,8 @@ def ring_bridge_probability(
     if delta <= 1.0:
         probability = _small_window_bridge(n, residue, winding, delta, cutoff)
     else:
-        denominator = _congruence_bessel_sum(n, residue, delta, cutoff)
-        try:
-            order = float(abs(residue + n * winding))
-        except OverflowError as error:
-            raise ValueError(
-                "Bessel order is outside the finite float range"
-            ) from error
-        numerator = float(ive(order, 2.0 * delta))
-        if not math.isfinite(denominator) or denominator <= 0.0:
-            raise ValueError("bridge endpoint probability could not be resolved")
-        probability = numerator / denominator
+        order = abs(residue + n * winding)
+        probability = _large_window_probability(n, residue, delta, cutoff, order)
     return _nonzero_probability(probability, label="bridge probability")
 
 
@@ -151,7 +194,7 @@ def residue_probability(n: int, residue: int, delta: float, cutoff: int = 60) ->
     if delta <= 1.0:
         probability = _small_window_endpoint(n, residue, delta, cutoff)
     else:
-        probability = _congruence_bessel_sum(n, residue, delta, cutoff)
+        probability = _large_window_probability(n, residue, delta, cutoff)
     return _nonzero_probability(probability, label="endpoint probability")
 
 

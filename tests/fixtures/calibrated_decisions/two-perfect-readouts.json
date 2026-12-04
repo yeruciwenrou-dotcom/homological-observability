@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "operation": "compare_given_counts",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      2,
+      6
+    ]
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        2
+      ]
+    },
+    "matrix": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "target_shift": [
+    0
+  ],
+  "opportunities": [],
+  "counts": {},
+  "readouts": {
+    "label_2X": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          4
+        ]
+      },
+      "matrix": [
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    "pair_XZ": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2,
+          6
+        ]
+      },
+      "matrix": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "source": "Recover X in Z/2. One sensor reads 2X in Z/4, the other reads (X,Z). X can be reconstructed exactly from either readout.",
+  "levy": [
+    {
+      "mark": [
+        1,
+        2
+      ],
+      "intensity": "30/91"
+    },
+    {
+      "mark": [
+        1,
+        1
+      ],
+      "intensity": "1/7"
+    },
+    {
+      "mark": [
+        1,
+        5
+      ],
+      "intensity": "2/91"
+    },
+    {
+      "mark": [
+        0,
+        1
+      ],
+      "intensity": "17/91"
+    },
+    {
+      "mark": [
+        1,
+        3
+      ],
+      "intensity": "23/91"
+    },
+    {
+      "mark": [
+        0,
+        2
+      ],
+      "intensity": "18/91"
+    }
+  ],
+  "limits": {
+    "event_cutoff": 26
+  }
+}

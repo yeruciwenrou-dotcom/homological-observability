@@ -4,7 +4,18 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Mapping
+from numbers import Integral
 from typing import Any
+
+
+def is_integer(value: Any) -> bool:
+    return isinstance(value, Integral) and not isinstance(value, bool)
+
+
+def native_integer(value: Any, label: str) -> int:
+    if not is_integer(value):
+        raise TypeError(f"{label} must be an integer")
+    return int(value)
 
 
 def integer_text_limit() -> int:

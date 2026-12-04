@@ -112,3 +112,30 @@ def load_protocol_request_schema() -> dict[str, Any]:
 def load_protocol_comparison_schema() -> dict[str, Any]:
     """Load the standalone protocol-comparison v1 JSON Schema."""
     return _load_schema("protocol-comparison.schema.json")
+
+
+def load_task_schema(task: str, *, document: str = "result") -> dict[str, Any]:
+    """Load a standalone Draft 2020-12 request or result schema for a 2.3 task."""
+    schemas = _load_schema("research-tasks.schema.json")
+    key = f"{task}-{document}"
+    if key not in schemas["$defs"] or document not in ("request", "result"):
+        raise ValueError("unknown task or schema document")
+    return {
+        "$schema": schemas["$schema"],
+        **schemas["$defs"][key],
+        "$defs": {
+            k: v
+            for k, v in schemas["$defs"].items()
+            if k.endswith("-request")
+            or k
+            in (
+                "consistent-execution",
+                "exact-conditional-interval",
+                "task-replay",
+                "marked-weights",
+                "weight-definition",
+                "inherited-weights",
+                "current-weight-qualification",
+            )
+        },
+    }

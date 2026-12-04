@@ -1,0 +1,91 @@
+{
+  "candidates": [
+    {
+      "name": "symmetric",
+      "rates": {
+        "drain-in": 1,
+        "drain-out": 1,
+        "source-in": 1,
+        "source-out": 1
+      }
+    }
+  ],
+  "emissions": {
+    "empty": {
+      "0": 1,
+      "1": 0
+    },
+    "filled": {
+      "0": 0,
+      "1": 1
+    }
+  },
+  "initial": {
+    "empty": 1
+  },
+  "model": {
+    "channels": [
+      {
+        "from": "empty",
+        "id": "source-in",
+        "to": "filled"
+      },
+      {
+        "from": "empty",
+        "id": "drain-in",
+        "to": "filled"
+      },
+      {
+        "from": "filled",
+        "id": "source-out",
+        "to": "empty"
+      },
+      {
+        "from": "filled",
+        "id": "drain-out",
+        "to": "empty"
+      }
+    ],
+    "states": [
+      "empty",
+      "filled"
+    ]
+  },
+  "query": {
+    "kind": "integer"
+  },
+  "record": {
+    "exact_readout": {
+      "quantity": {
+        "increments": {
+          "source-in": 1,
+          "source-out": 1
+        },
+        "name": "source turnstile clicks",
+        "unit": "clicks"
+      },
+      "value": 1
+    },
+    "symbols": [
+      "0",
+      "1",
+      "0"
+    ],
+    "times": [
+      0.0,
+      0.1,
+      0.2
+    ]
+  },
+  "schema_version": 2,
+  "source": "Synthetic symmetric two-contact electron island. All four rates equal 1/s. Unit test of counter interpretation, not measured data.",
+  "target": {
+    "increments": {
+      "drain-in": -1,
+      "drain-out": 1
+    },
+    "name": "net electrons delivered to the drain",
+    "unit": "electrons"
+  },
+  "time_unit": "s"
+}

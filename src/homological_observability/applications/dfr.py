@@ -10,6 +10,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from .._task_contract import native_task
 from ..design import design_readouts
 from ..target import analyze_target, evaluate_target
 from ..target_io import _target_limit_note
@@ -24,6 +25,7 @@ from ._dfr_data import (
 from ._dfr_predictions import (
     constant_predictions,
     evaluate_predictions,
+    legal_action,
     make_predictions,
 )
 
@@ -32,12 +34,14 @@ __all__ = [
     "load_dataset",
     "feature_view",
     "make_predictions",
+    "legal_action",
     "evaluate_predictions",
     "constant_predictions",
     "run_case",
 ]
 
 
+@native_task("dfr-evaluation", "separate visible features and scoring truth")
 def run_case(dataset):
     """Use visible inputs for reconstruction, and join separate truth only to score."""
     audits = {}
@@ -199,6 +203,12 @@ def main(argv=None):
     evaluate.add_argument("predictions", type=Path)
     evaluate.add_argument("--dataset", type=Path)
     evaluate.add_argument("--output", type=Path, required=True)
+    evaluate.add_argument("--projection-loss", choices=("squared", "exact"))
+    evaluate.add_argument(
+        "--posteriors",
+        type=Path,
+        help="integer PMFs by trajectory ID for exact-hit decisions",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -231,6 +241,10 @@ def main(argv=None):
             result = evaluate_predictions(
                 load_dataset(args.dataset),
                 json.loads(args.predictions.read_text(encoding="utf-8")),
+                projection_loss=args.projection_loss,
+                posteriors=json.loads(args.posteriors.read_text(encoding="utf-8"))
+                if args.posteriors
+                else None,
             )
             with args.output.open("xb") as stream:
                 stream.write(json_bytes(result))

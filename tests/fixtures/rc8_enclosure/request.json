@@ -1,0 +1,43 @@
+{
+  "initial": "uniform",
+  "model": {
+    "channels": [
+      [
+        0,
+        0,
+        0.1,
+        1
+      ]
+    ],
+    "endpoint_potential": [
+      7
+    ]
+  },
+  "numerics": {
+    "grid_size": 15,
+    "mode": "enclosure",
+    "tolerance": 0.0001
+  },
+  "record": {
+    "state_masks": [
+      [
+        1
+      ],
+      [
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "times": [
+      0.1,
+      "0.100000000000000003",
+      0.2
+    ]
+  },
+  "schema_version": 3,
+  "source": "independent analytic Poisson clock, interactive terminal",
+  "target": "clicks",
+  "time_unit": "s"
+}

@@ -1,0 +1,11 @@
+clicks | COMPLETE
+Record through 0.2 s.
+Certified most probable integer: 0. Its probability is at least 0.98019837.
+The 95% recovery threshold is met.
+Fourier-grid estimate for integer 0: probability 0.98019866.
+Full posterior TV upper bound 2.8863614e-7, requested tolerance 0.0001.
+independent analytic Poisson clock, interactive terminal
+
+Full inputs: request.json. Numerical results: result.json.
+Verify from this directory, choosing a fresh output directory:
+homological-observability replay . --output-dir ../replayed-run

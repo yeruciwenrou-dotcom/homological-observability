@@ -235,3 +235,18 @@ the conditional history law for the chosen dynamics and observations.
    commit `88893cd76822cd4040699f1ccbf5879b7688ce5b`:
    [DFR generator](https://github.com/pseifner/NeuralMJP/blob/88893cd76822cd4040699f1ccbf5879b7688ce5b/scripts/data_generation/generate_data.py)
    and [configuration](https://github.com/pseifner/NeuralMJP/blob/88893cd76822cd4040699f1ccbf5879b7688ce5b/configs/data/dfr.yaml).
+
+### Choose an action in the observed integer coset
+
+Pass `projection_loss="squared"` to `evaluate_predictions` to project each
+point prediction onto the integer coset allowed by that trajectory's snapshots
+and readouts. For a conditional mean this minimizes expected squared loss over
+legal actions. For an exact hit, supply `projection_loss="exact"` and a
+`posteriors` dictionary mapping each trajectory ID to a normalized list of
+`{"value": ..., "probability": ...}` pairs. Both choices break ties toward the
+smaller integer. Raw predictions and their scores remain available alongside
+the action and its score.
+
+For even targets with probabilities 0.55, 0.05 and 0.40 on 0, 2 and 4, the mean
+is 1.7. The squared-loss action is 2. The action with the highest exact-hit
+probability is 0.

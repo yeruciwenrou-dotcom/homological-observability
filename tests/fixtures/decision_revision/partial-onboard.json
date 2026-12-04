@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "rows": [
+    {
+      "t": 0,
+      "s": "OFF"
+    },
+    {
+      "t": 1,
+      "s": "ON"
+    }
+  ],
+  "mapping": {
+    "time": "t",
+    "symbol": "s"
+  },
+  "units": {
+    "time": "s"
+  },
+  "source": "original delivery or independent replicate",
+  "goal": "physical_count",
+  "mechanism": {
+    "schema_version": 2,
+    "source": "two calibrated batch mechanisms",
+    "time_unit": "s",
+    "model": {
+      "states": [
+        "A",
+        "B"
+      ],
+      "channels": [
+        {
+          "id": "switch",
+          "from": "A",
+          "to": "B"
+        },
+        {
+          "id": "detectorA",
+          "from": "A",
+          "to": "A"
+        },
+        {
+          "id": "detectorB",
+          "from": "B",
+          "to": "B"
+        },
+        {
+          "id": "targetA",
+          "from": "A",
+          "to": "A"
+        },
+        {
+          "id": "targetB",
+          "from": "B",
+          "to": "B"
+        }
+      ]
+    },
+    "target": {
+      "name": "target events",
+      "increments": {
+        "targetA": 1,
+        "targetB": 1
+      }
+    },
+    "candidates": [
+      {
+        "name": "slow",
+        "rates": {
+          "switch": 0.3,
+          "detectorA": 0.1,
+          "detectorB": 0.1,
+          "targetA": 0.01,
+          "targetB": 0.01
+        }
+      },
+      {
+        "name": "fast",
+        "rates": {
+          "switch": 1.5,
+          "detectorA": 4,
+          "detectorB": 4,
+          "targetA": 5,
+          "targetB": 5
+        }
+      }
+    ],
+    "initial": {
+      "A": 1
+    },
+    "emissions": {
+      "A": {
+        "OFF": 1,
+        "ON": 0
+      },
+      "B": {
+        "OFF": 0,
+        "ON": 1
+      }
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "weights": {
+      "basis": "conditioned_on_current_record",
+      "source": "from the frame record at t=0 and t=1; no counter yet",
+      "values": {
+        "slow": 0.250162998177595,
+        "fast": 0.7498370018224049
+      }
+    },
+    "record": {
+      "times": [
+        0,
+        1
+      ],
+      "symbols": [
+        "OFF",
+        "ON"
+      ]
+    }
+  },
+  "conditioned_weights": "same_record",
+  "observations": {
+    "counter": {
+      "value": 0,
+      "efficiencies": {
+        "switch": 0,
+        "detectorA": 1,
+        "detectorB": 1,
+        "targetA": 0,
+        "targetB": 0
+      },
+      "dark_mean": 0
+    }
+  }
+}

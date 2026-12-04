@@ -257,6 +257,12 @@
         },
         "explain": {
           "type": "boolean"
+        },
+        "explanation_backend": {
+          "enum": [
+            "cycles",
+            "generators"
+          ]
         }
       },
       "required": [
@@ -641,6 +647,418 @@
           ]
         }
       ]
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "code_sha256",
+        "source_commit",
+        "environment"
+      ],
+      "properties": {
+        "name": {
+          "const": "homological-observability"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "python",
+            "implementation",
+            "platform",
+            "machine",
+            "dependencies"
+          ],
+          "properties": {
+            "python": {
+              "type": "string",
+              "minLength": 1
+            },
+            "implementation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "platform": {
+              "type": "string",
+              "minLength": 1
+            },
+            "machine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dependencies": {
+              "type": "object",
+              "required": [
+                "sympy",
+                "networkx",
+                "numpy",
+                "scipy",
+                "mpmath"
+              ],
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "original_files_sha256": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request.json": {
+              "$ref": "#/properties/request_sha256"
+            },
+            "result.json": {
+              "$ref": "#/properties/request_sha256"
+            },
+            "report.txt": {
+              "$ref": "#/properties/request_sha256"
+            }
+          },
+          "required": [
+            "request.json",
+            "result.json",
+            "report.txt"
+          ]
+        },
+        "original_software": {
+          "anyOf": [
+            {
+              "$ref": "#/properties/software"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "original_producer": {
+          "anyOf": [
+            {
+              "$ref": "#/properties/producer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "original_status": {
+          "type": "string"
+        },
+        "archived_checksums_present": {
+          "type": "boolean"
+        },
+        "same_scientific_result": {
+          "type": "boolean"
+        },
+        "same_status": {
+          "type": "boolean"
+        },
+        "exact_result_equal": {
+          "type": "boolean"
+        },
+        "qualification_changed": {
+          "type": "boolean"
+        },
+        "assessment": {
+          "enum": [
+            "identical",
+            "consistent_with_comparison_tolerances",
+            "different_results",
+            "result_fields_changed",
+            "status_changed",
+            "historical_probability_invalid",
+            "current_probability_invalid",
+            "archived_and_current_probability_invalid"
+          ]
+        },
+        "numeric_comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "absolute_tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "relative_tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "loss_and_event_absolute_tolerance": {
+              "type": "number",
+              "minimum": 0
+            },
+            "maximum_absolute_difference": {
+              "type": "number",
+              "minimum": 0
+            },
+            "largest_difference_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "absolute_tolerance",
+            "relative_tolerance",
+            "loss_and_event_absolute_tolerance",
+            "maximum_absolute_difference",
+            "largest_difference_at"
+          ]
+        },
+        "pmf_comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "total_variation_distance": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "total_variation_distance"
+            ]
+          }
+        },
+        "within_combined_certificates": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "differing_outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "additional_evidence_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "probability_validity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "archived_errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/properties/replay/$defs/probabilityError"
+              }
+            },
+            "current_errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/properties/replay/$defs/probabilityError"
+              }
+            }
+          },
+          "required": [
+            "archived_errors",
+            "current_errors"
+          ]
+        },
+        "action_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "archived": {},
+              "current": {}
+            },
+            "required": [
+              "path",
+              "archived",
+              "current"
+            ]
+          }
+        },
+        "propagation_method_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "previous": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "current": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "path",
+              "previous",
+              "current"
+            ]
+          }
+        },
+        "run_provenance_changes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "archive": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "archived": {
+                  "$ref": "#/properties/replay/$defs/identity"
+                },
+                "current": {
+                  "$ref": "#/properties/replay/$defs/identity"
+                }
+              },
+              "required": [
+                "archived",
+                "current"
+              ]
+            }
+          }
+        },
+        "solver_diagnostic_changes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "count",
+              "maximum_absolute_difference"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maximum_absolute_difference": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "original_files_sha256",
+        "original_software",
+        "original_producer",
+        "original_status",
+        "archived_checksums_present",
+        "same_scientific_result",
+        "same_status",
+        "exact_result_equal",
+        "qualification_changed",
+        "assessment",
+        "numeric_comparison",
+        "pmf_comparisons",
+        "within_combined_certificates",
+        "differing_outputs",
+        "changed_fields",
+        "additional_evidence_fields",
+        "probability_validity",
+        "action_changes",
+        "propagation_method_changes"
+      ],
+      "$defs": {
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "software": {
+              "$ref": "#/properties/software"
+            },
+            "producer": {
+              "$ref": "#/properties/producer"
+            }
+          }
+        },
+        "probabilityError": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "malformed_atom",
+                "duplicate_label",
+                "invalid_probability",
+                "probabilities_do_not_sum_to_one"
+              ]
+            },
+            "index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "label": {},
+            "value": {
+              "type": "string"
+            },
+            "sum": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "path",
+            "reason"
+          ]
+        }
+      }
     }
   },
   "required": [
@@ -1840,5 +2258,10 @@
         }
       ]
     }
+  },
+  "dependentRequired": {
+    "replay": [
+      "producer"
+    ]
   }
 }

@@ -1,0 +1,68 @@
+{
+  "goal": "physical_count",
+  "mapping": {
+    "symbol": "y",
+    "time": "t"
+  },
+  "mechanism": {
+    "candidates": [
+      {
+        "name": "known",
+        "rates": {
+          "tick": 0.1
+        }
+      }
+    ],
+    "certification": {
+      "method": "enclosure"
+    },
+    "emissions": {
+      "s": {
+        "x": 1
+      }
+    },
+    "initial": {
+      "s": 1
+    },
+    "model": {
+      "channels": [
+        {
+          "from": "s",
+          "id": "tick",
+          "to": "s"
+        }
+      ],
+      "states": [
+        "s"
+      ]
+    },
+    "query": {
+      "kind": "integer"
+    },
+    "schema_version": 2,
+    "source": "Calibrated Poisson counter",
+    "target": {
+      "increments": {
+        "tick": 1
+      },
+      "name": "ticks"
+    },
+    "time_unit": "s"
+  },
+  "preparation_origin": "1/10",
+  "rows": [
+    {
+      "t": "1/10",
+      "y": "x"
+    },
+    {
+      "t": "3/5",
+      "y": "x"
+    }
+  ],
+  "schema_version": 1,
+  "source": "Archived two-frame record of a calibrated 0.1/s counting process",
+  "units": {
+    "time": "s"
+  }
+}

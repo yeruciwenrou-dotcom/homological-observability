@@ -1,0 +1,708 @@
+{
+  "schema_version": 1,
+  "source": "Independent Z53 binary-event certificate counterexample",
+  "operation": "condition",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      53
+    ]
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        53
+      ]
+    },
+    "matrix": [
+      [
+        1
+      ]
+    ]
+  },
+  "readouts": {
+    "none": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": []
+      },
+      "matrix": []
+    }
+  },
+  "readout": "none",
+  "residue": [],
+  "target_shift": [
+    0
+  ],
+  "opportunities": [
+    {
+      "name": "uniform",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0
+          ],
+          "probability": "1000000000000000000000000000053/53000000000000000000000000000000"
+        },
+        {
+          "mark": [
+            1
+          ],
+          "probability": "999999999999999999999999999947/53000000000000000000000000000000"
+        },
+        {
+          "mark": [
+            2
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            3
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            4
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            5
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            6
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            7
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            8
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            9
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            10
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            11
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            12
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            13
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            14
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            15
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            16
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            17
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            18
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            19
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            20
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            21
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            22
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            23
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            24
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            25
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            26
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            27
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            28
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            29
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            30
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            31
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            32
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            33
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            34
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            35
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            36
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            37
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            38
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            39
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            40
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            41
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            42
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            43
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            44
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            45
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            46
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            47
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            48
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            49
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            50
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            51
+          ],
+          "probability": "1/53"
+        },
+        {
+          "mark": [
+            52
+          ],
+          "probability": "1/53"
+        }
+      ]
+    },
+    {
+      "name": "asymmetric",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0
+          ],
+          "probability": "1/2"
+        },
+        {
+          "mark": [
+            1
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            2
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            3
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            4
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            5
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            6
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            7
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            8
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            9
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            10
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            11
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            12
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            13
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            14
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            15
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            16
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            17
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            18
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            19
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            20
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            21
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            22
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            23
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            24
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            25
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            26
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            27
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            28
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            29
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            30
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            31
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            32
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            33
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            34
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            35
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            36
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            37
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            38
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            39
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            40
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            41
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            42
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            43
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            44
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            45
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            46
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            47
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            48
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            49
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            50
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            51
+          ],
+          "probability": "1/104"
+        },
+        {
+          "mark": [
+            52
+          ],
+          "probability": "1/104"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "uniform": 1,
+    "asymmetric": 1
+  },
+  "levy": [
+    {
+      "mark": [
+        1
+      ],
+      "intensity": 0.1
+    }
+  ],
+  "limits": {
+    "event_cutoff": 32
+  },
+  "event": {
+    "nonzero_coordinate": 0,
+    "false_positive": 52,
+    "false_negative": 1
+  }
+}

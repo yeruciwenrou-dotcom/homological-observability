@@ -1,0 +1,16 @@
+Task: measured trajectory
+Status: COMPLETE
+Observed 2 frames, window [0.1, 0.2] s.
+ticks | COMPLETE
+Record through 0.2 s.
+Certified most probable integer: 0. Its probability is at least 0.98019828.
+The 95% recovery threshold is met.
+Fourier-grid estimate for integer 0: probability 0.98019866.
+Full posterior TV upper bound 3.7191451e-7, requested tolerance 0.0001.
+Calibrated Poisson counter
+Observations used: likelihoods. Mechanism clock: s.
+Archived two-frame record of a calibrated 0.1/s counting process
+
+Full inputs: request.json. Numerical results: result.json.
+Verify from this directory, choosing a fresh output directory:
+homological-observability replay . --output-dir ../replayed-run

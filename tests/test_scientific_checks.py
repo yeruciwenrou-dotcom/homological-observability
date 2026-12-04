@@ -250,7 +250,9 @@ class ScientificCheckTests(unittest.TestCase):
         ):
             self.assertEqual(quickstart.main([]), 0)
 
-        self.assertEqual(commands[0][0][-4:], ["discover", "-s", "tests", "-v"])
+        self.assertEqual(
+            commands[0][0][-6:], ["discover", "-s", "tests", "-t", ".", "-v"]
+        )
         self.assertEqual(commands[0][0][1:3], ["-W", "error"])
         self.assertEqual(commands[1][0][-1], "reproduce_all.py")
         self.assertEqual(commands[1][0][1:3], ["-W", "error"])

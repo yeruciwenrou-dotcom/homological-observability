@@ -1,0 +1,254 @@
+[
+  {
+    "schema_version": 2,
+    "time_unit": "s",
+    "source": "analytic finite-precision witness, not experimental data",
+    "model": {
+      "states": [
+        "a0",
+        "a1",
+        "b0",
+        "yes",
+        "no"
+      ],
+      "channels": [
+        {
+          "id": "A-red",
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "id": "A-blue",
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "id": "B-red-yes",
+          "from": "b0",
+          "to": "yes"
+        },
+        {
+          "id": "B-blue-yes",
+          "from": "b0",
+          "to": "yes"
+        },
+        {
+          "id": "B-red-no",
+          "from": "b0",
+          "to": "no"
+        },
+        {
+          "id": "B-blue-no",
+          "from": "b0",
+          "to": "no"
+        }
+      ]
+    },
+    "initial": {
+      "a0": 1
+    },
+    "emissions": {
+      "a0": {
+        "a0": 1
+      },
+      "a1": {
+        "a1": 1
+      },
+      "b0": {
+        "b0": 1
+      },
+      "yes": {
+        "yes": 1
+      },
+      "no": {
+        "no": 1
+      }
+    },
+    "candidates": [
+      {
+        "name": "left",
+        "rates": {
+          "A-red": 1,
+          "A-blue": 1,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 0.25,
+          "B-red-no": 0,
+          "B-blue-no": 3
+        }
+      },
+      {
+        "name": "right",
+        "rates": {
+          "A-red": 1,
+          "A-blue": 1,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 2.25,
+          "B-red-no": 0,
+          "B-blue-no": 1
+        }
+      },
+      {
+        "name": "closed",
+        "rates": {
+          "A-red": 0,
+          "A-blue": 0,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 0.25,
+          "B-red-no": 0,
+          "B-blue-no": 3
+        }
+      }
+    ],
+    "weights": {
+      "basis": "prior",
+      "source": "declared exact binary fractions",
+      "values": {
+        "left": 0.25,
+        "right": 0.5,
+        "closed": 0.25
+      }
+    },
+    "target": {
+      "name": "A-red count",
+      "increments": {
+        "A-red": 1
+      }
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "acquisition": {
+      "id": "A"
+    },
+    "record": {
+      "times": [
+        1
+      ],
+      "symbols": [
+        "a1"
+      ]
+    }
+  },
+  {
+    "schema_version": 2,
+    "time_unit": "s",
+    "source": "analytic finite-precision witness, not experimental data",
+    "model": {
+      "states": [
+        "a0",
+        "a1",
+        "b0",
+        "yes",
+        "no"
+      ],
+      "channels": [
+        {
+          "id": "A-red",
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "id": "A-blue",
+          "from": "a0",
+          "to": "a1"
+        },
+        {
+          "id": "B-red-yes",
+          "from": "b0",
+          "to": "yes"
+        },
+        {
+          "id": "B-blue-yes",
+          "from": "b0",
+          "to": "yes"
+        },
+        {
+          "id": "B-red-no",
+          "from": "b0",
+          "to": "no"
+        },
+        {
+          "id": "B-blue-no",
+          "from": "b0",
+          "to": "no"
+        }
+      ]
+    },
+    "initial": {
+      "b0": 1
+    },
+    "emissions": {
+      "a0": {
+        "a0": 1
+      },
+      "a1": {
+        "a1": 1
+      },
+      "b0": {
+        "b0": 1
+      },
+      "yes": {
+        "yes": 1
+      },
+      "no": {
+        "no": 1
+      }
+    },
+    "candidates": [
+      {
+        "name": "left",
+        "rates": {
+          "A-red": 1,
+          "A-blue": 1,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 0.25,
+          "B-red-no": 0,
+          "B-blue-no": 3
+        }
+      },
+      {
+        "name": "right",
+        "rates": {
+          "A-red": 1,
+          "A-blue": 1,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 2.25,
+          "B-red-no": 0,
+          "B-blue-no": 1
+        }
+      },
+      {
+        "name": "closed",
+        "rates": {
+          "A-red": 0,
+          "A-blue": 0,
+          "B-red-yes": 0.75,
+          "B-blue-yes": 0.25,
+          "B-red-no": 0,
+          "B-blue-no": 3
+        }
+      }
+    ],
+    "target": {
+      "name": "B red count",
+      "increments": {
+        "B-red-yes": 1
+      }
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "acquisition": {
+      "id": "B",
+      "independent_given_model_of": "A"
+    },
+    "record": {
+      "times": [
+        1
+      ],
+      "symbols": [
+        "yes"
+      ]
+    }
+  }
+]

@@ -11,11 +11,10 @@ authors:
     given-names: Zhiyue
   - family-names: Cheng
     given-names: Jianqun
-version: 2.2.0
-date-released: 2026-11-21
-doi: 10.5281/zenodo.24422331
-url: "https://github.com/yeruciwenrou-dotcom/homological-observability/releases/tag/v2.2.0"
-license: MIT
+version: 2.3.0rc14
+license:
+  - MIT
+  - CC-BY-4.0
 repository-code: "https://github.com/yeruciwenrou-dotcom/homological-observability"
 references:
   - type: article

@@ -1,0 +1,411 @@
+{
+  "producer": {
+    "code_sha256": "d2689e6cadaa4724379e837be4d81377cbdf8b908645cb9b3590d09e39fb1a9a",
+    "environment": {
+      "dependencies": {
+        "mpmath": "1.3.0",
+        "networkx": "3.7",
+        "numpy": "2.3.5",
+        "scipy": "1.17.0",
+        "sympy": "1.14.0"
+      },
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "name": "homological-observability",
+    "source_commit": null,
+    "version": "2.3.0rc8"
+  },
+  "qualification": {
+    "evidence": "measurement_and_declared_calibration",
+    "execution": "COMPLETE"
+  },
+  "request": {
+    "goal": "physical_count",
+    "mapping": {
+      "symbol": "y",
+      "time": "t"
+    },
+    "mechanism": {
+      "candidates": [
+        {
+          "name": "known",
+          "rates": {
+            "tick": 0.1
+          }
+        }
+      ],
+      "certification": {
+        "method": "enclosure"
+      },
+      "emissions": {
+        "s": {
+          "x": 1
+        }
+      },
+      "initial": {
+        "s": 1
+      },
+      "model": {
+        "channels": [
+          {
+            "from": "s",
+            "id": "tick",
+            "to": "s"
+          }
+        ],
+        "states": [
+          "s"
+        ]
+      },
+      "query": {
+        "kind": "integer"
+      },
+      "schema_version": 2,
+      "source": "Calibrated Poisson counter",
+      "target": {
+        "increments": {
+          "tick": 1
+        },
+        "name": "ticks"
+      },
+      "time_unit": "s"
+    },
+    "preparation_origin": "1/10",
+    "rows": [
+      {
+        "t": "1/10",
+        "y": "x"
+      },
+      {
+        "t": "3/5",
+        "y": "x"
+      }
+    ],
+    "schema_version": 1,
+    "source": "Archived two-frame record of a calibrated 0.1/s counting process",
+    "units": {
+      "time": "s"
+    }
+  },
+  "request_sha256": "b837659d5258ce6786a560dd5c76b5887d7a7a0bbdfa3ace90fb134755572514",
+  "result": {
+    "acquisition": {
+      "conditioned_weights": null,
+      "effective_times": [
+        0,
+        0.5
+      ],
+      "model_source": "Calibrated Poisson counter",
+      "model_time_unit": "s",
+      "preparation_origin": "1/10",
+      "table_source": "Archived two-frame record of a calibrated 0.1/s counting process",
+      "table_time_unit": "s",
+      "template_observations": null,
+      "used_observations": [
+        "symbols"
+      ]
+    },
+    "elapsed": 0.5,
+    "posterior": {
+      "certification": {
+        "method": "enclosure",
+        "numerical_request_sha256": "d44d42ea874a1b670a0b536a3cd3040426d81f1d9479b00c2fa2f40d793fb03a"
+      },
+      "producer": {
+        "code_sha256": "d2689e6cadaa4724379e837be4d81377cbdf8b908645cb9b3590d09e39fb1a9a",
+        "environment": {
+          "dependencies": {
+            "mpmath": "1.3.0",
+            "networkx": "3.7",
+            "numpy": "2.3.5",
+            "scipy": "1.17.0",
+            "sympy": "1.14.0"
+          },
+          "implementation": "CPython",
+          "machine": "x86_64",
+          "platform": "Linux",
+          "python": "3.12.16"
+        },
+        "name": "homological-observability",
+        "source_commit": null,
+        "version": "2.3.0rc8"
+      },
+      "qualification": {
+        "evidence": "outward_enclosure",
+        "execution": "COMPLETE"
+      },
+      "request": {
+        "candidates": [
+          {
+            "name": "known",
+            "rates": {
+              "tick": 0.1
+            }
+          }
+        ],
+        "certification": {
+          "method": "enclosure"
+        },
+        "emissions": {
+          "s": {
+            "x": 1
+          }
+        },
+        "initial": {
+          "s": 1
+        },
+        "model": {
+          "channels": [
+            {
+              "from": "s",
+              "id": "tick",
+              "to": "s"
+            }
+          ],
+          "states": [
+            "s"
+          ]
+        },
+        "query": {
+          "kind": "integer"
+        },
+        "record": {
+          "symbols": [
+            "x",
+            "x"
+          ],
+          "times": [
+            0,
+            0.5
+          ]
+        },
+        "schema_version": 2,
+        "source": "Calibrated Poisson counter",
+        "target": {
+          "increments": {
+            "tick": 1
+          },
+          "name": "ticks"
+        },
+        "time_unit": "s"
+      },
+      "request_sha256": "d7a478a3eea62d77c3dd11b54cf4826fc851b49dd6bf43124507f724913ec68b",
+      "result": {
+        "BDF_steps": 252,
+        "completed_frequencies": 13,
+        "conditional_alias_tv_upper": 1.8714079596865398e-27,
+        "confidence": 0.95,
+        "confidence_threshold_met": true,
+        "fourier_grid_size": 25,
+        "joint_propagation_l1_upper": 2.987816878709357e-07,
+        "map_candidate": 0,
+        "map_probability": 0.951229424908264,
+        "map_probability_lower": 0.9512291261265761,
+        "map_risk": 0.04877057509173604,
+        "mode": "enclosure",
+        "pmf": [
+          {
+            "probability": 1.1123064162474693e-09,
+            "value": -12
+          },
+          {
+            "probability": 1.1196974662295276e-09,
+            "value": -11
+          },
+          {
+            "probability": 1.00237255441524e-09,
+            "value": -10
+          },
+          {
+            "probability": 7.713648196333837e-10,
+            "value": -9
+          },
+          {
+            "probability": 6.035415801608027e-10,
+            "value": -8
+          },
+          {
+            "probability": 3.8418937134852084e-10,
+            "value": -7
+          },
+          {
+            "probability": 6.242650150391573e-11,
+            "value": -6
+          },
+          {
+            "probability": 0.0,
+            "value": -5
+          },
+          {
+            "probability": 2.3734405290824645e-10,
+            "value": -4
+          },
+          {
+            "probability": 5.097788960321175e-10,
+            "value": -3
+          },
+          {
+            "probability": 8.536028669806552e-10,
+            "value": -2
+          },
+          {
+            "probability": 1.8033489471932387e-09,
+            "value": -1
+          },
+          {
+            "probability": 0.951229424908264,
+            "value": 0
+          },
+          {
+            "probability": 0.04756148444256964,
+            "value": 1
+          },
+          {
+            "probability": 0.001189023680075872,
+            "value": 2
+          },
+          {
+            "probability": 1.9810646306951962e-05,
+            "value": 3
+          },
+          {
+            "probability": 2.439004617510361e-07,
+            "value": 4
+          },
+          {
+            "probability": 5.083558987588971e-10,
+            "value": 5
+          },
+          {
+            "probability": 0.0,
+            "value": 6
+          },
+          {
+            "probability": 0.0,
+            "value": 7
+          },
+          {
+            "probability": 1.6209432436196081e-10,
+            "value": 8
+          },
+          {
+            "probability": 4.244264088728318e-10,
+            "value": 9
+          },
+          {
+            "probability": 7.072545448725378e-10,
+            "value": 10
+          },
+          {
+            "probability": 1.0291074131423731e-09,
+            "value": 11
+          },
+          {
+            "probability": 1.1311097595432648e-09,
+            "value": 12
+          }
+        ],
+        "poisson_alias_upper": 1.8714079596864784e-27,
+        "posterior_rounding_tv_upper": 2.4246714322418048e-17,
+        "record_evidence_interval": [
+          0.9999999999999674,
+          1.0000000000000326
+        ],
+        "record_evidence_midpoint": 1.0,
+        "requested_tv": 0.0001,
+        "target": "ticks",
+        "total_variation_upper": 2.987816878951922e-07,
+        "unique_map_certified": true
+      },
+      "schema_name": "homological-observability.enclosed-posterior",
+      "schema_version": 1,
+      "software": {
+        "name": "homological-observability",
+        "version": "2.3.0rc8"
+      },
+      "status": "COMPLETE"
+    },
+    "posterior_request": {
+      "candidates": [
+        {
+          "name": "known",
+          "rates": {
+            "tick": 0.1
+          }
+        }
+      ],
+      "certification": {
+        "method": "enclosure"
+      },
+      "emissions": {
+        "s": {
+          "x": 1
+        }
+      },
+      "initial": {
+        "s": 1
+      },
+      "model": {
+        "channels": [
+          {
+            "from": "s",
+            "id": "tick",
+            "to": "s"
+          }
+        ],
+        "states": [
+          "s"
+        ]
+      },
+      "query": {
+        "kind": "integer"
+      },
+      "record": {
+        "symbols": [
+          "x",
+          "x"
+        ],
+        "times": [
+          0,
+          0.5
+        ]
+      },
+      "schema_version": 2,
+      "source": "Calibrated Poisson counter",
+      "target": {
+        "increments": {
+          "tick": 1
+        },
+        "name": "ticks"
+      },
+      "time_unit": "s"
+    },
+    "record": {
+      "symbols": [
+        "x",
+        "x"
+      ],
+      "times": [
+        0.1,
+        0.6
+      ]
+    },
+    "rows": 2,
+    "source": "Archived two-frame record of a calibrated 0.1/s counting process",
+    "time_unit": "s",
+    "window": [
+      0.1,
+      0.6
+    ]
+  },
+  "schema_name": "homological-observability.onboard",
+  "schema_version": 1,
+  "software": {
+    "name": "homological-observability",
+    "version": "2.3.0rc8"
+  },
+  "status": "COMPLETE"
+}

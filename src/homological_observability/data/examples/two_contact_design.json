@@ -1,0 +1,60 @@
+{
+  "candidates": [
+    {
+      "increments": {
+        "source-in": 1,
+        "source-out": 1
+      },
+      "name": "source turnstile clicks"
+    },
+    {
+      "increments": {
+        "source-in": 1,
+        "source-out": -1
+      },
+      "name": "signed source current"
+    }
+  ],
+  "model": {
+    "channels": [
+      {
+        "from": "empty",
+        "id": "source-in",
+        "to": "filled"
+      },
+      {
+        "from": "empty",
+        "id": "drain-in",
+        "to": "filled"
+      },
+      {
+        "from": "filled",
+        "id": "source-out",
+        "to": "empty"
+      },
+      {
+        "from": "filled",
+        "id": "drain-out",
+        "to": "empty"
+      }
+    ],
+    "initial_states": [
+      "empty"
+    ],
+    "states": [
+      "empty",
+      "filled"
+    ]
+  },
+  "operation": "design",
+  "readouts": [],
+  "schema_version": 2,
+  "target": {
+    "increments": {
+      "drain-in": -1,
+      "drain-out": 1
+    },
+    "name": "net electrons delivered to the drain",
+    "unit": "electrons"
+  }
+}

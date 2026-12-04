@@ -1,5 +1,11 @@
 # Model guide
 
+The phase diagram and whole-cycle lattice use a bidirectional simple graph with
+regular noiseless vertex observations. Directed parallel channels, irregular
+times and calibrated detector errors are supported in the finite-record and
+channel-target formats, and unit-mark ideal-mask models support optional
+Fourier enclosures.
+
 Choose the input format for the question you want to answer:
 
 | Task | Command | Input |
@@ -8,6 +14,8 @@ Choose the input format for the question you want to answer:
 | Minimize additional counters for one or more targets | `design` | [Fixed readouts, targets and candidate scalar channels](TARGET_TASKS.md#use-your-own-target) |
 | Estimate one integer target from a measured record | `posterior` | [Graph, target, whole-record counts, snapshots and directed rates](FINITE_RECORDS.md#use-your-own-model) |
 | Compare sampling schedules and counters on the same paths | `compare-protocols` | [Recording protocols and complete or simulated event histories](FINITE_RECORDS.md#compare-recording-protocols) |
+| Import a table with units and calibration | `onboard` | [Tabular measurements](AGENT_GUIDE.md) |
+| Verify a saved run | `replay` | [Request, result and checksums](OUTPUT_CONTRACT.md) |
 | Analyze one observation configuration | `analyze` | [Graph, readouts, and analysis settings](#topology-analysis-model) |
 | Compare candidate counter configurations | `compare` | [A study with shared conditions and named candidates](#configuration-study) |
 | Construct a rate-dependent critical experiment | `critical` | [Graph, readouts, exact directed rates, and critical settings](#critical-experiment-model) |

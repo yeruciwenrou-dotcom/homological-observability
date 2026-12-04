@@ -1,5 +1,7 @@
 # Rate-dependent critical experiment
 
+Use a graph and rates to build a critical path catalogue, or use the catalogue to [recover a group-valued target](#recover-a-target-from-known-opportunities-and-readouts). An observation can reveal free winding, torsion parity or both. One can average over observations or condition on observed opportunities and residue.
+
 On a four-state ring, a pair of snapshots at opposite vertices reveals that
 a crossing occurred, but two equally short routes connect those vertices.
 Faster clockwise motion favors one route. An extra cycle counter may resolve
@@ -236,3 +238,40 @@ For a question about which counters distinguish more histories, use a
 [wedge C3–C5 example](END_TO_END_EXAMPLE.md) explains the exposure layers
 without specifying rates; the [paper map](../PAPER_MAP.md) gives the
 theoretical sources for both calculations.
+
+### Recover a target from known opportunities and readouts
+
+```bash
+homological-observability critical --example winding-parity --output-dir critical-average
+homological-observability critical --example two-opportunities --output-dir critical-pair
+homological-observability critical --request critical-pair/request.json
+```
+
+The first case uses the 35-state wedge of a subdivided projective plane and a
+five-cycle at θ = 1/2. The target combines signed winding W and a parity H. The
+mean success probability is 54.5593% with no auxiliary counter, 97.6610% with H,
+and 55.8660% with W. The calculation solves each observed-environment problem
+before averaging over independent Poisson opportunity counts. The second case
+has exactly two visible opportunities in ℤ/4 and reads parity. The optimum
+success averaged over both parity readings is 3/4.
+
+The second request uses `compare_given_counts` to average over readout outcomes at fixed opportunity counts.
+
+To condition the second case on observed even parity, set `operation` to
+`condition`, `readout` to `parity`, `residue` to `[0]`, and retain the declared
+`counts` and `target_shift`. The labels 0 and 2 then have equal probability.
+A shift of 1 changes them to 1 and 3. Missing opportunity counts and missing
+absolute offsets are reported. An optional `event` with `nonzero_coordinate`,
+`false_positive` and `false_negative` asks for a bounded binary decision.
+
+`critical MODEL` constructs the catalogue. In Python,
+`critical_request_from_catalogue(analyze_critical_model(model))` translates
+the complete catalogue into a request for `run_critical_request`. Its coordinate
+order is free generators followed by finite generators. It preserves each
+original endpoint type and combines equal conditional mark laws.
+
+A catalogue-generated recovery request compares snapshots alone (`none`) with the graph's joint induced readout (`configured_counters`). Both use the same target. A trivial induced map contributes the same information as snapshots and is folded into that scheme. Coordinates are ordered free first, then torsion. The columns of the readout matrix are the images of the source generators in the visible group. For a measured counter, give the residue relative to the chosen reference history. Supply the affine target shift to interpret a relative label as a physical integer.
+
+Conditioning on a rare residue can amplify a small omitted Poisson tail. The report gives the conditional event-probability interval and the admissible actions under the specified losses. The conditional calculation uses exact rational masses from the declared catalogue and a common bound on omitted mass. A larger cutoff can separate actions whose ranges overlap. An exact tie remains a tie. In an average over opportunity counts, the Poisson summation uses a numerical truncation bound with floating-point rounding unenclosed. See [Numerics](NUMERICS.md) for the two qualifications.
+
+For a readout comparison, `readout_comparison.possible_best` lists the schemes still eligible under the full law. Its verdict distinguishes a unique best scheme, an exact tie, overlap from omitted Poisson terms, and an unresolved arithmetic comparison. Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.

@@ -10,6 +10,7 @@ import mpmath as mp
 
 from homological_observability import (
     c4_each_leading_route_probability,
+    residue_probability,
     ring_bridge_probability,
     tv_c3_count_vector,
     tv_c4_visible_count,
@@ -129,6 +130,36 @@ class NumericalBoundaryTests(unittest.TestCase):
                             actual,
                             ring_bridge_probability(n, residue + n, winding - 1, delta),
                         )
+
+    def test_longer_window_retains_both_rare_endpoint_routes(self) -> None:
+        # Independent positive convolution of the two directional Poisson counts.
+        with mp.workdps(90):
+
+            def mass(k):
+                return mp.exp(-200) * mp.fsum(
+                    mp.mpf(100) ** (2 * j + k) / (mp.factorial(j) * mp.factorial(j + k))
+                    for j in range(150)
+                )
+
+            near, far = mass(620), mass(621)
+            # Other congruent orders are at least 1861; their contributions
+            # and the omitted j >= 150 tail are negligible at this precision.
+            expected = near + far
+            self.assertTrue(
+                math.isclose(
+                    residue_probability(1241, 620, 100), float(expected), rel_tol=2e-13
+                )
+            )
+            for w, weight in [(0, near), (-1, far)]:
+                self.assertAlmostEqual(
+                    ring_bridge_probability(1241, 620, w, 100),
+                    float(weight / expected),
+                    places=14,
+                )
+            # A rare numerator can remain representable at an ordinary endpoint.
+            endpoint = (1 + 2 * math.exp(-300)) / 3
+            ratio = ring_bridge_probability(3, 0, 207, 100) / float(far / endpoint)
+            self.assertAlmostEqual(ratio, 1, places=12)
 
     def test_unrepresentable_bridge_probability_has_a_range_diagnostic(self) -> None:
         with self.assertRaisesRegex(ValueError, "float range"):

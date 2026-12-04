@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "operation": "compare_given_counts",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      2,
+      2
+    ]
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        2,
+        2
+      ]
+    },
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "target_shift": [
+    0,
+    0
+  ],
+  "levy": [],
+  "opportunities": [
+    {
+      "name": "coin",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "1/4"
+        },
+        {
+          "mark": [
+            0,
+            1
+          ],
+          "probability": "1/4"
+        },
+        {
+          "mark": [
+            1,
+            0
+          ],
+          "probability": "1/4"
+        },
+        {
+          "mark": [
+            1,
+            1
+          ],
+          "probability": "1/4"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "coin": 1
+  },
+  "readouts": {
+    "read_X": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2
+        ]
+      },
+      "matrix": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "read_Y": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2
+        ]
+      },
+      "matrix": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "source": "A single visible opportunity supplies two independent unbiased binary outcomes."
+}

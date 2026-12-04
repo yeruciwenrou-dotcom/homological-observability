@@ -55,12 +55,42 @@ class DocumentationTests(unittest.TestCase):
             namespace = {"__name__": "__documentation_test__"}
             with tempfile.TemporaryDirectory() as directory:
                 shutil.copytree(ROOT / "examples", Path(directory) / "examples")
+                if path.name == "FINITE_RECORDS.md":
+                    from homological_observability.record_io import recording_example
+
+                    record = recording_example("posterior", "two-contact-gross")
+                    record["acquisition"] = {"id": "specimen-A"}
+                    record["target"]["name"] = "edited target loaded from disk"
+                    designs = recording_example("compare-protocols", "two-contact")
+                    designs["acquisition"] = {"id": "specimen-B"}
+                    designs["protocols"][0]["name"] = "edited future design"
+                    for name, data in (("record", record), ("designs", designs)):
+                        (Path(directory) / (name + ".json")).write_text(
+                            json.dumps(data)
+                        )
                 with chdir(directory):
                     for index, block in enumerate(fenced_blocks(text, "python")):
                         with self.subTest(
                             path=path.name, language="python", index=index
                         ):
                             exec(compile(block, str(path), "exec"), namespace)
+                if path.name == "FINITE_RECORDS.md":
+                    self.assertEqual(
+                        namespace["current"]["request"]["acquisition"]["id"],
+                        "specimen-A",
+                    )
+                    self.assertEqual(
+                        namespace["next_trial"]["request"]["acquisition"]["id"],
+                        "specimen-B",
+                    )
+                    self.assertEqual(
+                        namespace["current"]["result"]["target"],
+                        "edited target loaded from disk",
+                    )
+                    self.assertEqual(
+                        namespace["next_trial"]["result"]["protocols"][0]["name"],
+                        "edited future design",
+                    )
             for index, block in enumerate(fenced_blocks(text, "json")):
                 with self.subTest(path=path.name, language="json", index=index):
                     json.loads(block)

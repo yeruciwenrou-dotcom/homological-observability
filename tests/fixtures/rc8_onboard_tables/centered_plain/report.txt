@@ -1,0 +1,20 @@
+Task: measured trajectory
+Status: COMPLETE
+Observed 2 frames, window [0.1, 0.6] s.
+Target: ticks
+Status: COMPLETE
+Verdict: Best count estimate: 0 counts (posterior probability 95.12%). Conditional wrong-count risk 4.88%.
+
+Candidate evidence
+  known: 0, wrong-decision risk 4.88%. Leading counts: 0 (95.12%), +1 (4.76%), +2 (0.12%).
+
+Scope and numerical bounds
+Observed 2 frames from 0 to 0.5 s. The count accumulates from preparation to the final frame.
+Conditional truncation bound at most 5.426e-68 across the reported distributions. Floating-point propagation is estimated.
+Calibrated Poisson counter
+Observations used: symbols. Mechanism clock: s.
+Archived two-frame record of a calibrated 0.1/s counting process
+
+Full inputs: request.json. Numerical results: result.json.
+Verify from this directory, choosing a fresh output directory:
+homological-observability replay . --output-dir ../replayed-run

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source": "Two independent opportunities with equal chances to add zero or one in Z/4. Count is observed; readout retains parity.",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      4
+    ]
+  },
+  "levy": [],
+  "opportunities": [
+    {
+      "name": "attempt",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0
+          ],
+          "probability": "1/2"
+        },
+        {
+          "mark": [
+            1
+          ],
+          "probability": "1/2"
+        }
+      ]
+    }
+  ],
+  "target": {
+    "matrix": [
+      [
+        1
+      ]
+    ],
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        4
+      ]
+    }
+  },
+  "readouts": {
+    "parity": {
+      "matrix": [
+        [
+          1
+        ]
+      ],
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2
+        ]
+      }
+    }
+  },
+  "operation": "compare_given_counts",
+  "counts": {
+    "attempt": 2
+  },
+  "target_shift": [
+    0
+  ]
+}

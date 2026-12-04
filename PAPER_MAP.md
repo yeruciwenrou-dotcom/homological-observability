@@ -1,5 +1,7 @@
 # Paper map and evidence
 
+The installed guide includes the example requests, derivations, reference outputs and source files cited below, all from the version you installed. For the complete development environment and executable test suite, unpack the source distribution.
+
 This repository provides the companion code for
 *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*, available on alphaXiv and
 [archived on Zenodo](https://doi.org/10.5281/zenodo.23424849).
@@ -140,6 +142,14 @@ The [finite-record tests](tests/test_finite_records.py) check target probabiliti
 against a ring law and an independent positive recursion, and verify the paired
 risk results on the bundled flashing-ratchet paths.
 
+For finite marked records, `channels.py` identifies reachable one-event
+substitutions and `marked_records.py` propagates evidence across noisy frames.
+`experiment.py` connects record revision and prospective measurements.
+`critical_recovery.py` computes conditional and averaged group recovery.
+`onboarding.py` imports trajectory tables and `replay.py` verifies saved runs.
+See the [finite-record guide](docs/FINITE_RECORDS.md) and
+[critical recovery examples](docs/CRITICAL_EXPERIMENT.md).
+
 ## Inputs, outputs, and reproducibility
 
 | Interface | Definition | Checks |
@@ -182,3 +192,5 @@ references. Their Markov-process interpretation uses positive bidirectional
 support, noiseless regular observations and exact counters. The critical task
 also takes a known exact generator. Other supports or observation protocols
 require their own model and corresponding analysis.
+
+The [original software baseline, v1.1.0](https://doi.org/10.5281/zenodo.23329444) preserves the paper calculations. [Numerical methods](docs/NUMERICS.md) describes the later conditional group recovery and Fourier enclosure.

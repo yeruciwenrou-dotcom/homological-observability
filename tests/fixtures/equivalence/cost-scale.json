@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "source": "Independent review: common scaling of losses for a regular 70/30 posterior",
+  "time_unit": "s",
+  "model": {
+    "states": [
+      "a",
+      "b",
+      "af",
+      "bf"
+    ],
+    "channels": [
+      {
+        "id": "A",
+        "from": "a",
+        "to": "af"
+      },
+      {
+        "id": "B",
+        "from": "b",
+        "to": "bf"
+      }
+    ]
+  },
+  "initial": {
+    "a": 0.7,
+    "b": 0.3
+  },
+  "target": {
+    "name": "A conversion",
+    "increments": {},
+    "endpoint_potential": {
+      "af": 1
+    }
+  },
+  "emissions": {
+    "a": {
+      "blank": 1
+    },
+    "b": {
+      "blank": 1
+    },
+    "af": {
+      "blank": 1
+    },
+    "bf": {
+      "blank": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "known",
+      "rates": {
+        "A": 80,
+        "B": 80
+      }
+    }
+  ],
+  "weights": {
+    "basis": "prior",
+    "source": "known mechanism",
+    "values": {
+      "known": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1e-323,
+    "false_negative": 5e-324
+  },
+  "record": {
+    "times": [
+      1.0
+    ],
+    "symbols": [
+      "blank"
+    ]
+  }
+}

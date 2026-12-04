@@ -1,0 +1,116 @@
+{
+  "candidates": [
+    {
+      "name": "calibrated",
+      "rates": {
+        "j1": 1e-83,
+        "j2": 1e-83,
+        "j3": 1e-83,
+        "j4": 1e-83
+      }
+    }
+  ],
+  "emissions": {
+    "0": {
+      "off": 1.0,
+      "on": 1e-50
+    },
+    "1": {
+      "off": 1.0,
+      "on": 1e-50
+    },
+    "2": {
+      "off": 1.0,
+      "on": 1e-50
+    },
+    "3": {
+      "off": 1.0,
+      "on": 1e-50
+    },
+    "4": {
+      "on": 1.0
+    }
+  },
+  "initial": {
+    "0": 1
+  },
+  "model": {
+    "channels": [
+      {
+        "from": "0",
+        "id": "j1",
+        "to": "1"
+      },
+      {
+        "from": "1",
+        "id": "j2",
+        "to": "2"
+      },
+      {
+        "from": "2",
+        "id": "j3",
+        "to": "3"
+      },
+      {
+        "from": "3",
+        "id": "j4",
+        "to": "4"
+      }
+    ],
+    "states": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ]
+  },
+  "protocols": [
+    {
+      "name": "frame",
+      "times": [
+        1
+      ]
+    },
+    {
+      "name": "two frames",
+      "times": [
+        0,
+        1
+      ]
+    },
+    {
+      "exact_readout": {
+        "increments": {
+          "j4": 1
+        },
+        "name": "completed reactions"
+      },
+      "name": "calibrated completion counter",
+      "times": [
+        1
+      ]
+    }
+  ],
+  "query": {
+    "false_negative": 1e+285,
+    "false_positive": 1.0,
+    "kind": "nonzero"
+  },
+  "schema_version": 2,
+  "source": "Single sequential four-stage reaction. Clock given by rates. Sensor reports on with probability 1 when all four reactions have occurred.",
+  "target": {
+    "increments": {
+      "j4": 1
+    },
+    "name": "chain completion"
+  },
+  "time_unit": "s",
+  "weights": {
+    "basis": "prior",
+    "source": "known instrument",
+    "values": {
+      "calibrated": 1.0
+    }
+  }
+}

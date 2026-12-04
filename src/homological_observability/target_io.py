@@ -7,7 +7,8 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
-from ._integer_io import check_output_integers, parse_json_integer
+from ._artifacts import target_json as target_json
+from ._integer_io import parse_json_integer
 from ._target_common import TargetLimits
 from .design import design_readouts
 from .model import _array, _object, _reject_unknown_fields, parse_model
@@ -29,6 +30,7 @@ def _parse_request(document):
             "reverse_tree_order",
             "record",
             "explain",
+            "explanation_backend",
         },
         label="target request",
     )
@@ -62,6 +64,12 @@ def _parse_request(document):
     explain = root.get("explain", False)
     if type(explain) is not bool:
         raise TypeError("explain must be boolean")
+    if "explanation_backend" in root and (
+        not explain or root["explanation_backend"] not in ("cycles", "generators")
+    ):
+        raise ValueError(
+            "an explanation backend requires explain=true and cycles or generators"
+        )
     if operation == "evaluate" and explain:
         raise ValueError("Use analyze to request an exposure explanation.")
     if operation == "evaluate":
@@ -81,16 +89,25 @@ def load_target_request(path: str | Path) -> dict:
     payload = json.loads(
         Path(path).read_text(encoding="utf-8"), parse_int=parse_json_integer
     )
-    _parse_request(payload)
+    if not (isinstance(payload, dict) and payload.get("schema_version") == 2):
+        _parse_request(payload)
     return payload
 
 
 def run_target_request(document: dict) -> dict:
     """Replay an authored request or the request embedded in an earlier result."""
+    from .tasks import execute_request
+
+    return execute_request("structure", document)
+
+
+def _integer_target(document):
     operation, model, targets, candidates, limits, reverse, record, explain = (
         _parse_request(document)
     )
     options = {"limits": limits, "reverse_tree_order": reverse}
+    if explain:
+        options["explanation_backend"] = document.get("explanation_backend", "cycles")
     if operation == "design":
         return design_readouts(model, targets, candidates, explain=explain, **options)
     if operation == "evaluate":
@@ -136,6 +153,10 @@ def _target_limit_note(limit: dict) -> str:
 
 def render_target_text(document: dict) -> str:
     """Summarize the computed target values, designs and certificates."""
+    if document.get("schema_name") == "homological-observability.channel-target":
+        from .channels import render_channel_target
+
+        return render_channel_target(document)
     result = document["result"]
     operation = document["operation"]
     targets = [t["name"] for t in document["request"]["targets"]]
@@ -280,25 +301,10 @@ def render_target_text(document: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def target_json(document: dict) -> str:
-    check_output_integers(document)
-    return (
-        json.dumps(
-            document, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2
-        )
-        + "\n"
-    )
-
-
 def write_target_bundle(document: dict, output_dir: str | Path) -> None:
     """Save exact input, result and readable report in a new directory."""
-    request = target_json(document["request"])
-    result = target_json(document)
-    report = render_target_text(document)
-    command = "design" if document["operation"] == "design" else "target"
-    report += f"\nReplay from this directory:\nhomological-observability {command} request.json --format json\n"
-    directory = Path(output_dir)
-    directory.mkdir(parents=True, exist_ok=False)
-    (directory / "request.json").write_text(request, encoding="utf-8")
-    (directory / "result.json").write_text(result, encoding="utf-8")
-    (directory / "report.txt").write_text(report, encoding="utf-8")
+    from ._artifacts import write_task_archive
+
+    write_task_archive(
+        output_dir, document["request"], document, render_target_text(document)
+    )

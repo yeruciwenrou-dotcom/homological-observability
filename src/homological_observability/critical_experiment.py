@@ -34,6 +34,7 @@ from ._integer_io import (
     integer_text_limit,
     parse_json_integer,
 )
+from ._task_contract import native_task
 from .analysis import AnalysisStatus, _analyze_topology
 from .integer_lattice import QuotientInvariants
 from .model import GraphModel, parse_model
@@ -935,6 +936,7 @@ def _scientific_exact_values(
     )
 
 
+@native_task("critical-catalogue", "exact catalogue under declared limits")
 def analyze_critical_model(model: CriticalModel) -> CriticalExperimentResult:
     """Construct the exact one-layer critical-limit experiment atomically."""
 
@@ -1462,4 +1464,16 @@ def render_critical_text(result: CriticalExperimentResult) -> str:
             "critical-limit experiment and its conditioning rule.",
         ]
     )
+    for label in ("graded", "visible", "hidden_kernel"):
+        group = document["groups"][label]
+        factors = [f"Z/{n}" for n in group["torsion_factors"]]
+        if group["free_rank"]:
+            factors.append(f"Z^{group['free_rank']}")
+        lines.append(f"{label} group: " + (" + ".join(factors) or "0"))
+    for component in document["limit_experiment"]["critical_endpoint_components"]:
+        lines.append(
+            f"Opportunity {component['start']} → {component['end']}, intensity {component['poisson_intensity']}"
+        )
+        for mark in component["conditional_mark_law"]:
+            lines.append(f"  {mark['label']}: conditional weight {mark['probability']}")
     return "\n".join(lines) + "\n"

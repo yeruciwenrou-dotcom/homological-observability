@@ -1,5 +1,11 @@
 # Target diagnosis and readout design
 
+On a graph, target analysis tests whether recorded states and counters determine
+an integer path target. For directed parallel channels,
+[identify reachable single-event substitutions](#distinguish-parallel-physical-events)
+and find the smallest set of supplied sensors that separates them. Multi-event
+cycles may still be hidden.
+
 Check whether the counters you already record determine a target, choose the
 fewest additional counters from a supplied pool, or reconstruct that target
 from a legal record. The outputs include exact certificates and a replayable
@@ -265,6 +271,10 @@ a time-limited run can stop at a different checkpoint on another machine. A resu
 records the calculation for audit; use `evaluate_target` to validate and decode
 a new record.
 
+To compare an archived result, run
+`homological-observability replay dfr-design --output-dir dfr-replayed`.
+Read both `result.json` files with the [v1 validation example](OUTPUT_CONTRACT.md#validate-a-replayed-result).
+
 ## Dataset and prediction protocol v1
 
 The implementation under `applications/` uses a separate protocol v1, independent
@@ -310,3 +320,29 @@ endpoint targets, certificate truncation, and independent completion flags.
 The [assessment protocol and measurements](TARGET_VALIDATION.md) compare direct
 accumulation, task-specific scripts, existing comparison tools and ordered
 heuristics, and record tested scale and storage representations.
+
+### Distinguish parallel physical events
+
+A motor can move from state 0 to state 1 by consuming ATP or by thermal
+slip. Even a continuous record of both states leaves these events ambiguous.
+Ask the software to give two histories that the available counters cannot
+distinguish, then test whether an additional sensor separates them.
+
+```bash
+homological-observability target --example parallel-channel
+homological-observability design --example parallel-channel --save-template motor.json
+homological-observability design motor.json --output-dir motor-design
+```
+
+In this example the two mechanisms give net ATP counts 1 and 0 for the same
+transition. The minimum design among the supplied sensors adds the ATP counter.
+To check the result, move that sensor from `candidates` to `readouts` in
+`motor.json`, set `"operation": "analyze"`, then run `homological-observability target motor.json --output-dir motor-check`.
+
+The version 2 request lists directed channel IDs, permitted initial states,
+integer increments and an optional endpoint potential. A self event competes
+with waiting. Each witness starts from an allowed preparation, follows a
+common reachable history and reproduces the same state record and counter
+values. The completeness fields refer to single-event substitutions and the
+supplied finite sensor list. Longer paths between snapshots can create further
+ambiguities. See the saved request and report for the histories and limits.

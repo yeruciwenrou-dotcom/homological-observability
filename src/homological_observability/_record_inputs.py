@@ -5,13 +5,15 @@ from __future__ import annotations
 import math
 import sys
 from dataclasses import asdict, dataclass
+from fractions import Fraction
 from itertools import pairwise
+from numbers import Real
 
 import numpy as np
 
+from ._artifacts import _sha256
 from ._comparison_provenance import producer_identity
-from ._integer_io import check_output_integers
-from .comparison import _sha256
+from ._integer_io import check_output_integers, is_integer
 from .model import _array, _object, _reject_unknown_fields, parse_model
 from .serialization import cochains_to_dict, model_to_dict
 from .version import __version__
@@ -33,7 +35,7 @@ def text(value, label):
 
 
 def number(value, label):
-    if type(value) not in (int, float):
+    if isinstance(value, bool) or not isinstance(value, Real):
         raise TypeError(f"{label} must be a finite number")
     try:
         value = float(value)
@@ -46,7 +48,19 @@ def number(value, label):
 
 def time_coordinate(value, label):
     """Keep integer ticks exact in comparisons and in the replay request."""
-    return value if type(value) is int else number(value, label)
+    return int(value) if is_integer(value) else number(value, label)
+
+
+def marked_time(value, label):
+    """Exact coordinate of a calibrated clock. Numeric floats keep their binary value."""
+    if isinstance(value, str):
+        try:
+            return Fraction(value)
+        except (ValueError, ZeroDivisionError) as error:
+            raise ValueError(f"invalid {label}") from error
+    if isinstance(value, Fraction):
+        return value
+    return Fraction(time_coordinate(value, label))
 
 
 # Half the smallest float spacing is an exact unit for both coordinates and
@@ -172,8 +186,10 @@ class SolverLimits:
         if not 0 < number(self.tolerance, "tolerance") < 1:
             raise ValueError("tolerance must be strictly between zero and one")
         for name in ("max_grid_points", "max_matrix_entries"):
-            if type(getattr(self, name)) is not int or getattr(self, name) < 1:
+            if not is_integer(getattr(self, name)) or getattr(self, name) < 1:
                 raise ValueError(f"{name} must be a positive integer")
+            object.__setattr__(self, name, int(getattr(self, name)))
+        object.__setattr__(self, "tolerance", float(self.tolerance))
 
 
 class DirectedRates:
@@ -286,11 +302,12 @@ def observation(raw, model):
     if any(not isinstance(s, str) or s not in vertices for s in states):
         raise ValueError("a snapshot state lies outside the model")
     if counts.keys() != {r.name for r in model.readouts} or any(
-        type(v) is not int for v in counts.values()
+        not is_integer(v) for v in counts.values()
     ):
         raise ValueError(
             "counts must give one signed integer for every declared readout"
         )
+    counts = {key: int(value) for key, value in counts.items()}
     check_output_integers(counts)
     record = {"times": times, "states": list(states), "counts": dict(counts)}
     return record, _regular_step(times)
@@ -308,5 +325,22 @@ def result_document(name, request, status, result):
         "status": status,
         "result": result,
     }
+    if name in ("marked-posterior", "onboard"):
+        from ._marked_experiment import canonical_continuation
+
+        continuation = canonical_continuation(request, doc)
+        if continuation is not request:
+            migration = (result["acquisition"] if name == "onboard" else result)[
+                "evidence_migration"
+            ]
+            migration["original_request_sha256"] = doc["request_sha256"]
+            doc["request"] = continuation
+            doc["request_sha256"] = _sha256(continuation)
+            migration["canonical_request_sha256"] = doc["request_sha256"]
+    from ._scientific_result import result_evidence
+
+    qualification = result_evidence(name, status, result)
+    if qualification is not None:
+        doc["qualification"] = qualification
     check_output_integers(result)
     return doc
