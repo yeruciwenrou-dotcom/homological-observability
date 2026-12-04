@@ -34,7 +34,10 @@ With your own network and detector model, you can identify which cycles remain h
 [Find the sampling threshold](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network), [compare counters](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#compare-counter-configurations), or [compute recovery at critical sampling](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md).
 
 **Do my readouts determine the target count?** *(extended in 2.3)*<br>
-Find [indistinguishable histories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#use-your-own-target) before fitting rates, [selecting channel sensors](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#distinguish-parallel-physical-events), or [training a predictor](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_ML.md).
+Find [indistinguishable histories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#use-your-own-target) before fitting rates or [selecting channel sensors](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#distinguish-parallel-physical-events).
+
+**Does my machine learning model have the inputs it needs?**<br>
+[Check whether identical inputs can have different target counts](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#target-analysis-and-scientific-ml), then [score your predictions on held-out trajectories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_ML.md#supply-your-models-predictions).
 
 **Which counts fit this noisy record?** *(new in 2.3)*<br>
 [Estimate the most likely count](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) and the probability that this choice is wrong.
