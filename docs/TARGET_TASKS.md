@@ -6,15 +6,7 @@ an integer path target. For directed parallel channels,
 and find the smallest set of supplied sensors that separates them. Multi-event
 cycles may still be hidden.
 
-Check whether the counters you already record determine a target, choose the
-fewest additional counters from a supplied pool, or reconstruct that target
-from a legal record. The outputs include exact certificates and a replayable
-request. For a target with several possible values, the
-[finite-record guide](FINITE_RECORDS.md#use-your-own-model) shows how to use
-known rates to estimate their probabilities.
-
-To adapt the calculations, [supply your own target](#use-your-own-target)
-or [evaluate predictions on paired observations](SCIENTIFIC_ML.md).
+For a legal graph record, the calculation can return an exact reconstruction certificate and a replayable request. When several target values fit, the [finite-record guide](FINITE_RECORDS.md#use-your-own-model) shows how known rates determine their probabilities. To test a predictor on paired observations, see the [scientific ML case](SCIENTIFIC_ML.md).
 
 Follow the [installation instructions](../README.md#install) to run the examples.
 

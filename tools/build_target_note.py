@@ -128,6 +128,15 @@ def convert(text):
             number, title = value.split(". ", 1)
             output.append(r"\section{" + inline(title) + r"}\label{sec:" + number + "}")
         elif kind == "math":
+            # On paper the display has room for the web version's stacked rows.
+            if value.startswith(r"\begin{gathered}" + "\n") and value.endswith(
+                "\n" + r"\end{gathered}"
+            ):
+                rows = value.splitlines()[1:-1]
+                parts = [row.removesuffix(r"\\").rstrip() for row in rows]
+                value = " ".join(
+                    part + r"\qquad" if part.endswith(",") else part for part in parts
+                )
             label = equation_label(value)
             env = "equation" if label else "equation*"
             output.append(r"\begin{" + env + "}")

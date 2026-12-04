@@ -65,10 +65,10 @@ direction. Both directed rates are present on every undirected edge, so the
 chain is irreducible. Translation symmetry gives the exact stationary law
 
 $$
-p(v0)=p(v1)=p(v2)=p(v3)=\frac14,
+p(v)=\frac14
 $$
 
-even though the dynamics is not reversible. The integer readout has
+at each of the four vertices, even though the dynamics is not reversible. The integer readout has
 coefficient 1 on the oriented edge $v0\to v1$ and coefficient 0 on the
 other edges in their reference orientations.
 

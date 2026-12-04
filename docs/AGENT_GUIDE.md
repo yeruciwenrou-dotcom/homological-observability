@@ -6,12 +6,18 @@ These commands use version 2.3. From a checkout, install with
 `python -m pip install .`. Keep the request, report and result of each run
 together.
 
-| Materials in hand | First command or Python function | Read first |
-| --- | --- | --- |
-| Directed mechanisms, a target and candidate counters | `homological-observability target --example parallel-channel --output-dir motor` | The two realizable histories and their different ATP counts |
-| A mechanism and actual instrument symbols | `homological-observability posterior --example noisy-double-dot --output-dir electron` | Candidate evidence, the combined integer posterior and decision |
-| Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
-| A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
+Choose the example that matches your starting material.
+
+- **Time and position measurements.** Import the MINFLUX example to inspect endpoint and plateau displacements, units and source.
+- **Directed mechanisms and candidate counters.** Compare two realizable histories and their ATP counts in the parallel-channel example.
+- **A calibrated mechanism and detector readings.** Inspect candidate evidence, the combined integer posterior and the decision in the noisy double-dot example.
+- **A critical catalogue.** Call `critical_request_from_catalogue(catalogue)` in Python to retain the named group coordinates, original endpoint types and readout map.
+
+```sh
+homological-observability onboard --example minflux --output-dir motion
+homological-observability target --example parallel-channel --output-dir motor
+homological-observability posterior --example noisy-double-dot --output-dir electron
+```
 
 ## Import your own measurement table
 
@@ -20,7 +26,19 @@ in `mapping.json`. Supply the actual provenance, time unit, position unit and
 column names from the experiment.
 
 ```json
-{"schema_version":1,"goal":"displacement","mapping":{"time":"t","position":"x"},"units":{"time":"s","position":"nm"},"source":"trajectory 1, instrument export"}
+{
+  "schema_version": 1,
+  "goal": "displacement",
+  "mapping": {
+    "time": "t",
+    "position": "x"
+  },
+  "units": {
+    "time": "s",
+    "position": "nm"
+  },
+  "source": "trajectory 1, instrument export"
+}
 ```
 
 For position traces, an optional `"fit": {"median_width": 9, "min_step": 2, "penalty_factor": 12}` sets the median window in frames, the minimum plateau step in position units and the dimensionless fitting penalty.

@@ -5,10 +5,10 @@ exact calculations, and serialized results.
 
 ## Graph model
 
-The software accepts a connected undirected simple graph
+The graph phase-diagram calculation accepts a connected undirected simple graph
 $G=(V,E)$. Vertex identifiers are nonempty strings. Self-loops, parallel
 edges, duplicate vertices, disconnected graphs, and edges with unknown
-endpoints are rejected.
+endpoints are rejected. For directed channels that share endpoints, see [parallel physical events](TARGET_TASKS.md#distinguish-parallel-physical-events).
 
 Every undirected edge has a reference orientation: from the lexicographically
 smaller vertex identifier to the larger identifier. This is a coordinate
@@ -71,11 +71,11 @@ $B_m$ so the calculation can be reconstructed.
 
 ## Exposure filtration
 
-At layer $m$, the exposure lattice is
+Let $C$ range over simple cycles, and let $|C|$ denote the cycle length. At layer $m$, the exposure lattice is
 
 $$
 L_m=
-\left\langle [C]: C\text{ is a simple cycle of length at most }2m\right\rangle_{\mathbb Z}.
+\left\langle [C]: |C|\leq 2m\right\rangle_{\mathbb Z}.
 $$
 
 Generation is over the integers. Replacing the lattice by its real span would
@@ -102,9 +102,10 @@ complete catalogue. Exceeding this limit stops the filtration with `LIMIT_REACHE
 The two readout-dependent filtrations are
 
 $$
-\pi(L_m)\subseteq\mathbb Z^q,
-\qquad
+\begin{gathered}
+\pi(L_m)\subseteq\mathbb Z^q, \\
 K_m=L_m\cap\ker\pi\subseteq\Lambda.
+\end{gathered}
 $$
 
 The visible image records exposed information retained by the readout. The
@@ -133,9 +134,11 @@ free rank.
 The graded free ranks obey
 
 $$
-\mathrm{rank}\frac{L_m}{L_{m-1}} =
+\begin{gathered}
+\mathrm{rank}\frac{L_m}{L_{m-1}}= \\
 \mathrm{rank}\frac{\pi(L_m)}{\pi(L_{m-1})} +
 \mathrm{rank}\frac{K_m}{K_{m-1}}.
+\end{gathered}
 $$
 
 Smith factors retain the torsion information alongside this rank identity.
@@ -226,15 +229,7 @@ $$
 \delta=T^{-\alpha}.
 $$
 
-For layer $m$, the software reports
-
-$$
-\alpha_m=\frac{1}{m-1},
-\qquad
-\text{snapshot-budget exponent}=\frac{m}{m-1},
-$$
-
-the scaling exponent $1-\alpha(m-1)$, and the regime `DENSE`, `CRITICAL`, or
+For layer $m$, the software reports the critical exponent $\alpha_m=1/(m-1)$, the snapshot-budget exponent $m/(m-1)$, the scaling exponent $1-\alpha(m-1)$, and the regime `DENSE`, `CRITICAL`, or
 `SPARSE` according to its sign. If $d_m$ is the hidden graded free rank, the
 reported entropy coefficient is
 

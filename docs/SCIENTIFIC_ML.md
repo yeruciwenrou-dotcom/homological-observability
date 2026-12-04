@@ -206,8 +206,11 @@ The DFR support consists of ON states 0,1,2 and OFF states 3,4,5. At temperature
 V, b and r all equal to 1, its row-generator has, for distinct i,j in {0,1,2},
 
 $$
-Q_{ij}=e^{-(j-i)/2},\quad Q_{i+3,j+3}=1,\quad
+\begin{gathered}
+Q_{ij}=e^{-(j-i)/2}, \\
+Q_{i+3,j+3}=1, \\
 Q_{i,i+3}=Q_{i+3,i}=1.
+\end{gathered}
 $$
 
 All other off-diagonal entries are zero. For every state $a\in\lbrace 0,\ldots,5\rbrace$,

@@ -21,8 +21,10 @@ both vectors have the same $\mathrm{Bin}(k,1/2)$ split. Summing absolute
 differences on the disjoint total-count supports gives
 
 $$
-\mathrm{TV}\bigl((A,B),(A_\infty,B_\infty)\bigr)
+\begin{gathered}
+\mathrm{TV}\bigl((A,B),(A_\infty,B_\infty)\bigr) \\
 =\mathrm{TV}\bigl(\mathrm{Bin}(N,2q),\mathrm{Pois}(2\lambda)\bigr).
+\end{gathered}
 $$
 
 `tv_c3_count_vector` evaluates this one-dimensional distance through total
@@ -180,11 +182,11 @@ $\|p'-Q_k p\|_1$ bounds its propagation defect. Interval arithmetic accumulates
 these defects and interpolation joins to give the character error $\eta_k$.
 Include conjugate frequencies in the sum. Parseval followed by Cauchy–Schwarz
 bounds the joint grid mass error in one-norm by
-$J=(\sum_k\eta_k^2)^{1/2}+E_{\rm inversion}$.
+$J=(\sum_k\eta_k^2)^{1/2}+E_{\mathrm{inversion}}$.
 
 With grid radius $R$, endpoint potential span $s$, and clock bound $\lambda$
 for marked jumps, the wraparound mass is at most
 $B=\Pr\{\mathrm{Poisson}(\lambda t)>R-s\}$. For a positive lower bound $L$
 on the record evidence, the reported conditional total-variation bound is
-$\min(1,(J+B)/L+E_{\rm display})$. In estimate mode the alias tail and numerical
+$\min(1,(J+B)/L+E_{\mathrm{display}})$. In estimate mode the alias tail and numerical
 propagation accuracy are reported separately.

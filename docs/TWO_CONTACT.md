@@ -2,11 +2,7 @@
 
 A simulated single-electron dot has two charge states, empty and filled. An electron can enter or leave through either the source or the drain. The target is the number delivered to the drain minus the number entering from the drain. The dot starts empty. Each allowed channel has the same rate in this illustrative mechanism. The charge detector is ideal.
 
-| What the researcher supplies | What the result answers | Editable request |
-| --- | --- | --- |
-| Directed channels and candidate sensors | Which one-event substitutions can a sensor distinguish? | `design --example two-contact` |
-| Observed charge frames and a source count | Which transfers fit this trajectory? | `posterior --example two-contact-gross` or `two-contact-signed` |
-| A rate model and three future measurements | How often would the next estimate be wrong? | `compare-protocols --example two-contact` |
+The four commands answer three questions. `design` tests which single events a sensor can distinguish. The two `posterior` examples compare the histories compatible with an observed count, first unsigned and then signed. `compare-protocols` estimates how often each scheme would give the wrong count on a new trial.
 
 ```sh
 homological-observability design --example two-contact
@@ -15,24 +11,33 @@ homological-observability posterior --example two-contact-signed
 homological-observability compare-protocols --example two-contact
 ```
 
+## Which histories fit one source click?
+
 Both source sensors distinguish each local alternative. Over a whole excursion observed as empty → filled → empty, one source click can come from an electron that enters through the source and leaves through the drain, or from the reverse transfer. Under the symmetric rates the two signs are equiprobable. Recording the sign of the source current resolves this ambiguity.
+
+## Choose a sensor for a new trial
 
 Changing the target changes the best source sensor. With ideal charge frames
 at 0.1 and 0.2 s and each rate equal to 1/s, the probability of a wrong
 integer in a newly prepared trial is:
 
-| Target at the drain | Charge frames | Add source clicks | Add signed source current |
-| --- | ---: | ---: | ---: |
-| Net transfer | 0.165835 | 0.015485 | 0 |
-| Total activity in both directions | 0.172704 | 0.010820 | 0.016463 |
+| Readout | Net transfer | Total activity |
+| --- | ---: | ---: |
+| Charge frames | 0.165835 | 0.172704 |
+| + total source clicks | 0.015485 | **0.010820** |
+| + signed source current | **0** | 0.016463 |
+
+Each added sensor is compared with charge frames alone. Total activity counts crossings in both directions.
 
 For total activity give both drain directions increment +1. Keep the preparation,
 rates and observation designs from the net-transfer case. The three risks for
 each target can be checked by direct enumeration of marked Poisson paths.
 
+## When charge frames can be wrong
+
 With the initial island empty and the four rates equal to 1/s, compare the same two charge measurements at 0.1 and 0.2 s. Each frame independently misidentifies the charge with the stated probability. Both source counters record perfectly. Entries are the probability of a wrong net drain count on a new run.
 
-| Charge misidentification per frame | Frames alone | Frames + total clicks | Frames + signed current |
+| Frame error | Charge only | + clicks | + signed current |
 | ---: | ---: | ---: | ---: |
 | 0% | 16.58346% | 1.54853% | 0% |
 | 1% | 16.58346% | 2.53305% | 1% |

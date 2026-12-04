@@ -1,49 +1,26 @@
 # Homological Observability
 
-[![PyPI v2.2.0](https://img.shields.io/badge/PyPI-v2.2.0-007ec6?logo=pypi)](https://pypi.org/project/homological-observability/2.2.0/)
-[![Software DOI: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
-[![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
-
 **Homological observability is the recoverability of a system's accumulated
 cycle history from observations with finite temporal resolution.**
 
 Its physical origin lies in the fact that physical evolution unfolds in continuous time, while every real measurement is finite.
 
-A detector can read the same state twice even though the system has completed a whole cycle between the two readings. In a real instrument, noisy frames and parallel transition channels can likewise hide different histories in the same record. Which part of that history can this instrument recover?
+A detector can read the same state twice even though the system has completed a whole cycle between the two readings. In a real instrument, noisy frames and parallel transition channels can likewise hide different histories in the same record.
 
-`homological-observability` is a **general-purpose open-source research package for homological observability** in continuous-time Markov jump processes. It brings exact integer analysis and finite-time inference to your own networks, calibrated detectors, and measurement tables.
+*Which part of that history can this instrument recover?*
 
-> **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
-> *Stochastic Histories at Finite Temporal Resolution: Homological Observability
-> and Information Phase Diagrams in Markov Jump Processes*.<br>
-> [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
+This general-purpose open-source research package for homological observability works with continuous-time Markov jump networks. Find hidden cycles, infer a count from calibrated detector readings, or compare sensors before the next run.
 
-[Physical interpretation](#physical-interpretation) ·
-[What you can do](#what-you-can-do) ·
-[Install](#install) · [Quick start](#quick-start) ·
-[Python API](#python-api) · [Documentation](#documentation-and-feedback)
-
-**Hidden cycles.** Find which integer cycles the snapshots miss. On finite, connected simple graphs, compute the sampling thresholds under the [paper’s assumptions](docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates).
-
-**Target and sensor choice.** Determine whether a graph readout fixes a target, or which parallel single events a sensor can distinguish. Inspect two histories that agree on the observations.
-
-**One recorded trajectory.** Infer an accumulated count from calibrated detector frames. Change the target or the cost of a missed event on those same readings.
-
-**The next experiment.** Compare an extra frame with an extra counter before acquiring another trajectory. Save a finite-record analysis or protocol comparison and replay it on another machine.
+**[Research questions](#research-questions)** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback)<br>
+**[Quick start](#quick-start)** · [Install](#install) · [Python API](#python-api)
 
 <a id="physical-interpretation"></a>
 
 ## Physical interpretation
 
-### Continuous-time evolution meets finite physical access
+<a id="continuous-time-evolution-meets-finite-physical-access"></a>
 
-Even when the
-transition rates are known exactly, different trajectories between two
-readings can produce the same snapshots while accumulating different net
-circulations.
-
-For example, a detector on the three-state ring below records A and then B.
-Compare the direct jump with the route through C:
+Suppose a detector on a three-state ring records A and then B. The system could have jumped directly from A to B or reached B by way of C. Even exact transition rates leave both routes possible.
 
 ![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](docs/snapshot_ambiguity.svg)
 
@@ -51,19 +28,22 @@ The two routes have the same endpoints. Follow the direct route and return along
 
 **Now take two readings one second apart, both at A.** With rate 1 s⁻¹ along each directed edge, the probability that this trajectory accumulated nonzero net winding is **15.83%**. At detailed balance the mean current vanishes, yet a particular trajectory can wind. Even exact knowledge of the rates leaves that uncertainty: the readings themselves must be produced by a physical measurement with finite time resolution.
 
-### Integer homology separates what real rank and scalar thresholds miss
+<a id="integer-homology-separates-what-real-rank-and-scalar-thresholds-miss"></a>
+
+### What changes as the observation gets longer?
 
 A longer observation supplies more snapshots while also lengthening the history
 to recover. Even a rare detour has many opportunities to occur over a long run,
 raising a sharp scaling question: how fast must the sampling interval shrink to
 keep pace with the growing history?
 
-**The theory establishes an information phase diagram, sharp sampling
+**The [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) establishes an information phase diagram, sharp sampling
 thresholds, and critical conditional laws for recovering accumulated cycle
 histories.** Its asymptotic theorems apply to a known, fixed generator on a
 finite, connected simple graph with positive bidirectional rates, stationary
-preparation, regular noiseless snapshots, and exact integer counters. Three
-calculations illustrate what the phase diagram measures. If the first hidden layer is $m$, its cumulative exposure scales as $T\delta^{m-1}$ over observation time $T$ with snapshot spacing $\delta$. Changing the sampling scale changes the growth of residual history entropy; its slopes reveal how many independent hidden directions enter at each layer.
+preparation, regular noiseless snapshots, and exact integer counters.
+
+If the first hidden layer is $m$, its cumulative exposure scales as $T\delta^{m-1}$ over observation time $T$ with snapshot spacing $\delta$. Changing the sampling scale changes the growth of residual history entropy; its slopes reveal how many independent hidden directions enter at each layer.
 
 - **Same rank and threshold, different critical recovery.** On unit-rate
   symmetric rings at the shared critical scale $T\delta \to 1$ with snapshots
@@ -84,9 +64,11 @@ calculations illustrate what the phase diagram measures. If the first hidden lay
   two counters can tie on every scalar summary while each hides an integer
   cycle the other detects.
 
-### From ideal thresholds to parallel channels and calibrated experiments
+<a id="from-ideal-thresholds-to-parallel-channels-and-calibrated-experiments"></a>
 
-Real instruments introduce a second layer of ambiguity: an electron can enter
+### What can a charge detector distinguish?
+
+On a two-contact island, an electron can enter
 an island from the source and leave through the drain, or travel in reverse—producing
 the same empty–filled–empty charge trace and a single source click while
 transferring opposite net charge. The software carries the same
@@ -94,38 +76,41 @@ history-recovery question from asymptotic phase diagrams to finite experiments
 with directed parallel channels, explicit preparations, prescribed irregular
 noisy frames, and multiple candidate rate models. Given one record, you can
 infer the accumulated count and test decision sensitivity; before the next run,
-you can quantify how much an extra frame or counter would lower expected error.
+you can quantify how much an extra frame or counter would change the expected error.
 
 See [Scope and interpretation](#scope-and-interpretation) for result meanings
 and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
 
 <a id="research-tasks"></a>
 <a id="choose-a-task"></a>
+<a id="what-you-can-do"></a>
 
-## What you can do
+## Research questions
 
-| What would you like to learn? | Start here |
+| Question | Where to investigate |
 | --- | --- |
 | Which cycles stay hidden as sampling changes? | [Analyze a network](#analyze-your-own-network) · [Compare counters](#compare-counter-configurations) |
-| Can the readouts distinguish two histories? | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
-| What happened on this run? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy frames](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
-| What should I measure next time? | [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| Can two histories give the same readout but different target counts? | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| Which counts fit this recorded trajectory? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy frames](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
+| Would another frame or a different counter reduce error on the next run? | [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
 | Which winding or parity values fit a critical observation? | [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
 | Do my features determine a prediction target? | [Scientific ML](#target-analysis-and-scientific-ml) |
-| Can I use my data or reproduce the paper? | [Import a table](docs/AGENT_GUIDE.md) · [Reproduce the results](#reproduce-the-paper-evidence) |
+
+To work with your own measurements, [import a table and replay the analysis](docs/AGENT_GUIDE.md). To check the paper’s calculations, [reproduce the reference results](#reproduce-the-paper-evidence).
 
 <a id="new-in-23"></a>
 
 ## New in 2.3 (release candidate)
 
-**The best sensor depends on the history you want to recover.** On a two-contact electron island, an electron can enter at one contact and leave at the other. A charge detector sees the island fill and empty in either direction. Compare two optional source sensors on the same new trial:
+**The best sensor depends on the history you want to recover.** On a two-contact electron island, an electron can enter at one contact and leave at the other. A charge detector sees the island fill and empty in either direction. For a newly prepared trial, how often would each recording scheme give the wrong drain count?
 
-| Target at the drain | Charge alone | Add total clicks | Add signed current |
-| --- | ---: | ---: | ---: |
-| Net transfer | 16.58% | 1.55% | **0%** |
-| Total crossings | 17.27% | **1.08%** | 1.65% |
+| Readout | Net transfer | Crossings |
+| --- | ---: | ---: |
+| Charge alone | 16.58% | 17.27% |
+| + total source clicks | 1.55% | **1.08%** |
+| + signed source current | **0%** | 1.65% |
 
-*Expected wrong-count probability in the [unit-rate island model](docs/TWO_CONTACT.md), with known initial charge and ideal charge frames at 0.1 and 0.2 s.* Given the final charge, an exact signed source count fixes net drain transfer by charge conservation. For total activity, crossings in either direction add up; total clicks then give the lower error.
+*Each sensor is added separately to the same charge readout. Expected wrong-count probabilities are for the [unit-rate island model](docs/TWO_CONTACT.md), with known initial charge and ideal charge frames at 0.1 and 0.2 s.* Given the final charge, an exact signed source count fixes net drain transfer by charge conservation. For total activity, crossings in either direction add up; total clicks then give the lower error.
 
 **A different decision on the same record.** Use a calibrated noisy detector to infer a channel count. Keep the measured frames and change the loss for missing a nonzero count.
 
@@ -264,7 +249,9 @@ These examples show how to formulate cumulative-count questions on finite-state 
 | [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) | Bound a posterior for hypothetical observations on a published rotary mechanism with 972 states and 8,856 directed channels. |
 | [Flashing ratchet](docs/SCIENTIFIC_ML.md) · [35-state graph](docs/CRITICAL_EXPERIMENT.md) | Test whether a predictor’s inputs determine its target, or how much a parity readout improves critical recovery. |
 
-**Does one more frame help on real rotor recordings?** Fit on one recording and hold out three. Score the net integer crossing count over 50,575 one-second windows, weighting each held-out recording equally.
+### Does one more frame help on real rotor recordings?
+
+Fit on one recording and hold out three. Score the net integer crossing count over 50,575 one-second windows, weighting each held-out recording equally.
 
 | Wrong-count probability | Endpoints | Add midpoint |
 | --- | ---: | ---: |
@@ -603,6 +590,8 @@ your work uses both, cite them separately.
 
 ### Paper
 
+HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng (2026). *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*. [Archived paper](https://doi.org/10.5281/zenodo.23424849).
+
 <details>
 <summary>Copy the paper citation as BibTeX</summary>
 
@@ -623,6 +612,10 @@ your work uses both, cite them separately.
 </details>
 
 ### Software
+
+[![PyPI v2.2.0](https://img.shields.io/badge/PyPI-v2.2.0-007ec6?logo=pypi)](https://pypi.org/project/homological-observability/2.2.0/)
+[![Software DOI: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
+[![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
 For work using this candidate, record the package version (`2.3.0rc14`) and
 the Git commit used alongside the [software series DOI](https://doi.org/10.5281/zenodo.23329442).
