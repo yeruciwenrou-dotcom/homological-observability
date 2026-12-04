@@ -2,11 +2,9 @@
 
 **Homological observability** is the recoverability of a system's accumulated cycle history from finite-resolution observations, arising because physical evolution unfolds in continuous time while every real measurement is finite.
 
-This package provides a **general-purpose open-source research toolkit for homological observability** in Markov jump networks: diagnose hidden cycles, infer accumulated counts from noisy detector records, and compare sensors or frame schedules before your next measurement.
+This package provides a general-purpose, open-source toolkit for studying **homological observability** in Markov jump networks. With your own network and calibrated detector model, you can diagnose hidden cycles, infer accumulated counts from noisy records, and compare sensors or sampling schedules before the next run.
 
-> **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
-> *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
-> and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
+The toolkit is based on the framework introduced by Liu, Tian, Wu, and Cheng in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*, and extends it from idealized graphs to realistic, noisy experiments.
 
 [Physical interpretation](#physical-interpretation) · [Research questions](#research-questions) · **[Install](#install)** · [Examples](#worked-examples-across-domains) · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
