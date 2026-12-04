@@ -20,7 +20,7 @@ For research on **homological observability in continuous-time Markov jump proce
 > and Information Phase Diagrams in Markov Jump Processes*.<br>
 > [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-**[Research questions](#research-questions)** · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · [Install](#install) · **[Quick start](#quick-start)** · [Python API](#python-api) · [Docs](#documentation-and-feedback)
+**[Physical interpretation](#physical-interpretation)** · [New in 2.3](#new-in-23) &emsp; [Install](#install) · [Quick start](#quick-start) &emsp; [Python API](#python-api) · [Documentation](#documentation-and-feedback)
 
 <a id="research-tasks"></a>
 <a id="choose-a-task"></a>

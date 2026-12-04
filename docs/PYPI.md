@@ -15,7 +15,7 @@ For research on **homological observability in continuous-time Markov jump proce
 > *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
 > and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
 
-**[Research questions](#research-questions)** · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · **[Install](#install)** · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
+**[Physical interpretation](#physical-interpretation)** · [New in 2.3](#new-in-23) &emsp; [Install](#install) · [Quick start](#try-a-finite-record) &emsp; [Python API](#python-api) · [Documentation](#documentation-theory-and-citation)
 
 <a id="research-tasks"></a>
 <a id="user-content-research-tasks"></a>
