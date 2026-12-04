@@ -19,7 +19,7 @@ Detector noise can make different states look alike, and parallel transition cha
 > [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
 [Physical interpretation](#physical-interpretation) ·
-[Research tasks](#research-tasks) · [New in 2.3](#new-in-23) ·
+[What you can do](#what-you-can-do) ·
 [Install](#install) · [Quick start](#quick-start) ·
 [Python API](#python-api) · [Documentation](#documentation-and-feedback)
 
@@ -99,9 +99,10 @@ you can quantify how much an extra frame or counter would lower expected error.
 See [Scope and interpretation](#scope-and-interpretation) for result meanings
 and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
 
+<a id="research-tasks"></a>
 <a id="choose-a-task"></a>
 
-## Research tasks
+## What you can do
 
 | What would you like to learn? | Start here |
 | --- | --- |

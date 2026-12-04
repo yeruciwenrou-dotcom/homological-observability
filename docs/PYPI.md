@@ -56,7 +56,10 @@ source click as the reverse transfer. The package carries the same
 history-recovery logic to finite experiments with calibrated detectors and
 candidate models.
 
-## Research tasks
+<a id="research-tasks"></a>
+<a id="user-content-research-tasks"></a>
+
+## What you can do
 
 - [Analyze a network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network) to find hidden cycle directions and sampling thresholds, or [compare counter configurations](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/COMPARISON_GUIDE.md).
 - [Audit target sufficiency or separate parallel single events](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md) without rates, and select minimal additional sensors.
