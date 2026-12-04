@@ -15,12 +15,6 @@ Choose the example that matches your starting material.
 | Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
 | A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
 
-```sh
-homological-observability onboard --example minflux --output-dir motion
-homological-observability target --example parallel-channel --output-dir motor
-homological-observability posterior --example noisy-double-dot --output-dir electron
-```
-
 ## Import your own measurement table
 
 For a CSV with columns `t` and `x`, put the following
@@ -64,6 +58,26 @@ Preserve the mechanism's time unit. The importer converts table times into that 
 - **An independent sample.** In B’s onboarding settings, set `"acquisition_id": "run-B"` and `"conditioned_weights": "prior_for_new_record"`. Keep A’s ID in the template. B’s result records A as predecessor, the template digest and the source of the weights. Give each independent sample its own ID even when the observed symbols are identical. [Using a numerical posterior for planning](FINITE_RECORDS.md#using-a-numerical-posterior-for-planning).
 
 Symbol-based counts and position-based fits have separate input requirements. If an interior position is missing, the report can return a completed count and the raw endpoint displacement while listing the samples needed for the plateau fit. A missing calibration is reported with the count request.
+
+## Import an upstream transition matrix or generator
+
+For a fitted transition matrix, include the interval between observations. The following `matrix.json` describes three states sampled 0.1 s apart.
+
+```json
+{
+  "schema_version": 1,
+  "source": "upstream kinetic fit",
+  "model_input": {
+    "kind": "transition_matrix",
+    "states": ["A", "B", "C"],
+    "matrix": [[0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]],
+    "time_unit": "s",
+    "sampling_interval": 0.1
+  }
+}
+```
+
+Run `homological-observability onboard matrix.json --output-dir matrix-run`. The report records the sampling interval and identifies what the state matrix leaves unresolved: the physical channels and their target and observed increments. Add a matching `structure` request to test whether the readouts determine the target without fitting rates. For a continuous-time row generator, use `row_generator`, supply rates in inverse time units, and omit `sampling_interval`.
 
 ## Revise a saved task and replay
 

@@ -159,7 +159,7 @@ normalizing. Let $a_1,a_0$ be the retained event and complement masses in this
 fiber, $A=a_1+a_0$, and $T_K$ an upper bound for the total omitted mass in the
 same units. A single tail is shared across all labels and both actions.
 
-For false-report cost $f$ and missed-event cost $g$, the signed unnormalized
+For false-report cost $f$ and cost $g$ of missing a nonzero target coordinate, the signed unnormalized
 loss difference (report minus silence) has retained value $D=f a_0-g a_1$.
 Every omitted path contributes either $f$ or $-g$ per unit mass. The conditional
 loss difference therefore lies between $(D-gT_K)/(A+T_K)$ and
@@ -176,15 +176,15 @@ At each frequency $k$, propagate the tilted generator $Q_k$ between frame
 times and apply the observed mask. The modulus of its propagator is dominated
 by the stochastic propagator and a mask is contractive in the one-norm.
 For each local BDF interpolation polynomial $p$, the integral of
-$\|p'-Q_k p\|_1$ bounds its propagation defect. Interval arithmetic accumulates
-these defects and interpolation joins to give the character error $\eta_k$.
+$`\lVert p'-Q_k p\rVert_1`$ bounds its propagation defect. Interval arithmetic accumulates
+these defects and interpolation joins to give the character error $`\eta_k`$.
 Include conjugate frequencies in the sum. Parseval followed by Cauchy–Schwarz
 bounds the joint grid mass error in one-norm by
-$J=(\sum_k\eta_k^2)^{1/2}+E_{\mathrm{inversion}}$.
+$`J=(\sum_k\eta_k^2)^{1/2}+E_{\mathrm{inversion}}`$.
 
 With grid radius $R$, endpoint potential span $s$, and clock bound $\lambda$
 for marked jumps, the wraparound mass is at most
-$B=\Pr\{\mathrm{Poisson}(\lambda t)>R-s\}$. For a positive lower bound $L$
+$`B=\Pr\bigl\{\mathrm{Poisson}(\lambda t)>R-s\bigr\}`$. For a positive lower bound $L$
 on the record evidence, the reported conditional total-variation bound is
 $\min(1,(J+B)/L+E_{\mathrm{display}})$. In estimate mode the alias tail and numerical
 propagation accuracy are reported separately.

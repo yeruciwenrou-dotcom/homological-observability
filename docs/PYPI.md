@@ -9,63 +9,39 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-For research on **homological observability in continuous-time Markov jump processes**, `homological-observability` provides a general-purpose, open-source toolkit. With your own network and detector model, you can identify hidden cycles, infer accumulated counts from noisy records, and compare designs for your next measurement.
+`homological-observability` is a general-purpose, open-source research toolkit for studying homological observability. With your own network and detector model, you can identify which cycles remain hidden, infer accumulated counts from noisy records, and compare sensors or sampling schedules for your next measurement.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
 > *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
 > and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
 
-**[Physical interpretation](#physical-interpretation)** · [New in 2.3](#new-in-23) &emsp; [Install](#install) · [Quick start](#try-a-finite-record) &emsp; [Python API](#python-api) · [Documentation](#documentation-theory-and-citation)
+**[Physical interpretation](#physical-interpretation)** · [Examples](#worked-examples-across-domains) &emsp; [Install](#install) · [Quick start](#try-a-finite-record) &emsp; [Python API](#python-api) · [Documentation](#documentation-theory-and-citation)
 
 <a id="research-tasks"></a>
 <a id="user-content-research-tasks"></a>
+<a id="choose-a-task"></a>
+<a id="user-content-choose-a-task"></a>
 <a id="what-you-can-do"></a>
 <a id="user-content-what-you-can-do"></a>
+<a id="research-questions"></a>
+<a id="user-content-research-questions"></a>
 
-## Research questions
+## Core capabilities
 
-| Question | Start here |
-| --- | --- |
-| Which cycles stay hidden as sampling changes? | [Analyze a network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network) · [Compare counters](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#compare-counter-configurations) |
-| Can two histories give the same readout but different target counts? | [Graph targets](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
-| Which counts fit this recorded trajectory? | [State snapshots](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy frames](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
-| Would another frame or a different counter lower error on the next run? | [Plan a measurement](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score it on recordings](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#real-spinner-recordings) |
-| Which winding or parity values fit a critical observation? | [Critical experiments](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md) |
-| Do my features determine a prediction target? | [Scientific ML](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#target-analysis-and-scientific-ml) |
+**How fast must I sample to recover an integer winding?**<br>
+[Find the sampling threshold](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network), [compare counters](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#compare-counter-configurations), or [compute recovery at critical sampling](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md).
 
-To work with your own measurements, [import a table and replay the analysis](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md). To verify the paper's calculations, [reproduce the frozen reference results](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#reproduce-the-paper-evidence).
+**Do my readouts determine the target count?**<br>
+Find [indistinguishable histories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#use-your-own-target) before fitting rates, [selecting channel sensors](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md#distinguish-parallel-physical-events), or [training a predictor](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_ML.md).
 
-<a id="new-in-23"></a>
-<a id="user-content-new-in-23"></a>
+**Which counts fit this noisy record?**<br>
+[Estimate the most likely count](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) and the probability that this choice is wrong.
 
-## New in 2.3 (release candidate)
+**For the next run, should I change the sensor or add a frame?**<br>
+Compare the expected errors for [two sensors on an electron island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#which-sensor-wins-depends-on-your-target) or [six possible frame times](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
 
-While earlier releases focused on ideal noiseless snapshots, **version 2.3 makes
-homological observability practical for realistic, noisy experiments**:
-
-- **Parallel channels and noisy single-record inference.** Diagnose single-step
-  substitutions without rates, infer counts from irregular or missing frames,
-  per-frame detector likelihoods, piecewise-constant rates, finite-efficiency
-  dark-count counters, and candidate models, and revise queries or missed
-  nonzero-count costs on the same acquisition.
-
-- **Prospective measurement design and target-dependent sensors.** Compare extra
-  frames, timing choices, or counters on a newly prepared trajectory before
-  collecting data. In the [unit-rate two-contact island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md)
-  (known initial charge, ideal charge frames at 0.1 and 0.2 s), expected
-  wrong-count error is 16.58% (charge only), 1.55% (+ total clicks), and **0%**
-  (+ signed current) for net drain transfer—but flips to 17.27%, **1.08%** (+
-  total clicks), and 1.65% (+ signed current) for total crossings.
-
-- **Lower modeling barrier, table import, and replay.** Import raw CSV or NumPy
-  tables with `onboard` to get immediate displacement analysis, an editable
-  `posterior_request` draft, and a structured `missing_inputs` checklist
-  (without fabricating unobserved channels); import upstream fitted transition
-  matrices or generators directly; or combine `--save-template` and the 22
-  versioned JSON schemas with manual or AI-assisted editing and cross-machine
-  `replay` verification.
-
-See the [full changelog](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md).
+**Can I use my own data and models?**<br>
+Import [a measurement table](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md#import-your-own-measurement-table) or [a fitted matrix or generator](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), then [save and replay the analysis](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay).
 
 ## Physical interpretation
 
@@ -77,16 +53,13 @@ both the direct jump and the detour through C fit those readings.
 
 ![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](https://raw.githubusercontent.com/yeruciwenrou-dotcom/homological-observability/release/2.3-candidate/docs/snapshot_ambiguity.svg)
 
-Following one route and returning along the other closes a loop—the exact
-difference between their cycle histories. Across many intervals these missed
-differences add as integers, so first integer homology emerges directly from
-finite temporal access.
+The detector gives the same readings for both routes. Follow one route and retrace the other, and the difference is one complete turn around the ring. Across sampling intervals, these differences add as integers. This is how first integer homology emerges from the physical question of which histories a finite record can distinguish.
 
 **Now take two readings one second apart, both at A.** On a symmetric
 three-state ring with unit rate 1 s⁻¹ along every directed edge, there is still
 a **15.83%** chance of nonzero net winding. At thermal equilibrium under
 detailed balance, mean currents and steady-state entropy production both
-vanish—yet individual trajectories still wind. Homological observability does
+vanish, yet individual trajectories still wind. Homological observability does
 not require nonequilibrium driving or dissipation.
 
 Longer observation supplies more snapshots while also lengthening the history
@@ -96,12 +69,9 @@ the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-j
 analyzes a minimal idealized model (fixed bidirectional graph with known rates,
 regular noiseless snapshots, and exact integer counters).
 
-Finite sampling neither
-alters the graph nor erases the trajectory; it organizes distinguishable history
-sectors according to the cumulative exposure T × δ^(m−1) of the earliest hidden
-cycle layer m—passing sharply from asymptotic exact recovery (exposure → 0),
-through a universal critical posterior law, to supercritical diffusion where
-residual entropy grows logarithmically and exact integer recovery fails.
+When the exposure Tδ<sup>m−1</sup> of the earliest hidden layer m tends to zero, the probability of exact recovery approaches one. At a finite positive limit, the critical posterior has a common mathematical form. The probabilities it assigns depend on the network, rates and readout. When exposure diverges, hidden winding spreads and exact integer recovery fails.
+
+With power-law sampling, δ = T<sup>−α</sup>, residual history entropy has a leading term proportional to log T. As the sampling exponent α varies, changes in the slope of that coefficient reveal how many independent hidden cycle directions appear at each scale.
 
 Because physical counts are integers, real rank misses essential structure: at
 the shared critical scale Tδ → 1, optimal mean integer-winding recovery is
@@ -111,13 +81,14 @@ at θ = 1/2, joint recovery is **54.56%** with no auxiliary counter and
 **55.87%** with free winding alone, yet jumps to **97.66%** with **torsion
 parity** alone.
 
-Real experiments add two further physical sources of ambiguity—parallel
-physical channels sharing the same visible transition (such as opposite electron
-transfers on a two-contact island or an ATP step versus a thermal slip) and
-finite-bandwidth, noisy, or irregular detectors. **Version 2.3 brings this
-homological history-recovery framework out of the idealized theoretical model
-and directly into realistic, noisy experiments**, turning it into a practical
-tool for real recordings and measurement design.
+On a two-contact electron island, an electron entering from either contact produces the same change from empty to occupied. Faster charge readings can resolve a short visit to the island, yet even a perfectly timed charge reading cannot identify the contact. A counter at one contact supplies that missing information.
+
+<a id="new-in-23"></a>
+<a id="user-content-new-in-23"></a>
+
+## New in 2.3 (release candidate)
+
+Version 2.3 adds parallel-channel diagnosis, count inference for calibrated noisy detectors, and comparisons of sensors and frame schedules for the next run. [Full changelog](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md).
 
 ## Install
 
@@ -172,7 +143,7 @@ single-molecule biophysics, and scientific ML ([full provenance and licenses](ht
   estimate: 20.56% → 9.98%) and from 32.75% to 8.08% for a same-information
   frequency baseline; thinning the scoring reference to 2 Hz changes 14,027
   labels and reverses the apparent gain for the baseline ([spinner study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#real-spinner-recordings)).
-- **Double dot and two-contact island.** The double dot uses published rates and simulated detector frames. The [island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md) is an illustrative unit-rate model with ideal charge readout.
+- **Double dot and two-contact island.** The double dot uses published rates and simulated detector frames. The [island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md) is an illustrative unit-rate model with ideal charge readout. For net drain transfer the signed source counter gives zero expected error. For total crossings, source clicks give the lowest error (1.08%).
 - **MINFLUX kinesin & six-state motor** (measured K28C trace, Wirth et al.,
   *Commun. Biol.* 2024; Liepelt & Lipowsky, *PRL* 2007): [import the measured trace](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md) to examine mechanical displacement (331 localizations from 1,202 source rows) without fabricating hidden chemical channels. A separate six-state model fixes one net ATP hydrolysis given endpoints 1 and 4, zero net mechanical steps, and zero net count on one chemical edge
   ([kinesin example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target)).

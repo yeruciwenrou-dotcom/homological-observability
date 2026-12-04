@@ -293,6 +293,8 @@ transitions.
 
 ## Observe a detector and infer a physical channel count
 
+Use the noisy double-dot example to estimate net electron transfer in one record and compare frame times for a newly prepared trial.
+
 ```bash
 homological-observability posterior --example noisy-double-dot --output-dir observed
 homological-observability compare-protocols --example noisy-double-dot --output-dir future
@@ -535,9 +537,9 @@ the conditional independence assumption. Whole-record inference requires rates
 and preparation. Channel structure uses the directed support and exact target
 increments, and identifies reachable one-event substitutions.
 
-## Test an observation schedule on experimental trajectories
-
 <a id="real-spinner-recordings"></a>
+
+## Test an observation schedule on experimental trajectories
 
 The [spinner example](../examples/score_spinner_holdout.py) fits sector-transition
 rates on one 36-spinner recording and scores integer cut crossings on three
