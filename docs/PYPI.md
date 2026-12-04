@@ -87,10 +87,11 @@ On a two-contact electron island, an electron entering from either contact produ
 
 <a id="new-in-23"></a>
 <a id="user-content-new-in-23"></a>
+<a id="new-in-23-release-candidate"></a>
+<a id="user-content-new-in-23-release-candidate"></a>
 
-## New in 2.3 (release candidate)
-
-Version 2.3 adds parallel-channel diagnosis, count inference for calibrated noisy detectors, and comparisons of sensors and frame schedules for the next run. [Full changelog](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md).
+**[New in 2.3](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md)** *(release candidate)*<br>
+Diagnose parallel channels, infer counts from calibrated noisy detectors, and compare sensors or frame schedules for your next run.
 
 ## Install
 

@@ -106,10 +106,10 @@ On a two-contact electron island, an electron entering from either contact produ
 See [Scope and interpretation](#scope-and-interpretation) for exact theorem assumptions and solver guarantees, and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical boundaries.
 
 <a id="new-in-23"></a>
+<a id="new-in-23-release-candidate"></a>
 
-## New in 2.3 (release candidate)
-
-Version 2.3 adds parallel-channel diagnosis, count inference for calibrated noisy detectors, and comparisons of sensors and frame schedules for the next run. [Full changelog](CHANGELOG.md).
+**[New in 2.3](CHANGELOG.md)** *(release candidate)*<br>
+Diagnose parallel channels, infer counts from calibrated noisy detectors, and compare sensors or frame schedules for your next run.
 
 ## Install
 
