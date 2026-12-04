@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from ._console import write_console as _write
 from ._task_contract import requested_status
 from .analysis import AnalysisStatus, analyze_model
 from .comparison import compare_configurations, load_study
@@ -313,21 +313,6 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     _add_format(reproduce_parser)
     return parser
-
-
-def _write(value: str, *, file=None):
-    stream = sys.stdout if file is None else file
-    try:
-        stream.write(value)
-    except UnicodeEncodeError:
-        # JSON escapes preserve Unicode payloads, including surrogate pairs, on
-        # legacy redirected streams. Archives always use their own UTF-8 writer.
-        escaped = re.sub(
-            r"[^\x00-\x7f]+",
-            lambda match: json.dumps(match[0], ensure_ascii=True)[1:-1],
-            value,
-        )
-        stream.write(escaped)
 
 
 def _line(value: str, *, file=None, flush=False):

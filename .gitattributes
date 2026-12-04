@@ -1,2 +1,6 @@
 /src/homological_observability/data/dfr/*.json text eol=lf
 *.pdf binary
+
+# Archived requests, results and reports are verified byte for byte on replay.
+/tests/fixtures/**/*.json text eol=lf
+/tests/fixtures/**/*.txt text eol=lf

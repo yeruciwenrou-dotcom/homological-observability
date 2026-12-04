@@ -388,6 +388,13 @@ def render_record_result(doc):
     return "\n".join(lines) + "\n"
 
 
+def print_record_result(doc, *, file=None):
+    """Print a record report, escaping characters a redirected stream cannot encode."""
+    from ._console import write_console
+
+    write_console(render_record_result(doc), file=file)
+
+
 def write_record_bundle(doc, output, command):
     from ._artifacts import write_task_archive
 

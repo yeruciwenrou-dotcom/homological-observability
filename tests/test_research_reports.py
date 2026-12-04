@@ -25,7 +25,11 @@ from homological_observability.onboarding import (
     render_onboard,
     run_onboard,
 )
-from homological_observability.record_io import recording_example, render_record_result
+from homological_observability.record_io import (
+    print_record_result,
+    recording_example,
+    render_record_result,
+)
 
 
 class ResearchReports(unittest.TestCase):
@@ -130,6 +134,23 @@ class ResearchReports(unittest.TestCase):
                     "identical observations",
                     render_record_result(compare_observations(q)),
                 )
+
+    def test_print_record_result_on_redirected_streams(self):
+        q = recording_example("posterior", "noisy-double-dot")
+        q["query"] = {"kind": "nonzero"}
+        doc = infer_history(q)
+        report = render_record_result(doc)
+        self.assertIn("→", report)
+        self.assertIn("Report zero", report)
+        unicode_stream = io.StringIO()
+        print_record_result(doc, file=unicode_stream)
+        self.assertEqual(unicode_stream.getvalue(), report)
+        raw = io.BytesIO()
+        with io.TextIOWrapper(raw, encoding="cp1252", newline="") as legacy:
+            print_record_result(doc, file=legacy)
+            legacy.flush()
+            self.assertIn(rb"\u2192", raw.getvalue())
+            self.assertIn(b"Report zero", raw.getvalue())
 
     def test_loss_changes_action_on_the_same_record(self):
         q = recording_example("posterior", "noisy-double-dot")

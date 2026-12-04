@@ -276,7 +276,7 @@ Here the integer estimate and both event decisions use exactly the same frames.
 
 ```python
 from homological_observability import ChannelExperiment, RecordStudy
-from homological_observability.record_io import recording_example, render_record_result
+from homological_observability.record_io import print_record_result, recording_example
 
 request = recording_example("posterior", "noisy-double-dot")
 device = ChannelExperiment.from_request(request)
@@ -290,8 +290,8 @@ study: RecordStudy = device.record(
 integer = study.run()
 event = study.revise(query={"kind": "nonzero"}).run()
 costly_miss = study.revise(query={"kind": "nonzero", "false_negative": 5}).run()
-print(render_record_result(event))
-print(render_record_result(costly_miss))
+print_record_result(event)
+print_record_result(costly_miss)
 ```
 
 Run this with the virtual environment's Python interpreter:
