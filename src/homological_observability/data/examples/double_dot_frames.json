@@ -1,6 +1,6 @@
 {
   "record_id": "noisy-double-dot-51-frames",
-  "identity": "SIMULATED, NOT MEASURED",
+  "identity": "Simulated detector record with 51 frames at 0.4 ms intervals",
   "times_s": [
     0.0,
     0.0004,

@@ -1,9 +1,11 @@
 # Data and mechanisms used in the examples
 
-| Example | Source and transformation | What was measured |
-| --- | --- | --- |
-| Parallel-channel motor | Authored two-state support and counters. | A structural example with no fitted rates. |
-| Winding and parity | Authored 35-state graph and critical marked catalogue. Free and torsion coordinates are tracked separately. | A mathematical critical-limit experiment. |
+| Model example | Origin and use |
+| --- | --- |
+| [Parallel-channel motor](TARGET_TASKS.md#distinguish-parallel-physical-events) | An authored two-state mechanism and counters for testing which single steps can be distinguished. |
+| [Winding and parity](CRITICAL_EXPERIMENT.md) | An authored 35-state graph for computing recovery of free and torsion coordinates at a critical sampling scale. |
+| [Flashing ratchet](SCIENTIFIC_ML.md#model-and-data-provenance) | Published model rates. The package simulates paired trajectories to compare counters and evaluate predictions. |
+| [Kinesin ATP count](FINITE_RECORDS.md#a-mechanical-and-chemical-target) | Six-state mechanism from Liepelt and Lipowsky. A constructed record illustrates an exact chemical count. The K28C measurements below give mechanical displacements. |
 
 **Air-table chiral spinners — measured angular trajectories.** Shengkai Li deposited the tracked spinner trajectories (Zenodo, v1, 31 March 2024, CC BY 4.0). The experiment is described by S. Li, T. V. Phan, G. Wang, R. Khuri, J. W. Wilson, R. H. Austin and L. Liu, *Communications Physics* **7**, 136 (2024). The scoring example reads four original MATLAB files. It estimates color-specific clockwise and counterclockwise rates from recording 0185 and evaluates recordings 0186, 0194 and 0195. It maps angles to four sectors, withholds interior frames and scores the signed number of cut crossings against the dense 30 Hz reference. The primary comparison gives equal weight to each evaluation recording. The fitted model's integer decoding error fell from 37.02% to 11.18% when the midpoint was observed. A frequency decoder trained on the same visible sectors gave 32.75% and 8.08%. The three previously examined recordings provide a regression benchmark. [Dataset, files and license](https://zenodo.org/records/10899899) · [Article](https://doi.org/10.1038/s42005-024-01619-4) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 

@@ -7,53 +7,39 @@ separately inside their JSON documents. Source archives are available from
 
 ## 2.3.0 (release candidate)
 
-Version 2.3 extends homological observability from regular noiseless state
-snapshots to directed parallel physical channels, calibrated noisy detectors,
-multi-model decision analysis, and critical group recovery, while preserving
-all 2.2 interfaces and the frozen paper reproduction checks.
+Version 2.2 estimates a target from state snapshots and signed counts, and
+compares recording schemes on the same trajectories. Version 2.3 can also
+estimate a count when several physical channels look alike to a noisy detector,
+revise a decision on the same record and plan the next independent measurement.
 
-- **Directed parallel channels and sensor design.** `target` and `design`
-  now support directed parallel mechanisms with explicit allowed preparations,
-  identifying reachable single-event substitutions and finding the smallest
-  set of supplied sensors that separates them (such as ATP hydrolysis versus thermal slip on the same step).
-- **Noisy detectors, multi-model inference and decision revision.** `posterior`
-  now accepts irregular noisy detector frames or per-frame likelihoods, noisy
-  and exact signed counters, piecewise-constant rate segments, and multiple
-  candidate rate models. Both integer counts and asymmetric-loss nonzero-event
-  decisions are supported, preserving rare-event probability mass even when the
-  complementary probability rounds to one.
-- **Calibrated workflows and prospective measurement design.** Adds immutable
-  `ChannelExperiment` and `RecordStudy` Python interfaces to revise targets,
-  losses or records on the same acquisition and compare future frames or
-  sensors on an independent trajectory. Model-weight provenance can be
-  declared, verified or explicitly adopted via `qualify-weights` and
-  `declare_current_weights` / `verify_current_weights` / `adopt_current_weights`.
-- **Table import, exact clocks and cross-platform replay.** Adds `onboard` to
-  import CSV or array trajectory tables with declared units, preparation origin
-  and optional plateau fitting, and `replay` to verify saved archives across
-  machines and versions while separating environment/provenance changes from
-  scientific results. A verified archived prior can survive a roundoff-sized
-  difference on reanalysis. Changes in adaptive solver step counts are reported
-  alongside checks of the decisions and posterior certificates. JSON and CSV clock coordinates retain exact decimal or
-  rational values through import, export and replay, and replayed `v1` results
-  validate against the same bundled schemas.
-- **Critical group recovery and certified enclosures.** `critical` now solves
-  conditioned and averaged recovery for combined free-winding and finite-order
-  torsion targets using exact rational conditional masses and shared omitted-tail
-  bounds, ranking candidate readouts honestly across unique winners, exact ties
-  and unresolved ranges. Ideal-mask single-model posteriors also support
-  optional outward Fourier total-variation enclosures (`--certify enclosure`)
-  with interactive terminal progress reporting.
-- **New worked examples, real-data benchmarks and third-party notices.** Adds
-  the noisy double quantum dot, two-contact electron island, 35-state
-  winding-and-parity critical model, bundled MINFLUX kinesin displacement trace
-  (CC BY 4.0), 972-state F₁-ATPase mechanism export (MIT), and the held-out
-  chiral-spinner scoring script (`examples/score_spinner_holdout.py`), together
-  with composite licensing (`MIT AND CC-BY-4.0`) and `NOTICE`.
-- **Clearer reports and command organization.** Reorganizes `homological-observability --help`
-  by research task and simplifies generated text reports so the physical
-  verdict, candidate evidence and next replay command appear up front without
-  changing structured JSON fields.
+- `target` and `design` identify reachable single-event substitutions in
+  directed parallel mechanisms, such as an ATP-driven step and a thermal slip.
+  They find a smallest separating set among the supplied sensors.
+- `posterior` accepts irregular detector frames, per-frame likelihoods, signed
+  counters, piecewise-constant rates and candidate models. A
+  [record study](docs/FINITE_RECORDS.md#reuse-one-calibrated-experiment)
+  can ask for an integer count or the chance of any transfer and change the
+  loss for a missed transfer without collecting another frame.
+- `compare-protocols` can now predict the risk of adding a frame or sensor
+  on an independently prepared trajectory. `ChannelExperiment`, `RecordStudy`
+  and `qualify-weights` track which record informed the model weights.
+- `onboard` reads trajectory tables with declared units and preparation.
+  Decimal and rational clock coordinates survive import and export.
+  `replay` checks a saved run and reports differences in scientific results,
+  environment and provenance. CLI help groups commands by research task.
+- `critical` conditions on an observed readout or averages over outcomes
+  for a joint free-winding and torsion target. Exact retained masses and a
+  shared tail bound distinguish resolved rankings, exact ties and open
+  comparisons. Supported single-model ideal-mask posteriors also offer
+  outward Fourier enclosures with `--certify enclosure`.
+- Worked examples include a simulated noisy double dot, a two-contact island
+  and a 35-state critical experiment. A [held-out rotor
+  study](docs/FINITE_RECORDS.md#real-spinner-recordings) scores an extra
+  frame against measured 30 Hz crossing labels and a same-information frequency
+  baseline. The MINFLUX displacement trace and F₁ mechanism export are bundled
+  with their source credits and license terms in [NOTICE](NOTICE).
+- The paper's frozen numerical references remain available through the
+  [reproduction guide](PAPER_MAP.md).
 
 ## 2.2.0 — 2026-11-21
 

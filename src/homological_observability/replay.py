@@ -310,6 +310,7 @@ def _compare_science(old, new):
         )
 
     enclosure_path = None
+    enclosure_l1_distance = None
     if enclosed_pair(old, new):
         enclosure_path = "result"
     elif (
@@ -326,7 +327,7 @@ def _compare_science(old, new):
     )
 
     def compare(a, b, path, evidence=None, risk_scale=0.0):
-        nonlocal maximum, largest_location
+        nonlocal maximum, largest_location, enclosure_l1_distance
         if enclosure_path and path == enclosure_path + ".BDF_steps":
             if type(a) is not int or type(b) is not int or min(a, b) < 0:
                 differences.append(path)
@@ -406,6 +407,14 @@ def _compare_science(old, new):
                         z: abs(left.get(z, 0) - right.get(z, 0))
                         for z in left.keys() | right.keys()
                     }
+                    if enclosure_path and path == enclosure_path + ".pmf":
+                        # Certificate contact is an exact comparison of the reported
+                        # binary64 masses. Only unequal atoms contribute to the sum.
+                        enclosure_l1_distance = sum(
+                            abs(Fraction(left.get(z, 0)) - Fraction(right.get(z, 0)))
+                            for z, gap in gaps.items()
+                            if gap
+                        )
                     tv = math.fsum(gaps.values()) / 2
                     pmfs.append({"path": path, "total_variation_distance": tv})
                     label = max(gaps, key=gaps.get)
@@ -569,18 +578,15 @@ def _compare_science(old, new):
         and old.get("qualification") == new.get("qualification")
     )
     compatible = None
-    if enclosure_path:
+    if enclosure_l1_distance is not None:
         pair = (old_result, new_result)
         if enclosure_path != "result":
             pair = tuple(r["posterior"]["result"] for r in pair)
         bounds = [r.get("total_variation_upper") for r in pair]
-        for pmf in pmfs:
-            if pmf["path"] == enclosure_path + ".pmf" and all(
-                type(x) in (int, float) for x in bounds
-            ):
-                compatible = pmf["total_variation_distance"] <= math.nextafter(
-                    sum(bounds), math.inf
-                )
+        if all(type(x) in (int, float) for x in bounds):
+            compatible = all(math.isfinite(x) and x >= 0 for x in bounds) and (
+                enclosure_l1_distance <= 2 * sum(map(Fraction, bounds))
+            )
     invalid_old, old_actions = _replay_metadata(old["result"])
     invalid_new, new_actions = _replay_metadata(new["result"])
     action_changes = [

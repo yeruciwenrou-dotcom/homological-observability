@@ -130,9 +130,12 @@ def _render_case_text(result):
         )
     if result["design"]["limit"]:
         lines.append(_target_limit_note(result["design"]["limit"]))
+    if len(design["solutions"]) > 1:
+        lines.append("Choose one of the following recording options.")
     for solution in design["solutions"]:
+        channels = " and ".join(solution["added_ids"])
         lines.append(
-            "Add: " + (", ".join(solution["added_ids"]) or "no additional channel")
+            f"  Add {channels}." if channels else "  No additional channel is needed."
         )
     if design["solutions"] and not design["ties_complete"]:
         if design["enumeration_complete"]:

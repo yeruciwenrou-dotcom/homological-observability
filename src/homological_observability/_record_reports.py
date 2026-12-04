@@ -450,9 +450,7 @@ def _protocols(doc, unit_loss):
         if row.get("extra_counter"):
             out.append(f"    Extra counter: {row['extra_counter']}.")
         if row.get("risk_identity") == "target_determined_by_exact_observed_count":
-            out.append(
-                "    The counter reads the target itself, so every path identifies the event."
-            )
+            out.append("    The exact counter determines the target on every path.")
         if row.get("counter_window") is not None:
             out.append(
                 f"    Retained counter window {row['counter_window']}. Omitted mass at most {bound_text(row['omitted_mass_upper'])}."

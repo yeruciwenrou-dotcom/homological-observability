@@ -120,35 +120,38 @@ contains the stationary law, quotient groups, catalogue, and limit experiment.
 nonreversible weights, repeated-vertex walks, zero marks, torsion, and changes
 of reference geodesic. [Public-interface tests](tests/test_critical_product_contract.py)
 check exact parsing, serialization, API/CLI agreement, and atomic resource
-limits. The output specifies the critical-limit experiment and its conditioning
-rule. Finite-time posteriors and unconditional MAP probabilities require
-evaluation of the corresponding conditional laws.
+limits. The catalogue specifies the critical-limit experiment and its
+conditioning rule. The [group-recovery examples](docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts)
+use that rule to infer a target given observed opportunities and a readout,
+or to average the optimal success over outcomes before an observation.
+Finite-time posteriors use the actual time grid and rate model.
 
 ## Finite records and protocol comparisons
 
 The paper characterizes history uncertainty as temporal resolution changes.
-Two software applications address finite measurements on a specified rate model:
+The applications below take a specified rate model and ask what a particular
+instrument can recover about a trajectory.
 
-- [Infer a target from one record](docs/FINITE_RECORDS.md#use-your-own-model).
-  The [posterior solver](src/homological_observability/posterior.py) finds the
-  integer target values compatible with the snapshots and counters, then assigns
-  probabilities when the target remains ambiguous and the numerical calculation resolves.
-- [Compare recording protocols](docs/FINITE_RECORDS.md#compare-recording-protocols).
-  The [paired comparison](src/homological_observability/protocols.py) applies each
-  schedule and counter choice to the same event paths and compares the conditional
-  risk of a wrong target estimate and the resources used to record each path.
+- **What happened on this run?** For [regular snapshots and exact counters](docs/FINITE_RECORDS.md#use-your-own-model),
+  the [graph solver](src/homological_observability/posterior.py) identifies
+  compatible integer targets and estimates their probabilities when needed.
+  With [noisy detector frames](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count),
+  the [marked solver](src/homological_observability/marked_records.py) propagates
+  the calibrated observation likelihood and accounts for the candidate mechanisms.
+  An imported table can contain measured displacements or detector values while
+  its physical channel count remains latent.
+- **What would a different instrument tell us?** The [paired comparison](docs/FINITE_RECORDS.md#compare-recording-protocols)
+  applies each protocol to the same complete event paths. A [prospective comparison](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time)
+  instead averages over possible observations under the declared model to
+  compare the expected loss of future sensors or schedules. Its risk describes
+  that model and decision rule. A measured improvement needs held-out acquisitions.
 
-The [finite-record tests](tests/test_finite_records.py) check target probabilities
-against a ring law and an independent positive recursion, and verify the paired
-risk results on the bundled flashing-ratchet paths.
-
-For finite marked records, `channels.py` identifies reachable one-event
-substitutions and `marked_records.py` propagates evidence across noisy frames.
-`experiment.py` connects record revision and prospective measurements.
-`critical_recovery.py` computes conditional and averaged group recovery.
-`onboarding.py` imports trajectory tables and `replay.py` verifies saved runs.
-See the [finite-record guide](docs/FINITE_RECORDS.md) and
-[critical recovery examples](docs/CRITICAL_EXPERIMENT.md).
+The [finite-record tests](tests/test_finite_records.py) compare the graph solver
+with a ring law and an independent positive recursion, then check paired
+risks on flashing-ratchet paths. The [parallel-channel example](docs/TARGET_TASKS.md#distinguish-parallel-physical-events)
+shows a distinct structural question: a single observed state transition can
+hide two physical events with different marks. A witness establishes that
+ambiguity before fitting rates or evaluating a noisy record.
 
 ## Inputs, outputs, and reproducibility
 

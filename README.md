@@ -9,8 +9,11 @@ cycle history from observations with finite temporal resolution.**
 
 Even at equilibrium, two snapshots can conceal a complete turn. On a symmetric
 three-state ring with each directed rate 1 s⁻¹, observing the same state one
-second apart leaves a **15.83% probability of nonzero winding**. Which histories
-fit your measurements, and what extra observation would distinguish them?
+second apart leaves a **15.83% probability of nonzero winding**.
+On [your own network](docs/MODEL_GUIDE.md#from-a-physical-model-to-an-input),
+you can identify cycles that snapshots leave hidden. Given a record and a
+calibrated model, you can assign probabilities to the possible windings of one
+trajectory and compare measurement options for the next.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
 > *Stochastic Histories at Finite Temporal Resolution: Homological Observability
@@ -21,7 +24,13 @@ fit your measurements, and what extra observation would distinguish them?
 [Quick start](#quick-start) · [Python API](#python-api) · [Documentation](#documentation-and-feedback)
 
 **Version 2.3 release candidate** · [Changelog](CHANGELOG.md)<br>
-Follow parallel physical channels through noisy observations and compare the next measurement across candidate models. Import a trajectory table, recover winding and parity at a critical scale, and replay a saved calculation.
+Two physical channels can produce the same observed step. Given their rates
+and a detector model, estimate a count on one channel from noisy frames.
+Ask a different question of the same record, or change the cost of a missed
+event. For the next independent trajectory, compare how much an extra frame
+or counter would reduce the expected error across candidate models.
+
+<a id="choose-a-task"></a>
 
 ## Research tasks
 
@@ -29,10 +38,10 @@ Follow parallel physical channels through noisy observations and compare the nex
 | --- | --- |
 | What can snapshots hide about a trajectory? | [Physical interpretation](#physical-interpretation) |
 | Which target values fit my record, and how likely is each? | [State snapshots](docs/FINITE_RECORDS.md#use-your-own-model) · [Noisy detector](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
-| Would more snapshots or another counter reduce error? | [Compare protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) · [Spinner recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| Would another frame or counter reduce error? | [Plan the next experiment](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Score held-out spinner recordings](docs/FINITE_RECORDS.md#real-spinner-recordings) |
 | Which cycles stay hidden as sampling changes? | [Analyze a network](#analyze-your-own-network) · [Sampling thresholds](docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates) |
 | Do two counter schemes reveal the same information? | [Compare counters](#compare-counter-configurations) |
-| Which extra counters would determine my target? | [Readout design and parallel-channel motors](docs/TARGET_TASKS.md) · [Kinesin ATP](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) |
+| What can an extra counter distinguish? | [Determine a graph target](docs/TARGET_TASKS.md#use-your-own-target) · [Separate parallel single events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
 | Do my model’s inputs determine the target I want to predict? | [Scientific ML example](#target-analysis-and-scientific-ml) · [Test predictions](docs/SCIENTIFIC_ML.md#supply-your-models-predictions) |
 | Which paths and winding or parity values fit a critical observation? | [Path weights and target recovery](docs/CRITICAL_EXPERIMENT.md) |
 | How do I turn a measurement table into a replayable run? | [Import a table and replay](docs/AGENT_GUIDE.md) |
@@ -61,11 +70,13 @@ very unlikely in one short interval, yet a long run offers many opportunities
 for such detours to accumulate. How fast must the sampling interval shrink
 for the record to determine the accumulated winding of that single run?
 
-For stationary finite-state Markov jump processes, **the theory establishes an
-information phase diagram and sharp sampling thresholds for recovering
-accumulated cycle histories.** When hidden cycle directions are present, the
-number of snapshots must grow faster than the observation time for the
-probability of exact recovery to approach one.
+The paper studies a finite, connected simple graph with a known, fixed
+generator, positive rates both ways on each edge and a stationary initial
+state. For regular noiseless snapshots and fixed exact integer readouts,
+**the theory establishes an information phase diagram and sharp sampling
+thresholds for recovering accumulated cycle histories.** When hidden cycle
+directions are present, the number of snapshots must grow faster than the
+observation time for the probability of exact recovery to approach one.
 
 The phase diagram also reveals the network’s hidden cycle structure. Under
 power-law sampling, plot the coefficient of logarithmic growth in the residual
@@ -85,16 +96,10 @@ with no auxiliary readout, 55.87% with free winding alone, and 97.66% with
 torsion parity alone. The hidden integer lattices are free. Their successive
 quotients can contain a finite-order factor that real rank misses. In the
 [bridge and theta studies](docs/COMPARISON_GUIDE.md), counters can tie on a
-scalar objective while each hides an integer cycle the other detects. At a
-sampling threshold, `Fraction("1/3")` selects the critical law exactly.
+scalar objective while each hides an integer cycle the other detects.
 
-The phase diagram assumes a known, fixed generator on a finite, connected,
-simple graph, positive rates in both directions on every edge, a stationary
-initial state, regular noiseless snapshots and fixed exact integer readouts.
-Under those conditions the integer cycle structure determines the sampling
-thresholds.
-
-The software carries that same history-recovery question to finite records from calibrated experiments. You can specify the
+The software carries that same history-recovery question to finite records
+from calibrated experiments. You can specify the
 elementary physical channels, the preparation, and a calibrated noisy detector
 or several candidate rate models. A noisy frame can then inform an accumulated
 count even when it leaves individual jumps ambiguous, and the same model lets
@@ -106,7 +111,9 @@ and the [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumption
 
 ## Install
 
-Use Python 3.11–3.13. Create and activate a virtual environment.
+Download and unpack the [2.3 candidate source ZIP](https://github.com/yeruciwenrou-dotcom/homological-observability/archive/refs/heads/release/2.3-candidate.zip).
+Open the directory containing `pyproject.toml`. With Python 3.11–3.13, create
+and activate a virtual environment there.
 
 **macOS or Linux**
 
@@ -133,6 +140,9 @@ The candidate reports `2.3.0rc14`. Run the [quick start](#quick-start) from any
 working directory. Examples that refer to files in `examples/` and the full
 verification script require a [source checkout](#full-verification-from-source).
 
+<details>
+<summary>Install a downloaded wheel or source distribution on Windows</summary>
+
 If you have downloaded the wheel, open PowerShell in the directory containing it.
 With 64-bit Python 3.12 installed, use an isolated environment and call its executable directly.
 
@@ -146,6 +156,10 @@ py -3.12 -m venv .venv
 The source distribution installs with the same command using the local
 `homological_observability-2.3.0rc14.tar.gz` in place of the wheel. pip resolves
 the scientific dependencies for the chosen Python. The saved report uses UTF-8.
+
+</details>
+
+<a id="new-in-22"></a>
 
 <details>
 <summary>Using an earlier version</summary>
@@ -162,9 +176,11 @@ For upgrades from 1.x, see the [format and API changes](docs/OUTPUT_CONTRACT.md#
 ## Quick start
 
 A double quantum dot has a detector with a finite response time. Given its
-record, how many electrons crossed the middle junction? This example simulates
+record, what was the net electron count across the middle junction? This example simulates
 51 frames with physical rates from Singh et al. and three illustrative detector
-models. Run the two tasks from a directory with room for new archives.
+models. The first command estimates the net count on this record. The second
+uses detector-model weights already calculated for the example to plan an
+independent 20 ms recording. You can run either command on its own.
 [Physical rate source](https://doi.org/10.1103/PhysRevLett.122.230602)
 
 ```sh
@@ -175,13 +191,14 @@ homological-observability compare-protocols --example noisy-double-dot --output-
 | Question | What the calculation says |
 |---|---|
 | Net electrons in this record? | The best count is 0 (52.77%). All three detector models select 0. |
-| If only a nonzero transfer matters? | Its probability is 47.23%. Equal error costs favor reporting zero. Knowing the detector would reduce error from 47.23% to 44.78%. If a miss costs five false alarms, the reporting threshold is 1/6 and the decision switches to nonzero. |
-| How should the next 20 ms trajectory be recorded? | An extra frame at 5 ms reduces predicted wrong-count risk from 25.20% to 23.85%. Perfect detector knowledge under the baseline schedule saves only 0.000134 percentage points. |
+| If only a nonzero transfer matters? | A nonzero count has probability 47.23%. With equal costs, report zero. If missing a nonzero count costs five times as much as a false alarm, report nonzero on the same evidence. |
+| How should the next 20 ms trajectory be recorded? | An extra frame at 5 ms reduces predicted wrong-count risk from 25.20% to 23.85%. |
 
 Open `dd-record/report.txt` for the integer-count estimate and `dd-study/report.txt`
 for the next-trajectory comparison. To see the two nonzero-event decisions on
 the same 51 frames, run the first [Python API example](#python-api). You can
-also [verify a saved run](#use-your-own-measurements).
+also [plan from your own record](docs/FINITE_RECORDS.md#using-a-numerical-posterior-for-planning)
+or [verify a saved run](#use-your-own-measurements).
 
 In a motor with parallel channels, the same observed step can be ATP-driven
 or a thermal slip. These two commands use the allowed transitions and exact
@@ -207,8 +224,9 @@ homological-observability compare-protocols --example dfr --output-dir my-study
 
 ### Use your own measurements
 
-Use the three-state ring example as a template for your own record. Export an
-independent input file before creating a run archive.
+For a CSV of detector readings, [map its time and observation columns and
+supply the instrument calibration](docs/AGENT_GUIDE.md). To work directly
+with state snapshots, export the three-state ring as an editable input file.
 
 ```sh
 homological-observability posterior --example triangle --save-template my-ring.json
@@ -234,7 +252,7 @@ For a network with proposed counters, [compare their hidden cycle directions](#c
 
 - In the [six-state kinesin model](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) of [Liepelt and Lipowsky (2007)](https://doi.org/10.1103/PhysRevLett.98.258102), the example record starts in state 1, ends in state 4 and has zero net mechanical steps. An additional chemical edge count of zero fixes net hydrolysis at one ATP molecule.
 - In the simulated [two-contact island](docs/TWO_CONTACT.md), all four rates are 1 s⁻¹. With ideal sensors, wrong net-transfer probability on a new trial falls from 16.58% with endpoint frames to 1.55% with gross source clicks and zero with a signed source current.
-- In the [spinner study](docs/FINITE_RECORDS.md#real-spinner-recordings), one recording supplies training data and three are held out. Across 50,575 scored one-second windows, adding a midpoint frame lowers the model's crossing-count error from 37.02% to 11.18%. A training-frequency decoder using the same observations goes from 32.75% to 8.08%. These rates give each held-out recording equal weight. The reference count is reconstructed from the 30 Hz angle record. To try your own measurements, [map their units and columns](docs/AGENT_GUIDE.md).
+- In the [spinner study](docs/FINITE_RECORDS.md#real-spinner-recordings), one recording supplies training data and three are held out. Across 50,575 scored one-second windows, adding a midpoint frame lowers the model's crossing-count error from 37.02% to 11.18%. A training-frequency decoder using the same observations goes from 32.75% to 8.08%. These rates give each held-out recording equal weight. The scoring reference uses the 30 Hz angle record. With the same predictions scored against a 2 Hz reference, the apparent benefit of the midpoint reverses for the frequency decoder.
 
 ### Target analysis and scientific ML
 
@@ -459,7 +477,8 @@ These functions are available in the imported module `ho`.
 For **finite observations**, choose the input that matches your study.
 
 - With [one measured record](docs/FINITE_RECORDS.md#use-your-own-model), call `ho.infer_target_posterior(request)`.
-- To [compare protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) on complete or simulated event paths, use `ho.compare_recording_protocols`.
+- To [compare protocols on the same event paths](docs/FINITE_RECORDS.md#compare-recording-protocols), supply complete histories or simulate them from a known model.
+- To [plan an independent trajectory](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time), pass the calibrated model and proposed protocols to `ho.compare_recording_protocols(request)`. Short schedules can be evaluated by enumerating the possible frame sequences.
 
 For paired trajectory data and `dfr.evaluate_predictions`, see the
 [scientific ML example in Python](docs/SCIENTIFIC_ML.md#supply-your-models-predictions).
@@ -494,7 +513,8 @@ results and the reproduced finite-model calculations.
 
 ### Exact sampling requests
 
-Model and study format 2 accept `"alpha": "1/3"`.
+In Python, use `Fraction("1/3")` for an exact sampling exponent. Model and
+study format 2 accept `"alpha": "1/3"`.
 This gives an exactly critical fourth layer. A JSON number such as
 `0.3333333333333333` keeps its binary floating-point value and gives a slightly
 positive exponent at that layer. Use the fraction when your intended law is
@@ -581,8 +601,6 @@ On Windows:
 The two shortest routes have equal weight. The table also reports the
 probability mass covered by the displayed range.
 
-<a id="choose-a-task"></a>
-
 ## Documentation and feedback
 
 | What you need | Guides and references |
@@ -627,14 +645,15 @@ When your work uses both, cite them separately.
 
 ### Software
 
+For work using this candidate, record the package version (`2.3.0rc14`) and
+the Git commit used alongside the [software series DOI](https://doi.org/10.5281/zenodo.23329442).
+
 For computations made with [version 2.2.0](https://github.com/yeruciwenrou-dotcom/homological-observability/releases/tag/v2.2.0), cite:
 
 > Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026). *Homological Observability:
 > Cycle Histories and Sampling Thresholds in Markov Jump Processes* (Version 2.2.0) [Computer
 > software]. https://doi.org/10.5281/zenodo.24422331
 
-The software series is archived at
-[doi:10.5281/zenodo.23329442](https://doi.org/10.5281/zenodo.23329442).
 GitHub's citation menu and
 [`CITATION.cff`](CITATION.cff) provide the software citation.
 

@@ -3,8 +3,11 @@
 import json
 import math
 import unittest
+from contextlib import redirect_stderr
 from copy import deepcopy
+from io import StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from jsonschema import validate
 
@@ -18,6 +21,7 @@ from homological_observability import (
 )
 from homological_observability._clock_io import read_authored, request_json
 from homological_observability._marked_experiment import evidence_identity
+from homological_observability.cli import main as cli_main
 from homological_observability.onboarding import run_onboard
 
 
@@ -68,6 +72,21 @@ class QualificationTests(unittest.TestCase):
             mix["conditioned_weights"]["qualification"]["kind"], "derived_numeric"
         )
         return req, mix
+
+    def test_cli_explains_unusable_qualification_inputs(self):
+        with TemporaryDirectory() as work:
+            path = Path(work) / "source.json"
+            for source, operation, expected in (
+                (self.source, "adopt", "nonempty adoption note"),
+                (self.table, "verify", "use its mechanism object"),
+            ):
+                with self.subTest(operation=operation):
+                    path.write_text(json.dumps(source), encoding="utf-8")
+                    message = StringIO()
+                    with redirect_stderr(message):
+                        status = cli_main(["qualify-weights", operation, str(path)])
+                    self.assertEqual(status, 2)
+                    self.assertIn(expected, message.getvalue())
 
     def test_verified_and_declared(self):
         for with_prior, operation in (

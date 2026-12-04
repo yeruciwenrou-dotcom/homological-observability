@@ -123,12 +123,11 @@ class PosteriorSolver:
 
 
 def infer_target_posterior(request: dict) -> dict:
-    """Infer one scalar target from labeled regular snapshots and exact net counts.
+    """Infer an accumulated target from one record using the CLI's posterior request.
 
-    Accepts the same versioned dictionary as the `posterior` command. Rates,
-    in inverse units of `time_unit`, are needed only for numerical inference.
-    The first state is conditioned on. Structured status preserves an integer
-    support result if finite numerical precision or a budget limits inference.
+    Regular noiseless snapshots can be combined with exact counts. A calibrated
+    channel model can instead use its preparation and noisy detector frames.
+    Unit-mark models with ideal masks can request a Fourier enclosure.
     """
     from .tasks import execute_request
 

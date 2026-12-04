@@ -321,7 +321,7 @@ The [assessment protocol and measurements](TARGET_VALIDATION.md) compare direct
 accumulation, task-specific scripts, existing comparison tools and ordered
 heuristics, and record tested scale and storage representations.
 
-### Distinguish parallel physical events
+## Distinguish parallel physical events
 
 A motor can move from state 0 to state 1 by consuming ATP or by thermal
 slip. Even a continuous record of both states leaves these events ambiguous.

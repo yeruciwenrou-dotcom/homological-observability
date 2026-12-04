@@ -65,7 +65,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "Choose a research task\n"
             "  target, design          Diagnose hidden alternatives or choose extra sensors.\n"
             "  posterior               Infer a count or event from one measured record.\n"
-            "  compare-protocols       Choose observations for a future experiment.\n"
+            "  compare-protocols       Compare recording protocols on event paths or for a new experiment.\n"
             "  critical                Compare group readouts or condition on one observation.\n"
             "\nData and reproducibility\n"
             "  onboard                 Map measured columns, units and calibration.\n"
@@ -146,11 +146,15 @@ def _build_parser() -> argparse.ArgumentParser:
 
     for command, help_text in (
         ("posterior", "infer an integer target from one finite record"),
-        ("compare-protocols", "compare matched recording risks and resource use"),
+        (
+            "compare-protocols",
+            "compare recording protocols on matched event paths or for a new experiment",
+        ),
     ):
         task = commands.add_parser(
             command,
             help=help_text,
+            description=help_text.capitalize() + ".",
             epilog=(
                 "Try the three-state ring:\n"
                 "  homological-observability posterior --example triangle\n"
@@ -264,12 +268,13 @@ def _build_parser() -> argparse.ArgumentParser:
         "qualify-weights",
         help="declare, adopt or verify the weights of a marked record",
     )
+    knowledge.set_defaults(format="text")
     knowledge.add_argument("operation", choices=("declare", "adopt", "verify"))
     knowledge.add_argument(
         "request", type=Path, help="marked record with its bound current distribution"
     )
     knowledge.add_argument(
-        "--note", help="record the input assumption for declare or adopt"
+        "--note", help="record the input assumption (required for declare or adopt)"
     )
     replay = commands.add_parser(
         "replay", help="verify an archived task and recalculate in a new directory"
@@ -455,6 +460,13 @@ def main(argv: list[str] | None = None) -> int:
             )
 
             source = read_authored(arguments.request.read_bytes())
+            if not isinstance(source, dict) or not isinstance(
+                source.get("weights"), dict
+            ):
+                raise ValueError(
+                    "provide the marked-record request with its current model weights. "
+                    "For an onboarding document, use its mechanism object."
+                )
             if arguments.operation == "verify":
                 source = verify_current_weights(source)
             else:

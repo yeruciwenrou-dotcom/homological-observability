@@ -239,7 +239,7 @@ For a question about which counters distinguish more histories, use a
 without specifying rates; the [paper map](../PAPER_MAP.md) gives the
 theoretical sources for both calculations.
 
-### Recover a target from known opportunities and readouts
+## Recover a target from known opportunities and readouts
 
 ```bash
 homological-observability critical --example winding-parity --output-dir critical-average
@@ -252,10 +252,9 @@ five-cycle at θ = 1/2. The target combines signed winding W and a parity H. The
 mean success probability is 54.5593% with no auxiliary counter, 97.6610% with H,
 and 55.8660% with W. The calculation solves each observed-environment problem
 before averaging over independent Poisson opportunity counts. The second case
-has exactly two visible opportunities in ℤ/4 and reads parity. The optimum
-success averaged over both parity readings is 3/4.
-
-The second request uses `compare_given_counts` to average over readout outcomes at fixed opportunity counts.
+has exactly two visible opportunities in $\mathbb Z/4\mathbb Z$ and reads
+parity. Its `compare_given_counts` operation holds the opportunity count
+fixed and averages the optimum success over both parity readings, giving $3/4$.
 
 To condition the second case on observed even parity, set `operation` to
 `condition`, `readout` to `parity`, `residue` to `[0]`, and retain the declared
@@ -266,8 +265,7 @@ absolute offsets are reported. An optional `event` with `nonzero_coordinate`,
 
 `critical MODEL` constructs the catalogue. In Python,
 `critical_request_from_catalogue(analyze_critical_model(model))` translates
-the complete catalogue into a request for `run_critical_request`. Its coordinate
-order is free generators followed by finite generators. It preserves each
+the complete catalogue into a request for `run_critical_request`. It preserves each
 original endpoint type and combines equal conditional mark laws.
 
 A catalogue-generated recovery request compares snapshots alone (`none`) with the graph's joint induced readout (`configured_counters`). Both use the same target. A trivial induced map contributes the same information as snapshots and is folded into that scheme. Coordinates are ordered free first, then torsion. The columns of the readout matrix are the images of the source generators in the visible group. For a measured counter, give the residue relative to the chosen reference history. Supply the affine target shift to interpret a relative label as a physical integer.

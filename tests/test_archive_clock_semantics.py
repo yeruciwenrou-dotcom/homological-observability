@@ -213,6 +213,32 @@ class ArchiveClockSemantics(unittest.TestCase):
                 self.assertFalse(report["within_combined_certificates"])
                 self.assertFalse(report["same_scientific_result"])
 
+    def test_enclosure_certificates_compare_exactly_at_contact(self):
+        root = Path(__file__).parent / "fixtures"
+        delta = 2.0**-44
+        radius = delta / 2
+        for name in ("rc8_enclosure", "rc8_onboard_rational"):
+            base = json.loads((root / name / "result.json").read_bytes())
+            for bound, compatible in (
+                (math.nextafter(radius, 0), False),
+                (radius, True),
+                (math.nextafter(radius, math.inf), True),
+            ):
+                with self.subTest(archive=name, bound=bound):
+                    pair = [deepcopy(base), deepcopy(base)]
+                    for doc, shift in zip(pair, (0.0, delta)):
+                        result = doc["result"]
+                        if name == "rc8_onboard_rational":
+                            result = result["posterior"]["result"]
+                        result["pmf"] = [
+                            {"value": 0, "probability": 0.75 + shift},
+                            {"value": 1, "probability": 0.25 - shift},
+                        ]
+                        result["total_variation_upper"] = bound
+                    report = _compare_science(*pair)
+                    self.assertEqual(report["within_combined_certificates"], compatible)
+                    self.assertEqual(report["same_scientific_result"], compatible)
+
     def test_old_named_mask_and_rate_selection_keep_the_same_experiment(self):
         source = Path(__file__).parent / "fixtures" / "rc8_named_switch"
         old = json.loads((source / "result.json").read_bytes())

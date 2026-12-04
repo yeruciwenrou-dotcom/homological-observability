@@ -8,6 +8,14 @@ import sys
 def write_console(value: str, *, file=None):
     stream = sys.stdout if file is None else file
     try:
+        # A lossy error handler can silently change identifiers or emit non-JSON
+        # escapes before the strict-write fallback gets a chance to run.
+        encoding = getattr(stream, "encoding", None)
+        if isinstance(encoding, str) and getattr(stream, "errors", None) not in (
+            None,
+            "strict",
+        ):
+            value.encode(encoding, errors="strict")
         stream.write(value)
     except UnicodeEncodeError:
         # JSON escapes preserve Unicode payloads, including surrogate pairs, on

@@ -30,7 +30,9 @@ transition rates, both routes have positive probability given the same readings.
 
 Longer observation gives you more snapshots, but it also extends the history
 you want to recover. How fast must the sampling interval shrink to keep up?
-For stationary finite-state Markov jump processes, **the theory establishes an
+The result assumes a known, fixed generator on finite, connected, simple support,
+positive rates in both directions, stationary preparation, regular noiseless
+snapshots and fixed exact integer counters. Under these assumptions, **the theory establishes an
 information phase diagram and sharp sampling thresholds for recovering accumulated
 cycle histories.** It describes how uncertainty grows, derives the conditional
 laws at critical sampling scales and counts independent hidden cycle directions
@@ -38,47 +40,47 @@ at each scale. These transitions persist at equilibrium. Under detailed balance,
 forward and reverse circulations cancel on average, while the winding of an
 individual trajectory can remain uncertain.
 
+In the [35-state critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md) at θ = 1/2,
+how much does each readout tell us about the joint winding and parity? Recovery
+averaged over opportunities and readouts is 54.56% without an auxiliary readout,
+55.87% with free winding alone and 97.66% with torsion parity alone.
+
 **Version 2.3 release candidate**<br>
-Follow parallel physical channels through noisy observations and compare the next measurement across candidate models. Import a trajectory table, recover winding and parity at a critical scale, and replay a saved calculation.
+When two channels produce the same observed step, what actually moved? With
+calibrated rates, preparation and detector response, estimate a net count from
+one noisy record. Change the target or the cost of a missed event on those
+same frames, then compare what an extra frame or counter would reveal on an
+independent trajectory.
 
 ## Research tasks
 
-- [Analyze your own network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network) to find hidden cycle differences, the order at which they appear and the sampling requirements for recovering the history.
-- [Recover a chosen target](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md) to test whether endpoints and counters fix its value and which extra channels would suffice. If several values fit one measurement, [infer their probabilities](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#use-your-own-model).
-- [Compare counter configurations](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/COMPARISON_GUIDE.md) to see which reveal different or redundant information. With complete or simulated event paths, [compare schedules and counters](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#compare-recording-protocols) by their error and recording requirements.
-- [Evaluate scientific ML predictions](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_ML.md) on paired observations, with exact reconstruction and simple predictors as baselines.
+- [Interpret a noisy detector record](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) and [revise the decision on the same frames](#python-api).
+- [Plan the next measurement](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) under supplied candidate models. With complete or simulated event paths, [compare schedules on the same histories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#compare-recording-protocols).
+- [Analyze your own network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#analyze-your-own-network) to find hidden cycle directions and their sampling thresholds. [Compare counter configurations](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/COMPARISON_GUIDE.md) or [test which supplied counters recover a chosen target](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TARGET_TASKS.md).
 - [Import a trajectory table](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/AGENT_GUIDE.md) with its units and acquisition model. Replay the archived request.
-- [Compare sensors on a two-contact island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md) or score an added frame against held-out spinner tracks.
-- [Run finite-model experiments](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#reproduce-the-paper-evidence) to reproduce the paper's numerical results. Supply a graph and directed rates to [construct a critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md).
-
-The phase diagram uses a known, fixed generator on finite, connected, simple
-support with positive rates both ways, stationary preparation, regular noiseless
-snapshots and fixed exact integer counters. At θ = 1/2 in the 35-state example,
-joint recovery averaged over opportunities and readouts is 54.56% without an
-auxiliary readout, 55.87% with free winding alone and 97.66% with torsion parity alone. [Critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md)
-
-For finite records the software accepts directed parallel channels, irregular
-frames and noisy detectors. Supply rates, preparation and instrument calibration
-to infer a target and compare the expected loss of the next measurement.
+- [Compare sensors on a two-contact island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md) or [score an added frame on measured rotor trajectories](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/FINITE_RECORDS.md#real-spinner-recordings).
+- [Evaluate scientific ML predictions](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_ML.md) on paired observations, with exact reconstruction and simple predictors as baselines.
+- [Reproduce the paper's numerical results](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#reproduce-the-paper-evidence) or [construct a critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/CRITICAL_EXPERIMENT.md) from a graph and directed rates.
 
 ## Install
 
-Use Python 3.11–3.13. In an activated virtual environment, install
-from the candidate source directory and check its version.
+Use Python 3.11–3.13. Download the [candidate source](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/release/2.3-candidate) using **Code → Download ZIP**.
+Extract it, open the directory containing `pyproject.toml` and run these commands
+in an activated virtual environment.
 
 ```sh
 python -m pip install .
 homological-observability --version
 ```
 
-The candidate reports `2.3.0rc14`. To reproduce results from 2.1.0, follow its
+The candidate reports `2.3.0rc14`. For the preceding release, see the [2.2.0 guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md). To reproduce results from 2.1.0, follow its
 [versioned guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.1.0/README.md#install). Earlier results have their
 [2.0.0 reproduction guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.0.0/README.md) and an
 [input and output format guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/OUTPUT_CONTRACT.md#reading-earlier-records).
 
 ## Try a finite record
 
-How many electrons crossed a double quantum dot? The example uses 51
+What was the net electron count across the middle junction of a double quantum dot? The example uses 51
 simulated frames, physical rates from Singh et al. and illustrative detector
 calibrations. [Rate source](https://doi.org/10.1103/PhysRevLett.122.230602)
 
@@ -87,9 +89,10 @@ homological-observability posterior --example noisy-double-dot --output-dir dd-r
 homological-observability compare-protocols --example noisy-double-dot --output-dir dd-study
 ```
 
-Zero electrons is the best count (52.77%). The probability of a nonzero transfer
+The most probable net count is zero (52.77%). The probability of a nonzero net count
 is 47.23%. With equal costs, report zero. If a miss costs five false alarms,
-report nonzero. For a new, independent 20 ms trajectory, adding a frame at 5 ms
+report nonzero. The planning command uses detector-model weights supplied with
+its example. For a new, independent 20 ms trajectory, adding a frame at 5 ms
 reduces predicted wrong-count risk from 25.20% to 23.85%. The CLI reports in
 `dd-record` and `dd-study` give the integer estimate and the next-trajectory
 comparison. Run the first [Python example](#python-api) to print both decisions
@@ -99,7 +102,9 @@ A measured [rotor example](https://github.com/yeruciwenrou-dotcom/homological-ob
 uses one training run and three held-out runs. The reference integer crossing counts are reconstructed from the 30 Hz angular recordings. A midpoint
 frame reduces model error from 37.02% to 11.18%. A frequency decoder trained
 on the same information improves from 32.75% to 8.08%. These are equal-run
-averages across 50,575 scored windows.
+averages across 50,575 scored windows. Both decoders favor the extra frame
+against this reference. With predictions fixed, thinning the scoring reference
+to 2 Hz reverses the midpoint's apparent benefit for the frequency decoder.
 
 In a flashing ratchet, the total-turn counter (`W`) records the sum of the
 signed turns made while the potential is ON and OFF. How well can you infer

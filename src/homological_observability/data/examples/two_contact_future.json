@@ -94,7 +94,7 @@
     "kind": "integer"
   },
   "schema_version": 2,
-  "source": "Synthetic symmetric two-contact electron island. All four rates equal 1/s. Unit test of counter interpretation, not measured data.",
+  "source": "Illustrative two-contact electron island with four equal channel rates of 1/s.",
   "target": {
     "increments": {
       "drain-in": -1,

@@ -71,7 +71,7 @@ TASKS = {
 
 
 def prepare_task(task, request):
-    """Run a historical request through its registered scientific task."""
+    """Prepare a versioned request. Call the returned object's run() method to compute the result."""
     if not isinstance(request, dict):
         raise ValueError("a scientific request must be an object")
     version = request.get("schema_version")
@@ -135,7 +135,7 @@ def infer_history(request):
 
 
 def compare_observations(request):
-    """Compare future observations with the declared target and loss."""
+    """Compare protocols on matched paths or plan observations on a new trajectory."""
     return execute_request("compare", request)
 
 

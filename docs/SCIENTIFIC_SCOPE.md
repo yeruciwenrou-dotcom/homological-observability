@@ -1,6 +1,6 @@
 # Physical interpretation and scientific scope
 
-The paper’s phase diagram concerns complete cycle lattices on simple bidirectional graphs. Target and finite-record tasks also support directed parallel mechanisms, irregular observations and calibrated noisy frames. Use [onboard and replay](AGENT_GUIDE.md) to connect an acquisition to its model and preserve the calculation.
+The paper derives its phase diagram for simple graphs with bidirectional rates. The finite-record tasks ask the same history question for directed physical channels, prescribed observation times and calibrated noisy detectors. Use [onboard and replay](AGENT_GUIDE.md) to connect an acquisition to its model and preserve the calculation.
 
 ## The observation problem
 
@@ -39,13 +39,14 @@ record, the [posterior calculation](FINITE_RECORDS.md) uses the known rates to
 weight the target values compatible with the snapshots and counters. It also
 gives the probability of error when reporting the most likely value.
 
-The [target interfaces](TARGET_TASKS.md) ask a more specific question: do the
-fixed readouts and endpoints determine a chosen integer trajectory quantity?
-They provide an exact decoder or a closed-chain ambiguity witness, and can
-search a supplied pool for the smallest set of additional scalar channels.
-This algebraic decision needs the support and counter rules, without numerical
-rates or cycle enumeration. Optional explanations connect its unresolved
-target directions to the paper's exposure filtration.
+On a simple graph, the [target interfaces](TARGET_TASKS.md) test whether fixed
+counters and endpoints determine a chosen integer trajectory quantity. They
+give an exact decoder or a closed-chain ambiguity witness. For a directed
+mechanism with parallel channels, the same interface identifies reachable
+single-event substitutions and finds the smallest set of supplied sensors that
+separates them. A longer sequence of jumps can still conceal a different count.
+Both structural tests use the allowed transitions and counter rules. On a graph
+the unresolved target directions can also be traced to the exposure filtration.
 
 ## How local ambiguity accumulates
 
@@ -94,7 +95,8 @@ Choose the row that matches the inputs you have or the measurements you can chan
 | Research task | Inputs to vary | What the result tells you |
 | --- | --- | --- |
 | [Infer a target from one record](FINITE_RECORDS.md#use-your-own-model) | Measured snapshots, signed counts and known rates | Compatible integer values, their probabilities and the error risk of the most likely value |
-| [Compare recording protocols](FINITE_RECORDS.md#compare-recording-protocols) | Snapshot spacing and counters on the same complete event paths | Paired changes in error risk, snapshot count and number of counters |
+| [Re-observe a set of complete paths](FINITE_RECORDS.md#compare-recording-protocols) | Snapshot spacing and counters on the same complete event paths | Paired changes in error risk, snapshot count and number of counters |
+| [Plan an independent future run](FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) | A calibrated mechanism, candidate frames or sensors, and the loss | Predicted risk for each protocol under the supplied model or model weights |
 | [Test whether a target is determined](TARGET_TASKS.md#use-your-own-target) | Fixed counters and integer targets | An exact decoder or an ambiguity witness, and target values for legal sufficient records |
 | [Choose additional counters](TARGET_TASKS.md#three-calculation-interfaces) | Candidate channels alongside the existing counters | Minimum additions, alternative choices and reconstruction certificates |
 | [Evaluate ML predictions](SCIENTIFIC_ML.md#supply-your-models-predictions) | Observation scheme and model predictions | Held-out errors, baselines and a separate test on records with identical inputs |
@@ -242,10 +244,13 @@ unknown graph, transition rates, or hidden states from data is a separate
 inference task. The asymptotic phase diagram assumes regular noiseless snapshots
 and fixed exact integer counters. Finite records can have a prescribed irregular
 schedule and calibrated observation noise. Choosing observation times in response
-to the evolving record requires a separate acquisition model. For protocol comparisons, supply complete event histories
-or simulate paths on your own supported graph from known rates and an initial
-distribution. The DFR application also accepts externally trained predictors
-and scores them against the recorded experimental targets.
+to the evolving record requires a separate acquisition model. To compare recording
+protocols on the same set of paths, supply complete event histories or simulate
+them from a known generator and preparation. For a future independent trajectory,
+a calibrated channel model can enumerate short frame sequences or sample paired
+outcomes to compare prospective error risks. The DFR application also accepts
+predictions from external models and scores them against the known targets on
+its simulated paths.
 
 Dense, critical, and sparse labels describe limits under a specified sampling
 scaling. The critical result gives a limiting generative specification and

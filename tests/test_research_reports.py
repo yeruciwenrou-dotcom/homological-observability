@@ -152,6 +152,21 @@ class ResearchReports(unittest.TestCase):
             self.assertIn(rb"\u2192", raw.getvalue())
             self.assertIn(b"Report zero", raw.getvalue())
 
+    def test_redirected_json_preserves_labels_on_lossy_streams(self):
+        from homological_observability._console import write_console
+
+        document = {"name": "轨迹 α µ 🌀"}
+        payload = json.dumps(document, ensure_ascii=False)
+        for encoding, errors in (("cp1252", "backslashreplace"), ("ascii", "replace")):
+            with self.subTest(encoding=encoding, errors=errors):
+                raw = io.BytesIO()
+                with io.TextIOWrapper(raw, encoding=encoding, errors=errors) as stream:
+                    write_console(payload, file=stream)
+                    stream.flush()
+                    self.assertEqual(
+                        json.loads(raw.getvalue().decode(encoding)), document
+                    )
+
     def test_loss_changes_action_on_the_same_record(self):
         q = recording_example("posterior", "noisy-double-dot")
         integer = render_record_result(infer_history(q))

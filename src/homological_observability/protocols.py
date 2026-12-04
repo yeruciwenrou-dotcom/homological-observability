@@ -178,11 +178,11 @@ def _risk_interval(row):
 
 
 def compare_recording_protocols(request: dict) -> dict:
-    """Compare matched 0–1 risks on event paths or an explicitly seeded ensemble.
+    """Compare recording protocols against the first protocol as baseline.
 
-    The baseline is the first declared protocol. Fixed event sets give descriptive
-    differences. Independent simulations additionally give a conservative 95%
-    Hoeffding interval for the expected paired difference.
+    On matched event paths, compare the risk of a wrong target estimate under
+    each schedule. For a new trajectory, a calibrated channel model compares
+    expected losses under candidate protocols by enumeration or paired sampling.
     """
     from .tasks import execute_request
 

@@ -1,10 +1,11 @@
 # Model guide
 
-The phase diagram and whole-cycle lattice use a bidirectional simple graph with
-regular noiseless vertex observations. Directed parallel channels, irregular
-times and calibrated detector errors are supported in the finite-record and
-channel-target formats, and unit-mark ideal-mask models support optional
-Fourier enclosures.
+The phase diagram uses a bidirectional simple graph and regular noiseless
+vertex observations. On directed channels, `target` checks whether two
+reachable events with the same state record can differ in their target
+increment. A marked `posterior` request adds rates, frame times and a detector
+calibration to infer a count from one record. Unit-mark models with ideal
+observation masks can also request a Fourier enclosure.
 
 Choose the input format for the question you want to answer:
 
@@ -14,18 +15,23 @@ Choose the input format for the question you want to answer:
 | Minimize additional counters for one or more targets | `design` | [Fixed readouts, targets and candidate scalar channels](TARGET_TASKS.md#use-your-own-target) |
 | Estimate one integer target from a measured record | `posterior` | [Graph, target, whole-record counts, snapshots and directed rates](FINITE_RECORDS.md#use-your-own-model) |
 | Compare sampling schedules and counters on the same paths | `compare-protocols` | [Recording protocols and complete or simulated event histories](FINITE_RECORDS.md#compare-recording-protocols) |
+| Distinguish parallel physical events or choose a sensor for them | `target` / `design` | [Directed channels, permitted initial states and integer increments](TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| Infer a physical count from noisy detector frames | `posterior` | [Candidate mechanisms, calibration and observed frames](FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
+| Choose a future sensor or frame before recording | `compare-protocols` | [Candidate protocols and a calibrated model](FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) |
 | Import a table with units and calibration | `onboard` | [Tabular measurements](AGENT_GUIDE.md) |
 | Verify a saved run | `replay` | [Request, result and checksums](OUTPUT_CONTRACT.md) |
 | Analyze one observation configuration | `analyze` | [Graph, readouts, and analysis settings](#topology-analysis-model) |
 | Compare candidate counter configurations | `compare` | [A study with shared conditions and named candidates](#configuration-study) |
-| Construct a rate-dependent critical experiment | `critical` | [Graph, readouts, exact directed rates, and critical settings](#critical-experiment-model) |
+| Construct a rate-dependent critical catalogue | `critical MODEL` | [Graph, readouts, exact directed rates, and critical settings](#critical-experiment-model) |
+| Recover a target in the critical limit | `critical --request` | [Group-valued marks, opportunity counts or intensities, and readout](CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts) |
 
 See the [installation instructions](../README.md#install) to set up the commands.
 The [scientific ML guide](SCIENTIFIC_ML.md) describes the separate paired-data
 and prediction-file formats used by the DFR application.
 
-All model formats use the graph and readout conventions below. Each command checks
-the fields required by its own format.
+The graph conventions below apply to topology, configuration studies and
+critical catalogues. Directed-channel requests assign increments to individual
+events, so two transitions between the same states can carry different marks.
 
 ## From a physical model to an input
 
@@ -345,7 +351,7 @@ for statuses, scopes, and exact evidence.
 
 ## Critical experiment model
 
-The `critical` command reads a JSON document with `schema_version: 1` under a separate schema:
+The catalogue command `critical MODEL` reads a JSON document with `schema_version: 1` under a separate schema:
 [`critical-model.schema.json`](../src/homological_observability/schemas/critical-model.schema.json).
 It is available in Python through `load_critical_model_schema()`.
 

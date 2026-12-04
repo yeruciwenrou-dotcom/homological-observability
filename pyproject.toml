@@ -62,9 +62,9 @@ homological-observability = "homological_observability.cli:main"
 Paper = "https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes"
 "Paper DOI" = "https://doi.org/10.5281/zenodo.23424849"
 Repository = "https://github.com/yeruciwenrou-dotcom/homological-observability"
-Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/main/README.md"
+Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md"
 Issues = "https://github.com/yeruciwenrou-dotcom/homological-observability/issues"
-Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

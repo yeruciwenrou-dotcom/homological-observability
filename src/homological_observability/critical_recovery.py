@@ -724,21 +724,27 @@ def render_recovery(doc):
         def success(name):
             return _percentage_range(schemes[name]["map_success_analytic_range"])
 
+        fixed_counts = doc["request"]["operation"] == "compare_given_counts"
+        scope = (
+            "at the supplied opportunity counts"
+            if fixed_counts
+            else "across opportunity counts"
+        )
         if len(schemes) == 1:
             name = possible[0]
             lines.append(
-                f"Verdict: {name} recovers the target with full-law mean success {success(name)}."
+                f"Verdict: Mean recovery {scope} with {name}: {success(name)}."
             )
         elif verdict == "exact_tie":
             lines.append(
                 "Verdict: "
                 + ", ".join(possible)
-                + f" tie exactly for highest full-law recovery ({success(possible[0])})."
+                + f" tie exactly for highest mean recovery {scope} ({success(possible[0])})."
             )
         elif verdict == "unique_best":
             name = possible[0]
             lines.append(
-                f"Verdict: {labels.get(name, name)} has the highest full-law recovery ({success(name)})."
+                f"Verdict: Highest mean recovery {scope}: {labels.get(name, name)} ({success(name)})."
             )
         elif verdict == "unresolved_truncation":
             lines.append(
@@ -759,7 +765,11 @@ def render_recovery(doc):
         lines.extend(
             [
                 "",
-                "Readout | Mean recovery (full law)"
+                (
+                    "Readout | Mean recovery (full law at supplied counts)"
+                    if fixed_counts
+                    else "Readout | Mean recovery (full law over counts)"
+                )
                 + (" | Gain vs no counter" if baseline else "")
                 + " | Upper bound on recovery error",
             ]

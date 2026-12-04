@@ -1,21 +1,23 @@
 # Inferring a target from a finite record
 
-Use regular state snapshots, [noisy detector frames](#observe-a-detector-and-infer-a-physical-channel-count), or [ideal masks with an enclosure](#certify-an-ideal-mask-observation). Compare future sensors under a shared calibration or [score a frame against measured trajectories](#real-spinner-recordings).
-
-Given [your own record](#use-your-own-model) of state snapshots and optional
-counters, `posterior` finds which values of a trajectory target are possible.
-With known transition rates, it can also estimate their probabilities.
-
-The first examples use a flashing ratchet. The target `DeltaW` is the difference
-between the signed turns made while the potential is ON and OFF.
+Which integer counts fit one recorded trajectory? Would a different measurement
+reduce the risk of reporting the wrong count on the next run? Select the example
+that matches what you can observe.
 
 | Research question | Example result |
 | --- | --- |
-| [What does one record tell me?](#use-your-own-model) | With 50 snapshots and total turns, only even values fit. At the supplied rates, zero has probability 99.63%. |
-| [Would an extra counter help?](#compare-recording-protocols) | With eight snapshots per path, total turns plus ON turns determine `DeltaW` on all 64 trajectories. |
+| [What do my state snapshots and counters determine?](#use-your-own-model) | For a flashing ratchet, 50 snapshots and the total turn count allow only even values of `DeltaW`. At the supplied rates, zero has probability 99.63%. |
+| [What can a noisy detector tell me about this run?](#observe-a-detector-and-infer-a-physical-channel-count) | In 51 simulated double-dot frames the net count is nonzero with probability 47.23%. Increasing the cost of a miss changes the action. |
+| [Which extra frame or sensor should I use next?](#choose-a-sensor-or-acquisition-time) | For a new double-dot run, adding a frame at 5 ms reduces the predicted wrong-count risk from 25.20% to 23.85%. |
+| [Does a finer schedule help on measured trajectories?](#real-spinner-recordings) | Test a midpoint frame on three held-out spinner recordings against a 30 Hz reference and a frequency decoder. |
 
-After [installation](../README.md#install), run either example in the activated
-environment. Choose a new output directory for each run.
+For ideal state masks and a requested error bound, see [Certify an ideal-mask observation](#certify-an-ideal-mask-observation).
+
+The two flashing-ratchet commands below compare inference on one record with
+[re-observing the same 64 paths under different counter schemes](#compare-recording-protocols).
+The target `DeltaW` is the difference between the signed turns made while the
+potential is ON and OFF. After [installation](../README.md#install), run each
+command in the activated environment and choose a fresh output directory.
 
 ```sh
 homological-observability posterior --example dfr --output-dir dfr-record
@@ -311,12 +313,13 @@ is 0.472277. Learning which of the three response rates applies would lower
 it to 0.447815 on this record. Specify positive `false_positive` and
 `false_negative` costs to change the decision.
 
-The second command evaluates *another*, independently prepared trajectory.
-It uses the updated candidate weights from the first record. Observing at
-10 and 20 ms gives average integer error risk 0.251969. Adding a frame at
-5 ms lowers that risk to 0.238532. The computation sums over every possible
-future record (16 and 64 respectively). In Python, copy the `mixture.weights`
-result into the protocol request to use full precision.
+The second command reads a separate example for an independently prepared
+trajectory. Its request already includes model weights calculated for the
+51-frame example. With observations at 10 and 20 ms the predicted wrong-count
+risk is 0.251969. Adding a frame at 5 ms lowers it to 0.238532. The software
+averages over 16 possible future frame sequences for the baseline and 64 with
+the extra frame. To carry estimates from your own named record into planning,
+follow [Using a numerical posterior for planning](#using-a-numerical-posterior-for-planning).
 
 Use the saved JSON as a template. State preparation precedes the first
 observation. Each emission row gives the probability of each instrument symbol
@@ -331,6 +334,14 @@ The positive propagation engine bounds omitted Poisson paths and count-window
 escapes. The conditional truncation bound excludes floating-point roundoff
 and uncertainty about the physical model. A budget failure identifies the
 limiting resource in the result.
+
+For an exact signed counter on a noisy instrument trajectory, use
+`record.exact_readout` with a physical channel `quantity` and its observed
+integer `value`. To compare that sensor before the next run, add a protocol
+with the same horizon and put the quantity itself in `protocols[i].exact_readout`.
+The calculation averages over the joint future frames and counter values.
+Each protocol reports its frame count and extra sensor. The counter and the
+target can have different increments and endpoint corrections.
 
 The instrument record may instead supply a `likelihoods` array with a
 state-to-probability map per scheduled frame. For an independent detection
@@ -367,16 +378,9 @@ variation bound and the MAP margin separately from the scientific recovery
 threshold. Execution time depends on the process and hardware. A short time
 budget records how many frequencies completed.
 
-
-For an exact signed counter on a noisy instrument trajectory, use
-`record.exact_readout` with a physical channel `quantity` and its observed
-integer `value`. To compare that sensor before the next run, add a protocol
-with the same horizon and put the quantity itself in `protocols[i].exact_readout`.
-The calculation averages over the joint future frames and counter values.
-Each protocol reports its frame count and extra sensor. The counter and the
-target can have different increments and endpoint corrections.
-
 A Poisson clock with rate 0.5/s observed for 1 s illustrates the distinction. On a three-point grid the estimated zero residue has mass 0.61918 (counts 0, 3, 6, …). The most probable integer is already certified as 0 with probability at least 0.52897, above a requested 50% threshold. The full posterior TV bound is about 0.09021, above the requested 0.0001. With fifteen grid points the estimated probability of zero is 0.60653 and the TV bound is below 0.000001.
+
+The Fourier posterior in estimate mode checks the conditional probability of integer aliasing before it assigns an integer label. A locked grid can return a residue distribution and an unresolved integer. Enclosure mode additionally bounds total variation for the full posterior. For a requested recovery threshold, `true`, `false` and `null` mean reached, below and unresolved at the attained precision.
 
 ## Choose a sensor or acquisition time
 
@@ -413,8 +417,6 @@ Each enumerated row gives the estimated loss and the direction of change relativ
 | 5 | 0.604501 | 15 ms | 0.570046 |
 
 Short protocols enumerate the frame sequences. For an exact counter, the reported number of records is the number of combinations inside the stated retained count window. The tail bound covers omitted mass. For long noisy protocols, add `"sampling": {"pairs": 200, "seed": 17, "confidence": 0.95}` to the same future request. Each independent replicate simulates one new path per candidate and shares that path and its detector draws across schedules. The intervals bound the sampling uncertainty of the resulting decision rule separately for each risk or paired improvement. An interval spanning zero leaves the direction of improvement open. Floating-point inference has its own numerical limits.
-
-The Fourier posterior in estimate mode checks the conditional probability of integer aliasing before it assigns an integer label. A locked grid can return a residue distribution and an unresolved integer. Enclosure mode additionally bounds total variation for the full posterior. For a requested recovery threshold, `true`, `false` and `null` mean reached, below and unresolved at the attained precision.
 
 ## Reuse one calibrated experiment
 
@@ -534,7 +536,6 @@ For a calibrated experiment, the structure query uses the prepared states with p
 
 When resuming an archived study, changing a name or a loss preserves the evidence already used. A legacy conditional model distribution without a verifiable link to the observations can be recomputed from its original prior. If neither is available, the result requests the missing model knowledge.
 
-
 If an exported template has no acquisition ID, replace the example IDs with the labels for your two samples.
 Use `revise(record=...)` with the complete amended record to add observations
 on the same trajectory. A revision retains its acquisition identity and refers
@@ -585,9 +586,7 @@ scores, exclusions and a comparison with a Skellam calculation under the fitted
 model. Runs receive equal weight in the primary comparison. Source: Shengkai Li
 (2024), [Zenodo](https://doi.org/10.5281/zenodo.10899899), CC BY 4.0.
 
-
-The three-recording primary comparison gives each held-out run equal weight.
-The observed integer decoding error for endpoints versus endpoints plus midpoint
+With that weighting, the observed integer decoding error for endpoints versus endpoints plus midpoint
 is 37.02% versus 11.18% for the fitted model, and 32.75% versus 8.08% for
 training frequencies using the same information. Pooling all qualified windows
 gives 32.73% versus 8.07% for the frequency baseline. The JSON keeps these

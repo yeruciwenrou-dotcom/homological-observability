@@ -309,6 +309,7 @@ class RecordStudy:
         )
 
     def run(self):
+        """Infer the target for this acquisition under its current query and loss."""
         from .tasks import infer_history
 
         return infer_history(self.request())
@@ -401,7 +402,7 @@ class RecordStudy:
         target=None,
         query=None,
     ):
-        """Compare an explicitly conditionally independent new acquisition."""
+        """Compare protocols for a new trajectory independent of this record given the model."""
         from ._artifacts import _sha256
         from ._marked_experiment import (
             independent_acquisition,

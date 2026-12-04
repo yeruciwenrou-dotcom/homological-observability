@@ -67,7 +67,8 @@ def posterior_prior(knowledge, previous_id, **origin):
 WEIGHT_ADOPTION_HINT = (
     "To use a numerical estimate as a planning assumption, take conditioned_weights "
     "from the source posterior and call adopt_current_weights on that current-weight "
-    "request. See docs/FINITE_RECORDS.md#using-a-numerical-posterior-for-planning."
+    "request. See docs/FINITE_RECORDS.md#using-a-numerical-posterior-for-planning. "
+    "To locate the installed guide, run homological-observability posterior --help."
 )
 
 

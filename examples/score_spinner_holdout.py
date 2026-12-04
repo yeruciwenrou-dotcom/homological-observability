@@ -1,4 +1,4 @@
-"""Mask real angular data by entire recording, calibrate a four-sector CTMC, and score on 3 independent files.
+"""Calibrate a four-sector rotor model on recording 0185 and score three held-out recordings.
 
 Usage: <python-with-homological-observability> -I score_spinner_holdout.py [--data folder] [--output folder] [--download]
 If --download is selected the script fetches four records plus authors' timing/ID script, verifying the Zenodo MD5s.
@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import pathlib
+import sys
 from collections import Counter, defaultdict
 from functools import lru_cache
 from importlib.metadata import version
@@ -323,14 +324,48 @@ def main(data, out):
         passed=bool(average >= 0.05 and min(gains.values()) > 0),
     )
     (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
+    equal = result["equal_run_clean"]
+    print(
+        "Integer crossing errors against the 30 Hz reference, averaged equally "
+        "across the three held-out recordings (endpoints vs. added midpoint):",
+        file=sys.stderr,
+    )
+    for label, metric in (
+        ("Model", "integer_error_rate"),
+        ("Training-frequency baseline", "empirical_training_frequency_MAP_error_rate"),
+    ):
+        print(
+            f"  {label}: {equal['end'][metric]:.2%} vs. {equal['mid_end'][metric]:.2%}",
+            file=sys.stderr,
+        )
+    print(
+        f"Standard output pools windows. Both summaries are in {out / 'summary.json'}.",
+        file=sys.stderr,
+    )
     print(json.dumps(result["heldout_clean"], indent=2))
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("--data", type=pathlib.Path, default=pathlib.Path(__file__).parent)
-    p.add_argument("--output", type=pathlib.Path, default=pathlib.Path(__file__).parent)
-    p.add_argument("--download", action="store_true")
+    p = argparse.ArgumentParser(
+        description="Score the value of a midpoint frame on held-out rotor recordings."
+    )
+    p.add_argument(
+        "--data",
+        type=pathlib.Path,
+        default=pathlib.Path(__file__).parent,
+        help="folder containing the four rotor MAT files",
+    )
+    p.add_argument(
+        "--output",
+        type=pathlib.Path,
+        default=pathlib.Path(__file__).parent,
+        help="folder for summary.json",
+    )
+    p.add_argument(
+        "--download",
+        action="store_true",
+        help="download the archived inputs into the data folder",
+    )
     a = p.parse_args()
     if a.download:
         download(a.data)

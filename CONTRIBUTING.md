@@ -35,7 +35,7 @@ below, Windows users can replace `.venv/bin/python` with
 Run the checks relevant to the change.
 
 ```bash
-.venv/bin/python -W error -m unittest discover -s tests -v
+.venv/bin/python -W error -m unittest discover -s tests -t . -v
 .venv/bin/python -W error reproduce_all.py
 .venv/bin/python tests/validate_schema.py
 .venv/bin/python tests/validate_graph_atlas.py

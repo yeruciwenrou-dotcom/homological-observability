@@ -5,13 +5,14 @@ the fields that explain your result.
 
 | Task | Python result | JSON contract |
 | --- | --- | --- |
-| `posterior` | Finite-record posterior dictionary | [Completion status and inference outcome](#single-record-posterior) |
-| `compare-protocols` | Paired protocol comparison dictionary | [Study status and per-path results](#paired-recording-protocols) |
-| `target` / `design` | Target-task dictionary | [Target task document](#target-task-document) |
+| `posterior` | Regular-grid, marked or enclosed posterior dictionary | [Regular-grid outcomes](#single-record-posterior) · [Marked and enclosed results](#research-tasks-in-23) |
+| `compare-protocols` | Comparison on shared paths or under a calibrated model | [Per-path results](#paired-recording-protocols) · [Prospective risks](#research-tasks-in-23) |
+| `target` / `design` | Target-task or directed-channel result dictionary | [Full-cycle target](#target-task-document) · [One-event substitutions](#research-tasks-in-23) |
 | DFR application | Case or evaluation dictionary | [Dataset and prediction protocol](TARGET_TASKS.md#dataset-and-prediction-protocol-v1) |
 | `analyze` / `example` | Immutable `TopologyAnalysis` | [Analysis document](#analysis-document-identity) |
 | `compare` | Comparison dictionary | [Configuration comparison document](#configuration-comparison-document) |
-| `critical` | Immutable `CriticalExperimentResult` | [Critical experiment document](#critical-experiment-document) |
+| `critical` | Immutable catalogue result or group-recovery dictionary | [Catalogue](#critical-experiment-document) · [Conditional and averaged recovery](#research-tasks-in-23) |
+| `onboard` | Measurement and calibration dictionary | [Acquisition identity and partial results](#table-identity-and-partial-results) |
 | `reproduce` | Reproduction result | [Calculation checks and reference agreement](#paper-reproduction) |
 
 JSON is the format for downstream processing. Terminal text and the topology
@@ -21,13 +22,13 @@ cover [exit codes](#process-exit-codes), [schemas](#bundled-schemas),
 
 <a name="finite-recording-tasks-and-generator-formats"></a>
 
-### Research tasks in 2.3
+## Research tasks in 2.3
 
 Run `load_task_schema(task, document="request")` for the editable request, or `load_task_schema(task)` for the result. Each result schema name begins with `homological-observability.`.
 
 | Command | Result schema suffix | Scientific output |
 | --- | --- | --- |
-| target / design on directed channels | channel-target | Distinguishable transitions and witness histories |
+| target / design on directed channels | channel-target | Distinguishable one-event substitutions and witness histories |
 | posterior on noisy frames | marked-posterior | Candidate laws, model weights and a decision on this record |
 | posterior with Fourier propagation | enclosed-posterior | Integer estimate or enclosure with error budget |
 | compare-protocols on a marked model | marked-protocol-comparison | Future risk by protocol, enumeration or paired sampling |
@@ -38,7 +39,7 @@ Run `load_task_schema(task, document="request")` for the editable request, or `l
 
 ### Single-record posterior
 
-For a single record, `posterior` writes `homological-observability.posterior`
+For a regular-grid graph record with exact counters, `posterior` writes `homological-observability.posterior`
 (v1). Read `status` for completion and `result.outcome` for the inference.
 A `COMPLETE` run can determine the target exactly (`EXACT`), return a
 `NUMERICAL_POSTERIOR`, or prove that the observations are incompatible with
@@ -49,7 +50,7 @@ for target support, probabilities and error estimates.
 
 ### Paired recording protocols
 
-For a protocol study, `compare-protocols` writes
+For a study that applies each protocol to the same complete event paths, `compare-protocols` writes
 `homological-observability.recording-protocol-comparison` (v1). Its top-level
 `status` is `COMPLETE` when every path has a resolved risk under every protocol.
 With `PARTIAL`, inspect the individual paths in `result.rows`. The
@@ -519,6 +520,7 @@ for its public inputs and results. Open a schema below or load it from Python.
 
 | JSON schema | Python loader |
 | --- | --- |
+| [Research tasks in 2.3](#research-tasks-in-23) | `load_task_schema(task, document="request")` or `load_task_schema(task)` |
 | [Finite-record request](../src/homological_observability/schemas/posterior-request.schema.json) | `load_posterior_request_schema()` |
 | [Finite-record posterior](../src/homological_observability/schemas/posterior.schema.json) | `load_posterior_schema()` |
 | [Recording protocol study](../src/homological_observability/schemas/protocol-request.schema.json) | `load_protocol_request_schema()` |
@@ -540,10 +542,10 @@ adapt a local copy without mutating package state.
 
 ### Validate a replayed result
 
-For finite-record posteriors, recording protocol comparisons and target tasks,
-the same v1 schema validates the original `result.json` and the file written by
-`homological-observability replay`. With `jsonschema` installed, save the
-following as `validate_result.py` and run
+For a saved task and its replay, select each result schema from its own
+`schema_name`. This covers the regular-grid and target tasks as well as the
+six [research task formats](#research-tasks-in-23). With `jsonschema`
+installed, save the following as `validate_result.py` and run
 `python validate_result.py fresh/result.json replay/result.json`.
 
 ```python
@@ -555,15 +557,17 @@ from jsonschema import Draft202012Validator
 import homological_observability as ho
 
 loaders = {
-    "homological-observability.posterior": ho.load_posterior_schema,
-    "homological-observability.recording-protocol-comparison": ho.load_protocol_comparison_schema,
-    "homological-observability.target-task": ho.load_target_task_schema,
+    "posterior": ho.load_posterior_schema,
+    "recording-protocol-comparison": ho.load_protocol_comparison_schema,
+    "target-task": ho.load_target_task_schema,
 }
 
 
 def validate_result(filename):
     result = json.loads(Path(filename).read_bytes())
-    Draft202012Validator(loaders[result["schema_name"]]()).validate(result)
+    task = result["schema_name"].removeprefix("homological-observability.")
+    schema = loaders[task]() if task in loaders else ho.load_task_schema(task)
+    Draft202012Validator(schema).validate(result)
 
 
 if __name__ == "__main__":
@@ -672,7 +676,7 @@ describes their fields and replay commands.
 
 Replay checks the archived inputs, outputs and decisions. Establish independent calibration and held-out acquisition identities from experimental provenance. Overlapping windows from one recording share an acquisition.
 
-### Evidence in a research run
+## Evidence in a research run
 
 Directed-channel, marked-record, enclosure, onboarding and critical runs
 provide a `qualification` with the actual execution status and evidence kind.
