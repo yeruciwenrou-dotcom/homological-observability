@@ -20,7 +20,7 @@ For research on **homological observability in continuous-time Markov jump proce
 > and Information Phase Diagrams in Markov Jump Processes*.<br>
 > [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-[Research questions](#research-questions) · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · [Install](#install) · [Quick start](#quick-start) · [Python API](#python-api) · [Docs](#documentation-and-feedback)
+**[Research questions](#research-questions)** · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · [Install](#install) · **[Quick start](#quick-start)** · [Python API](#python-api) · [Docs](#documentation-and-feedback)
 
 <a id="research-tasks"></a>
 <a id="choose-a-task"></a>
@@ -45,7 +45,9 @@ To work with your own measurements, [import a table and replay the analysis](doc
 
 While earlier releases focused on ideal noiseless snapshots, **version 2.3 makes homological observability practical for realistic, noisy experiments**—supporting directed parallel channels, irregular or missing frames, per-frame detector likelihoods, piecewise-constant rates, finite-efficiency counters with Poisson dark counts, and candidate-model uncertainty.
 
-**The best sensor depends on the history you want to recover.** On a two-contact electron island, an electron can enter at one contact and leave at the other, while a charge detector only sees the island fill and empty. For a newly prepared trial, how often does each recording scheme give the wrong drain count?
+**The best sensor depends on the history you want to recover.**
+
+On a two-contact electron island, an electron can enter at one contact and leave at the other, while a charge detector only sees the island fill and empty. For a newly prepared trial, how often does each recording scheme give the wrong drain count?
 
 | Target at the drain | Charge only | + total source clicks | + signed source current |
 | --- | ---: | ---: | ---: |
@@ -54,11 +56,14 @@ While earlier releases focused on ideal noiseless snapshots, **version 2.3 makes
 
 *Expected wrong-count probabilities in the [unit-rate island model](docs/TWO_CONTACT.md), with known initial charge and ideal charge frames at 0.1 and 0.2 s.* Given the final charge, an exact signed source count fixes net drain transfer by charge conservation. For total activity, crossings in either direction add up; total clicks then give the lower error.
 
-**A different decision on the same record.** Use a calibrated noisy detector to infer a channel count. Keep the measured frames fixed and change the target or the loss for missing a nonzero count.
+- **A different decision on the same record.**<br>
+  Use a calibrated noisy detector to infer a channel count. Keep the measured frames fixed and change the target or the loss for missing a nonzero count.
 
-**A different time for the next measurement.** In a double-dot model, compare six candidate times for a third frame alongside the 10 and 20 ms readings. For the question "was the net count nonzero?", 5 ms gives the lowest expected loss at equal costs. When missing a nonzero count costs five times a false alarm, 15 ms wins. [Reproduce the six-time comparison](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
+- **A different time for the next measurement.**<br>
+  In a double-dot model, compare six candidate times for a third frame alongside the 10 and 20 ms readings. For the question "was the net count nonzero?", 5 ms gives the lowest expected loss at equal costs. When missing a nonzero count costs five times a false alarm, 15 ms wins. [Reproduce the six-time comparison](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time).
 
-**A lower barrier to modeling your own data.** Import raw CSV or NumPy tables with `onboard` to inspect measured displacements immediately and emit an editable `posterior_request` draft alongside a structured `missing_inputs` calibration checklist, import upstream fitted transition matrices or generators directly, or pair `--save-template` and the 22 versioned JSON schemas with an AI assistant and verify every run with `replay`.
+- **A lower barrier to modeling your own data.**<br>
+  Import raw CSV or NumPy tables with `onboard` to inspect measured displacements immediately and emit an editable `posterior_request` draft alongside a structured `missing_inputs` calibration checklist, import upstream fitted transition matrices or generators directly, or pair `--save-template` and the 22 versioned JSON schemas with an AI assistant and verify every run with `replay`.
 
 [Full changelog](CHANGELOG.md)
 
@@ -71,7 +76,9 @@ While earlier releases focused on ideal noiseless snapshots, **version 2.3 makes
 **Knowing the dynamical law does not tell you which history actually occurred.**
 Transition rates govern the probability of each path, yet even with exact rates and noiseless snapshots, a finite-time record maps distinct trajectories onto the same observation. Suppose a detector on a three-state ring records A and then B: the system could have jumped directly from A to B or detoured through C.
 
-![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](docs/snapshot_ambiguity.svg)
+<p align="center">
+  <img src="docs/snapshot_ambiguity.svg" width="460" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">
+</p>
 
 Because both routes share the same endpoints, following one and returning along the other closes a loop—precisely the difference between their cycle histories. Across many sampling intervals these missed differences add as integers, so the first integer homology of the network emerges directly from finite temporal access rather than from an arbitrary choice of coordinates.
 
@@ -84,7 +91,9 @@ Because both routes share the same endpoints, following one and returning along 
 
 In ordinary parameter estimation, longer observation simply supplies more data. Here, longer observation also lengthens the history to recover, creating more windows in which rare detours can occur. Taking the sampling interval $\delta \to 0$ is therefore not enough: **resolution must sharpen fast enough to keep pace with the growing history.**
 
-To let this exact structure stand out cleanly, the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) analyzes a minimal idealized model (fixed bidirectional graph with known rates, regular noiseless snapshots, and exact integer counters). Finite sampling neither alters the underlying graph nor erases the realized trajectory; instead, it induces a hierarchy of distinguishable history sectors governed by the cumulative exposure $T\delta^{m-1}$ of the earliest hidden cycle layer $m$. As $T\delta^{m-1}$ crosses from $0$ through a finite critical constant to $\infty$, the recovery problem passes sharply from asymptotic exact recovery, through a universal critical posterior law, to supercritical diffusion where residual history entropy grows logarithmically and exact integer recovery fails. Slopes of that entropy curve reveal how many independent hidden directions enter at each scale.
+To let this exact structure stand out cleanly, the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes) analyzes a minimal idealized model (fixed bidirectional graph with known rates, regular noiseless snapshots, and exact integer counters). Finite sampling neither alters the underlying graph nor erases the realized trajectory; instead, it induces a hierarchy of distinguishable history sectors governed by the cumulative exposure $T\delta^{m-1}$ of the earliest hidden cycle layer $m$.
+
+As $T\delta^{m-1}$ crosses from $0$ through a finite critical constant to $\infty$, the recovery problem passes sharply from asymptotic exact recovery, through a universal critical posterior law, to supercritical diffusion where residual history entropy grows logarithmically and exact integer recovery fails. Slopes of that entropy curve reveal how many independent hidden directions enter at each scale.
 
 Because physical counts are integers, real linear rank misses essential structure that still controls recovery:
 

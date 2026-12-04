@@ -15,7 +15,7 @@ For research on **homological observability in continuous-time Markov jump proce
 > *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
 > and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
 
-[Research questions](#research-questions) · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · [Install](#install) · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
+**[Research questions](#research-questions)** · [New in 2.3](#new-in-23) · [Physical interpretation](#physical-interpretation) · **[Install](#install)** · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
 <a id="research-tasks"></a>
 <a id="user-content-research-tasks"></a>
@@ -48,6 +48,7 @@ homological observability practical for realistic, noisy experiments**:
   per-frame detector likelihoods, piecewise-constant rates, finite-efficiency
   dark-count counters, and candidate models, and revise queries or missed
   nonzero-count costs on the same acquisition.
+
 - **Prospective measurement design and target-dependent sensors.** Compare extra
   frames, timing choices, or counters on a newly prepared trajectory before
   collecting data. In the [unit-rate two-contact island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/TWO_CONTACT.md)
@@ -55,6 +56,7 @@ homological observability practical for realistic, noisy experiments**:
   wrong-count error is 16.58% (charge only), 1.55% (+ total clicks), and **0%**
   (+ signed current) for net drain transfer—but flips to 17.27%, **1.08%** (+
   total clicks), and 1.65% (+ signed current) for total crossings.
+
 - **Lower modeling barrier, table import, and replay.** Import raw CSV or NumPy
   tables with `onboard` to get immediate displacement analysis, an editable
   `posterior_request` draft, and a structured `missing_inputs` checklist
@@ -92,7 +94,9 @@ to recover, so taking δ → 0 alone is not enough: resolution must sharpen fast
 enough to keep pace with the growing history. To isolate this mechanism cleanly,
 the [paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 analyzes a minimal idealized model (fixed bidirectional graph with known rates,
-regular noiseless snapshots, and exact integer counters). Finite sampling neither
+regular noiseless snapshots, and exact integer counters).
+
+Finite sampling neither
 alters the graph nor erases the trajectory; it organizes distinguishable history
 sectors according to the cumulative exposure T × δ^(m−1) of the earliest hidden
 cycle layer m—passing sharply from asymptotic exact recovery (exposure → 0),
