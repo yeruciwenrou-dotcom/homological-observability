@@ -1308,9 +1308,12 @@ def critical_experiment_to_dict(result: CriticalExperimentResult) -> dict[str, A
             "infinite_support_probability_table_expanded": False,
             "evidence_category": "ASYMPTOTIC_THEOREM",
             "boundary_note": (
-                "This object specifies the critical-limit experiment and its "
-                "conditioning rule. Finite-time posteriors and unconditional "
-                "MAP probabilities require the corresponding conditional-law calculation."
+                "In this critical-limit experiment first condition the total-mark law on "
+                "the observed number of opportunities of each critical endpoint type. "
+                "Then condition on the observed counter residue. For average exact "
+                "recovery, take the largest posterior mass for each such observation "
+                "before averaging over observations. Finite-time posteriors require "
+                "a finite-record calculation."
             ),
         }
         zero = CriticalMark(
@@ -1454,7 +1457,8 @@ def render_critical_text(result: CriticalExperimentResult) -> str:
         [
             f"homology rank: {summary['homology_rank']}",
             f"aggregated weights: {summary['aggregated_weight_count']}",
-            f"critical catalogue empty: {str(summary['critical_catalogue_empty']).lower()}",
+            "nonzero cycle marks in catalogue: "
+            + ("none" if summary["critical_catalogue_empty"] else "present"),
             f"common compound-Poisson intensity: {summary['common_total_intensity']}",
             f"critical endpoint intensity: {summary['critical_total_intensity']}",
             "",
@@ -1470,7 +1474,20 @@ def render_critical_text(result: CriticalExperimentResult) -> str:
         if group["free_rank"]:
             factors.append(f"Z^{group['free_rank']}")
         lines.append(f"{label} group: " + (" + ".join(factors) or "0"))
-    for component in document["limit_experiment"]["critical_endpoint_components"]:
+    experiment = document["limit_experiment"]
+    if experiment["common_endpoint_component"]["levy_measure"]:
+        lines.append(
+            "Ordinary endpoint readings can conceal nonzero cycle marks. "
+            "The JSON Levy measure lists their signed or finite-group values and intensities."
+        )
+    if experiment["critical_endpoint_components"]:
+        lines.append(
+            "Each endpoint pair below is a visible opportunity. Its Poisson intensity is the mean "
+            "number of such opportunities in the limiting run. The weights below condition on one "
+            "such opportunity, before the total counter readout. For a recorded run, fix the observed "
+            "number of each opportunity type before conditioning on the counter residue."
+        )
+    for component in experiment["critical_endpoint_components"]:
         lines.append(
             f"Opportunity {component['start']} → {component['end']}, intensity {component['poisson_intensity']}"
         )

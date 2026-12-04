@@ -164,7 +164,10 @@ def render_target_text(document: dict) -> str:
         f"Target task: {operation} [{document['status']}]",
         "Targets: " + ", ".join(targets),
         "Scope: exact integer cochains on the full cycle group. Raw path records use known endpoints.",
+        "We test whether a change in cycle history can change a target while leaving every fixed count unchanged.",
     ]
+    fixed = [row["name"] for row in document["request"]["model"].get("readouts", [])]
+    lines.append("Fixed counts: " + (", ".join(fixed) if fixed else "none") + ".")
     if document["limit"]:
         lines.append(_target_limit_note(document["limit"]))
     if operation == "design":
@@ -295,7 +298,9 @@ def render_target_text(document: dict) -> str:
                 f"Explanation stopped: {explanation['limit']['resource']}; established core results are retained."
             )
         lines.append(
-            "Exposure scales describe ambiguity accumulation. Entropy coefficients give the leading log(T) term in target uncertainty."
+            "A shorter sampling interval suppresses hidden detours in each window. "
+            "A longer run gives them more opportunities to change the accumulated target. "
+            "The entropy coefficient measures the leading log(T) growth of the uncertainty left by these observations."
         )
     lines.append(f"Replay request SHA-256: {document['request_sha256']}")
     return "\n".join(lines) + "\n"

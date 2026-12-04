@@ -34,7 +34,7 @@ class CalibratedDecisions(unittest.TestCase):
             for row in original["rows"]:
                 row["t"] = str(Fraction(row["t"]) * scale)
             doc = run_onboard(original)
-            self.assertIn("Observed 2 frames", render_onboard(doc))
+            self.assertIn("Input record: 2 frames", render_onboard(doc))
             p = doc["result"]["posterior"]
             decision = p["result"]["models"][0]["decision"]
             self.assertAlmostEqual(

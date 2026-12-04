@@ -91,7 +91,10 @@ def request(color, start, observed, rates):
             "source": "training run IMG_0185",
         },
         "candidates": [{"name": "calibration", "rates": r}],
-        "target": {"name": "net positive angular cut crossings", "increments": inc},
+        "target": {
+            "name": "signed net crossings of the zero-angle cut",
+            "increments": inc,
+        },
         "query": {"kind": "nonzero", "false_positive": 1, "false_negative": 1},
         "record": {
             "times": ([1.0] if len(observed) == 1 else [0.5, 1.0]),
@@ -227,10 +230,10 @@ def main(data, out):
         "software": version("homological-observability"),
         "DOI": "10.5281/zenodo.10899899",
         "model": "four-sector CTMC with color-specific clockwise and counterclockwise rates estimated on recording 0185",
-        "risk_scope": "mean model-predicted nonzero-event loss on these observations; empirical action error uses the masked 30 Hz angular reference",
-        "reference": "one-second windows; all reference frames finite, and largest adjacent angle change below pi/2 in the clean subset",
+        "risk_scope": "mean_reported_conditional_risk is the fitted model's mean wrong-action probability for the binary nonzero event on the supplied observations. action_error_rate scores the same decision against the 30 Hz reference. integer_error_rate scores the full signed count.",
+        "reference": "signed net crossings of the zero-angle cut in each one-second window, inferred from all finite 30 Hz angles by principal-increment unwrapping. Only the decoder input is masked. The clean subset requires every observed adjacent angle change to be below pi/2.",
         "baseline": "integer MAP from training frequencies by color and the same observed sectors; never uses held-out labels",
-        "evaluation": "previously examined recordings, rerun as regression",
+        "evaluation": "previously examined recordings, rerun as regression. primary_endpoint.passed requires a positive integer-error reduction in each clean recording and an equal-recording mean reduction of at least five percentage points.",
         "sectors": N,
         "fps": FPS,
         "window_seconds": 1,
@@ -339,7 +342,15 @@ def main(data, out):
             file=sys.stderr,
         )
     print(
-        f"Standard output pools windows. Both summaries are in {out / 'summary.json'}.",
+        f"The fitted model predicts {prospective['integer']['end']:.2%} and "
+        f"{prospective['integer']['mid_end']:.2%} wrong integer counts on new windows "
+        "drawn from the training preparation. The rates above score observed windows "
+        "against the 30 Hz reference.",
+        file=sys.stderr,
+    )
+    print(
+        f"Standard output pools {result['coverage']['reference_qualified_windows']:,} "
+        f"qualified one-second windows. Both summaries are in {out / 'summary.json'}.",
         file=sys.stderr,
     )
     print(json.dumps(result["heldout_clean"], indent=2))

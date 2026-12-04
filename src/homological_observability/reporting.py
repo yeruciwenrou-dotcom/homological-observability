@@ -80,13 +80,23 @@ unit.
 | --- | ---: | ---: |
 | C3 leading-count TV upper bound | {c3_tv_coarse:.6g} | {c3_tv_fine:.6g} |
 | C4 visible-count TV upper bound | {c4_tv_coarse:.6g} | {c4_tv_fine:.6g} |
-| C3 mean per winding direction | {c3_mean_coarse:.6g} | {c3_mean_fine:.6g} |
-| C4 mean visible count | {c4_mean_coarse:.6g} | {c4_mean_fine:.6g} |
+| C3 mean two-jump detour count per direction | {c3_mean_coarse:.6g} | {c3_mean_fine:.6g} |
+| C4 mean count of opposite-endpoint windows | {c4_mean_coarse:.6g} | {c4_mean_fine:.6g} |
+
+The C3 diagnostic counts windows with exactly two jumps in the same direction,
+keeping clockwise and counterclockwise detours separate. Opposite detours can
+cancel in the net winding. The C4 diagnostic counts windows whose recorded
+endpoints lie opposite each other.
 
 The C3 and C4 count laws move toward their critical Poisson limits as temporal
 resolution is refined. The local C3 bridge approximation improves along this
-refinement sequence, while the two C4 diametric routes retain equal conditional
-weight.
+refinement sequence. In the bridge panel, $r$ is the measured endpoint
+displacement modulo the cycle size. The C3, C4 and C5 curves compare
+probabilities of a winding class given $r$ with their small-window formulas.
+A class includes every path with that winding, including paths with local
+backtracking. On C4, the two leading classes have equal conditional weight.
+The C6 curve compares the unconditioned probability of opposite endpoints
+with its small-window formula.
 
 The TV bounds measure errors in the count-law approximations. They decrease
 as the finite laws approach the critical limits. At this fixed critical
@@ -142,7 +152,7 @@ def write_summary_figure(
             critical["c3_leading_count_tv_upper"],
             "o-",
             color=COLORS[0],
-            label="C3 hidden winding",
+            label="C3 two-jump detour counts",
             markevery=(0, 2),
             zorder=2,
         )
@@ -151,7 +161,7 @@ def write_summary_figure(
             critical["c4_visible_count_tv_upper"],
             "s--",
             color=COLORS[1],
-            label="C4 visible event",
+            label="C4 opposite-endpoint windows",
             markevery=(1, 2),
             markerfacecolor="white",
             markeredgewidth=1.2,
@@ -159,10 +169,16 @@ def write_summary_figure(
         )
         axes[0].set_title("Critical count convergence")
         axes[0].set_xlabel("number of windows")
-        axes[0].set_ylabel("TV upper bound")
+        axes[0].set_ylabel("TV upper bound vs. Poisson limit")
         axes[0].legend(frameon=False, handlelength=3.0)
 
         bridge = selected.loc[selected["category"] == "finite-cycle bridge"]
+        bridge_labels = {
+            "C3 hidden winding": "C3 winding −1 given r=1",
+            "C4 each geodesic route": "C4 winding 0 given r=2",
+            "C5 long complementary route": "C5 winding −1 given r=2",
+            "C6 diametric endpoint": "C6 endpoint r=3",
+        }
         for color, marker, linestyle, (label, group) in zip(
             COLORS, MARKERS, LINESTYLES, bridge.groupby("check")
         ):
@@ -173,9 +189,7 @@ def write_summary_figure(
                 color=color,
                 marker=marker,
                 linestyle=linestyle,
-                label=label.replace(" complementary route", " route")
-                .replace(" each geodesic route", " route")
-                .replace(" diametric endpoint", " endpoint"),
+                label=bridge_labels[label],
             )
         axes[1].invert_xaxis()
         axes[1].set_xticks([0.2, 0.1, 0.05, 0.025])

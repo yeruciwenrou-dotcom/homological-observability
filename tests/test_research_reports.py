@@ -257,7 +257,7 @@ class ResearchReports(unittest.TestCase):
         report = render_onboard(d)
         self.assertIn("76.10456", report.splitlines()[2])
         for expected in (
-            "331 frames",
+            "331 localizations from 1202 input rows",
             "1.231 ms",
             "9 forward steps, 1 reverse step",
             "94.50103",

@@ -1,7 +1,5 @@
 # Physical interpretation and scientific scope
 
-The paper derives its phase diagram for simple graphs with bidirectional rates. The finite-record tasks ask the same history question for directed physical channels, prescribed observation times and calibrated noisy detectors. Use [onboard and replay](AGENT_GUIDE.md) to connect an acquisition to its model and preserve the calculation.
-
 ## The observation problem
 
 State snapshots taken at finite intervals can be compatible with paths that
@@ -47,6 +45,8 @@ single-event substitutions and finds the smallest set of supplied sensors that
 separates them. A longer sequence of jumps can still conceal a different count.
 Both structural tests use the allowed transitions and counter rules. On a graph
 the unresolved target directions can also be traced to the exposure filtration.
+
+For a finite acquisition, specify the channels, sampling times, and detector calibration. The finite-record solver can then infer a count on the observed trajectory or compare measurements for an independent trial. [Import the observations and replay the calculation](AGENT_GUIDE.md).
 
 ## How local ambiguity accumulates
 

@@ -680,6 +680,12 @@ Replay checks the archived inputs, outputs and decisions. Establish independent 
 
 Directed-channel, marked-record, enclosure, onboarding and critical runs
 provide a `qualification` with the actual execution status and evidence kind.
+In onboarding v1, `measurement_and_declared_calibration` is the shared
+category for this adapter. A result with `result.model_kind` describes an
+imported model. Any accompanying structural calculation uses the separately
+supplied event model and readouts. For a trajectory table, consult its source
+to distinguish measured from simulated data and read `missing_inputs` for
+additional evidence the requested physical count requires.
 Use the task-specific payload for each decision. A rational finite critical
 law can have rounded display values and a numerically evaluated entropy.
 A truncation range excludes floating-point rounding. Paired sampling estimates

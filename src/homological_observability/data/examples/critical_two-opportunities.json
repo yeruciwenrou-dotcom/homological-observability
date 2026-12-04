@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "Two independent opportunities with equal chances to add zero or one in Z/4. Count is observed; readout retains parity.",
+  "source": "Each visible opportunity independently adds zero or one in Z/4 with equal probability. The observer sees how many opportunities occurred and the parity of their total mark.",
   "group": {
     "free_rank": 0,
     "finite_moduli": [

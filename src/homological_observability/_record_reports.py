@@ -66,8 +66,9 @@ def _action(decision):
             action
         ]
     if decision["action_status"] == "numerically_indistinguishable":
-        return "numerically indistinguishable counts " + ", ".join(
-            map(str, decision["leading_labels"])
+        return (
+            "counts with numerically indistinguishable leading probabilities: "
+            + ", ".join(map(str, decision["leading_labels"]))
         )
     return str(action)
 
@@ -83,9 +84,29 @@ def _event_probability(d, *, precise=False, authoritative=False):
             return f"1 minus {zero:.4g}"
         if d.get("log_zero_probability") is not None:
             return f"1 minus exp({d['log_zero_probability']:.8g})"
+        if zero == 0 and d["event_probability"] < 1:
+            # The nonzero masses can sum one ulp below one even when no
+            # zero-count mass was found. Subtracting them invents a tail.
+            return "approximately 100%"
     if precise and 0 < d["event_probability"] < 1:
         return f"{100 * d['event_probability']:.12g}%"
     return _percent(d["event_probability"])
+
+
+def _count_probability(atom, decision):
+    p = atom["probability"]
+    if not p and atom.get("log_probability") is not None:
+        return f"exp({atom['log_probability']:.8g})"
+    if atom["value"] == decision["action"] and p > 0.9999:
+        # The loss for this integer is the independently accumulated mass
+        # on all competing counts, including when the leading mass rounds to 1.
+        if decision["risk"] > 0:
+            return f"1 minus {decision['risk']:.4g}"
+        if decision.get("log_risk") is not None:
+            return f"1 minus exp({decision['log_risk']:.8g})"
+        if p < 1:
+            return "approximately 100%"
+    return _percent(p)
 
 
 def _action_losses(d, fp, fn, *, authoritative=False):
@@ -210,17 +231,15 @@ def _posterior(doc, unit_loss):
             )
             estimate = _event_probability(d, precise=close, authoritative=authoritative)
             expected_loss = _risk(d, "risk", unit_loss, authoritative=authoritative)
-            verdict = f"{_action(d).capitalize()}. Nonzero probability {estimate}, reporting threshold {threshold_text} (missed event {fn:g}, false report {fp:g}). Expected loss {expected_loss}."
+            verdict = f"{_action(d).capitalize()}. Nonzero probability {estimate}, reporting threshold {threshold_text} (missed nonzero count {fn:g}, false nonzero report {fp:g}). Expected loss {expected_loss}."
             if close:
                 verdict += _action_losses(d, fp, fn, authoritative=authoritative)
         elif d["action_status"] == "numerically_indistinguishable":
-            verdict = f"The record leaves {_action(d)}. Conditional wrong-count risk {_risk(d, 'risk', unit_loss)}."
+            verdict = f"The record supports {_action(d)}. Conditional wrong-count risk {_risk(d, 'risk', unit_loss)}."
         else:
             value = d["action"]
-            prob = next(
-                atom["probability"] for atom in row["pmf"] if atom["value"] == value
-            )
-            verdict = f"Best count estimate: {value} {_unit(value, req['target'].get('unit', 'counts'))} (posterior probability {_percent(prob)}). Conditional wrong-count risk {_risk(d, 'risk', True)}."
+            atom = next(atom for atom in row["pmf"] if atom["value"] == value)
+            verdict = f"Best count estimate: {value} {_unit(value, req['target'].get('unit', 'counts'))} (posterior probability {_count_probability(atom, d)}). Conditional wrong-count risk {_risk(d, 'risk', True)}."
         if len(models) > 1:
             if mixture:
                 verdict = "Combined models: " + verdict
@@ -288,9 +307,9 @@ def _posterior(doc, unit_loss):
         else:
             top = sorted(m["pmf"], key=lambda x: -x["probability"])[:3]
             atoms = [
-                f"{x['value']:+d} ({_percent(x['probability'])})"
+                f"{x['value']:+d} ({_count_probability(x, d)})"
                 if x["value"]
-                else f"0 ({_percent(x['probability'])})"
+                else f"0 ({_count_probability(x, d)})"
                 for x in top
             ]
             summary += ". Leading counts: " + ", ".join(atoms)
@@ -299,7 +318,10 @@ def _posterior(doc, unit_loss):
         top = sorted(mixture["pmf"], key=lambda x: -x["probability"])[:3]
         lines.append(
             "  Combined leading counts: "
-            + ", ".join(f"{a['value']} ({_percent(a['probability'])})" for a in top)
+            + ", ".join(
+                f"{a['value']} ({_count_probability(a, mixture['decision'])})"
+                for a in top
+            )
             + "."
         )
     return lines
@@ -370,7 +392,7 @@ def _protocols(doc, unit_loss):
     else:
         fp, fn = (query.get(key, 1) for key in ("false_positive", "false_negative"))
         objective = (
-            f"Decide whether the count is nonzero. False report costs {fp:g}, missed event costs {fn:g}. "
+            f"Decide whether the count is nonzero. A false nonzero report costs {fp:g}, a missed nonzero count costs {fn:g}. "
             + (
                 "Risk is the probability of a wrong decision."
                 if unit_loss
@@ -378,6 +400,12 @@ def _protocols(doc, unit_loss):
             )
         )
     out = ["Verdict: " + verdict, "Decision and loss: " + objective]
+    if sample:
+        out.append(
+            "Paired simulated paths estimate the expected loss of the numerical "
+            "decision rule under the supplied model and detector. Each sampling "
+            "interval covers one comparison."
+        )
     if rows:
         out.extend(["", "Recording protocols on a new independent trajectory"])
     for index, row in enumerate(rows):
@@ -457,11 +485,28 @@ def _protocols(doc, unit_loss):
             )
         if row.get("mixture_risk_interval") is not None:
             out.append(
-                f"    {sample['confidence']:.1%} per-comparison sampling interval for expected loss: {_bounds(row['mixture_risk_interval'])}."
+                f"    {sample['confidence']:.1%} sampling interval for "
+                + (
+                    "wrong-decision risk: "
+                    if unit_loss
+                    else "expected loss (loss units): "
+                )
+                + _bounds(row["mixture_risk_interval"], percent=unit_loss)
+                + "."
             )
         if index and row.get("paired_improvement_interval") is not None:
             out.append(
-                f"    {sample['confidence']:.1%} paired sampling interval for the reduction (loss units): {_bounds(row['paired_improvement_interval'])}."
+                f"    {sample['confidence']:.1%} paired sampling interval for the "
+                + (
+                    "risk reduction (percentage points): "
+                    if unit_loss
+                    else "loss reduction (loss units): "
+                )
+                + _bounds(
+                    row["paired_improvement_interval"],
+                    percent=unit_loss,
+                ).removesuffix("%")
+                + "."
             )
     return out
 
@@ -540,7 +585,8 @@ def render_marked(doc):
             )
         if proof["decision"]["both_actions_optimal"]:
             lines.append(
-                "Both actions minimize expected loss. The recorded action is False."
+                "Both actions (report zero or report nonzero) have the same expected loss. "
+                "The saved decision is to report zero."
             )
     if identity := req.get("acquisition"):
         lines.append(f"Acquisition ID: {identity['id']}.")
@@ -550,9 +596,23 @@ def render_marked(doc):
             )
     if rec:
         times = rec["times"]
-        lines.append(
-            f"Observed {len(times)} {_unit(len(times), 'frames')} from {_clock_text(times[0])} to {_clock_text(times[-1])} {req['time_unit']}. The count accumulates from preparation to the final frame."
+        timing = (
+            f"at {_clock_text(times[0])}"
+            if len(times) == 1
+            else f"from {_clock_text(times[0])} to {_clock_text(times[-1])}"
         )
+        lines.append(
+            f"Observed {len(times)} {_unit(len(times), 'frames')} {timing} {req['time_unit']}. "
+            "The count accumulates from preparation to the final frame."
+        )
+        if 1 < len(times) <= 6 and rec.get("symbols"):
+            readings = ", ".join(
+                f"{symbol} at {_clock_text(t)}"
+                for symbol, t in zip(rec["symbols"], times, strict=True)
+            )
+            lines.append(
+                f"Detector symbols and times ({req['time_unit']}): {readings}."
+            )
         if observed := rec.get("exact_readout"):
             q = observed["quantity"]
             increments = ", ".join(

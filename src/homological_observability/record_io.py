@@ -149,6 +149,18 @@ def write_record_request(path, request):
     Path(path).write_text(request_json(native), encoding="utf-8")
 
 
+def _graph_probability_text(value, indicator):
+    if indicator > 0:
+        if value <= indicator:
+            return "near 0 (magnitude unresolved at this precision)"
+        if 1.0 - value <= indicator:
+            return "near 1 (remaining mass unresolved at this precision)"
+    rendered = f"{value:.8g}"
+    if value < 1 and rendered == "1":
+        return f"1 minus {1 - value:.3g}"
+    return rendered
+
+
 def render_record_result(doc):
     from ._record_reports import _clock_text
     from ._scientific_result import bound_text
@@ -177,6 +189,16 @@ def render_record_result(doc):
             lines.append(
                 f"Record through {_clock_text(frames[-1])} {doc['request']['time_unit']}."
             )
+        masks = doc["request"].get("record", {}).get("state_masks")
+        if (
+            masks
+            and "record_evidence_midpoint" in r
+            and all(all(value == 1 for value in mask) for mask in masks)
+        ):
+            lines.append(
+                "Every frame admits every state. The count probabilities therefore "
+                "come from the model, preparation and elapsed time."
+            )
         certified = r.get("unique_map_certified")
         if certified and "map_candidate" in r:
             decision = f"Certified most probable integer: {r['map_candidate']}."
@@ -187,11 +209,13 @@ def render_record_result(doc):
         if r.get("confidence_threshold_met") is not None:
             verdict = "met" if r["confidence_threshold_met"] else "not met"
             lines.append(
-                f"The {100 * r['confidence']:.12g}% recovery threshold is {verdict}."
+                f"The requested {100 * r['confidence']:.12g}% posterior probability "
+                f"threshold for the leading count on this record is {verdict}."
             )
         elif r.get("total_variation_upper") is not None:
             lines.append(
-                f"The {100 * r['confidence']:.12g}% recovery threshold is unresolved."
+                f"The bounds do not settle whether the leading count on this record "
+                f"reaches the requested {100 * r['confidence']:.12g}% posterior probability."
             )
         if "map_probability" in r:
             value = r["map_candidate"]
@@ -216,14 +240,30 @@ def render_record_result(doc):
         if "residue_pmf" in r:
             if certified:
                 lines.append(
-                    "The integer decision is resolved. Increase the Fourier grid if the full integer distribution is needed at the requested precision."
+                    "The bounds identify which integer has the largest conditional "
+                    "probability. Increase the Fourier grid to resolve the full "
+                    "integer distribution at the requested precision."
                 )
             else:
                 lines.append(
                     f"The reported distribution is over residues modulo {r['fourier_grid_size']}. Increase the Fourier grid to distinguish integer counts."
                 )
         if "reason" in r and r["reason"] != "integer_unresolved_on_fourier_grid":
-            lines.append(r["reason"])
+            reasons = {
+                "no_positive_rate_path_through_observations": "No positive-rate path in the supplied model fits all the observations.",
+                "insufficient_record_evidence": "The calculation could not bound the record probability away from zero. "
+                "Its compatibility with the model remains unresolved at this precision.",
+                "time_budget_exhausted": "The time budget expired before the calculation finished.",
+                "grid_too_small_for_endpoint_span": "The Fourier grid is too small for the range of endpoint contributions.",
+                "marked_matrix_or_frequency_budget": "The model or Fourier grid exceeds the solver's size limits.",
+                "requested_posterior_accuracy_not_reached": "The full conditional distribution has yet to meet the requested accuracy.",
+                "exact_uniform_preparation_required": "This calculation requires a uniform initial distribution.",
+                "ideal_zero_one_likelihoods_required": "This calculation requires observations that exactly admit or exclude each state.",
+                "one_unit_clock_marks_required": "This calculation requires each channel to contribute -1, 0, or +1 to the clock.",
+                "observation_breaks_quotient_symmetry_original_process_required": "The observed states distinguish members of a symmetry group merged by this model. "
+                "Use the original states to condition on these readings.",
+            }
+            lines.append(reasons.get(r["reason"], r["reason"].replace("_", " ")))
         lines.append(doc["request"]["source"])
         return "\n".join(lines) + "\n"
     if doc["schema_name"] in (
@@ -235,13 +275,41 @@ def render_record_result(doc):
         return render_marked(doc)
     unit = doc["request"]["target_unit"]
     target_name = r["target"]
-    if target_name == unit == "turn":
-        target_name = "net ring turns"
-    lines = [f"Target: {target_name} ({unit})", f"Status: {doc['status']}"]
+    label = target_name if target_name == unit else f"{target_name} ({unit})"
+    lines = [f"Target: {label}", f"Status: {doc['status']}"]
     if "outcome" in r:
+        record = doc["request"]["record"]
+        states, times = record["states"], record["times"]
+        clock_unit = doc["request"]["time_unit"]
+        if len(times) == 1:
+            lines.append(
+                f"One noiseless state reading: {states[0]} at {_clock_text(times[0])} {clock_unit}."
+            )
+        else:
+            lines.append(
+                f"{len(states)} noiseless state readings, from {states[0]} at {_clock_text(times[0])} {clock_unit} "
+                f"to {states[-1]} at {_clock_text(times[-1])} {clock_unit}."
+            )
+            if 2 < len(states) <= 6:
+                readings = ", ".join(
+                    f"{state} at {_clock_text(t)}"
+                    for state, t in zip(states, times, strict=True)
+                )
+                lines.append(f"Recorded states and times ({clock_unit}): {readings}.")
+        if record["counts"]:
+            counts = ", ".join(
+                f"{name}={value}" for name, value in record["counts"].items()
+            )
+            lines.append(f"Exact cumulative counts: {counts}.")
+        else:
+            lines.append("No cumulative counter was read.")
         meaning = {
             "NUMERICAL_POSTERIOR": "Probabilities estimated from the rates and the observed record.",
-            "EXACT": "The endpoints and recorded counts determine the target exactly, independently of rates.",
+            "EXACT": (
+                "A single snapshot spans zero time, so no net crossings accumulated over the recorded interval."
+                if len(times) == 1
+                else "The endpoints and recorded counts determine the target exactly, independently of rates."
+            ),
         }
         lines.append(
             meaning.get(
@@ -251,6 +319,13 @@ def render_record_result(doc):
         support = r["target_support"]
         if support and support["step"] != 0:
             lines.append(f"Integer support: {support['offset']} + {support['step']} Z")
+            if support["step"] == 1:
+                lines.append("Every integer count is compatible with these readings.")
+            elif support["step"] == 2:
+                parity = "even" if support["offset"] == 0 else "odd"
+                lines.append(
+                    f"Only {parity} integer counts are compatible with these readings."
+                )
         if r["map_risk"] is not None:
             candidates = ", ".join(str(v) for v in r["map_candidates"])
             if r["outcome"] == "EXACT":
@@ -260,17 +335,35 @@ def render_record_result(doc):
             else:
                 label = "Most probable target"
             lines.append(f"{label}: {candidates} {unit}")
-            lines.append(f"Conditional 0-1 error risk: {r['map_risk']:.8g}")
+            indicator = r["diagnostics"].get("conditional_error_indicator", 0.0)
+            risk_label = "Estimated minimum" if indicator else "Minimum"
+            lines.append(
+                f"{risk_label} probability of a wrong integer given this record: "
+                + _graph_probability_text(r["map_risk"], indicator)
+                + "."
+            )
             if r["outcome"] == "NUMERICAL_POSTERIOR":
                 top = sorted(r["pmf"], key=lambda item: -item["probability"])[:5]
-                lines.append(
-                    "Leading probabilities: "
-                    + ", ".join(
-                        f"P({item['value']})={item['probability']:.8g}" for item in top
+                resolved = [item for item in top if item["probability"] > indicator]
+                if resolved:
+                    lines.append(
+                        "Leading probabilities: "
+                        + ", ".join(
+                            f"P({item['value']})={_graph_probability_text(item['probability'], indicator)}"
+                            for item in resolved
+                        )
                     )
-                )
+                if len(resolved) < len(top):
+                    lines.append(
+                        "Smaller estimated probabilities lie within the numerical error indicator. Their ordering is unresolved."
+                    )
             for name, value in r["set_probabilities"].items():
-                lines.append(f"P({name}) = {value:.8g}")
+                lines.append(f"P({name}) = {_graph_probability_text(value, indicator)}")
+            if indicator:
+                lines.append(
+                    f"Absolute numerical error indicator for these probabilities: {indicator:.3g} "
+                    "(floating-point diagnostic)."
+                )
         reason = r["diagnostics"].get("reason")
         # Rates and rank have their own instructions below.
         if reason and doc["status"] not in ("RATES_REQUIRED", "UNSUPPORTED_RANK"):
@@ -327,6 +420,8 @@ def render_record_result(doc):
         lines.extend(
             [
                 f"Paired trajectories: {len(r['trajectory_ids'])} ({r['sample_kind']})",
+                "Each risk averages the model's conditional probability of a wrong integer "
+                "over the records produced by this protocol.",
                 f"Risk differences use protocol minus baseline ({r['baseline']}).",
             ]
         )
@@ -352,6 +447,13 @@ def render_record_result(doc):
                 if risk is not None
                 else f"bounds {json.dumps(p['mean_risk_bounds'])}"
             )
+            if risk is not None and 0 < risk < 1e-6:
+                mean = f"{100 * risk:.4g}%"
+            if (
+                risk is not None
+                and p["mean_risk_bounds"][0] == 0 < p["mean_risk_bounds"][1]
+            ):
+                mean = f"unresolved from zero within the numerical range {json.dumps(p['mean_risk_bounds'])} (probability units)"
             baseline = p["name"] == r["baseline"]
             label = p["name"] + (" (baseline)" if baseline else "")
             description = ""
@@ -365,13 +467,17 @@ def render_record_result(doc):
                     description = ", equal mean risk on these paths"
                 else:
                     direction = "reduced" if diff < 0 else "increased"
-                    description = f", risk {direction} by {100 * abs(diff):.3f} percentage points on these paths"
+                    magnitude = 100 * abs(diff)
+                    points = (
+                        f"{magnitude:.3g}" if magnitude < 0.001 else f"{magnitude:.3f}"
+                    )
+                    description = f", risk {direction} by {points} percentage points on these paths"
             n = p["counters_per_record"]
             snaps = p["snapshots_per_record"]
             lines.append(
                 f"{label}: risk {mean}{description}, {snaps} snapshot{'s' if snaps != 1 else ''}, "
                 f"{n} counter{'s' if n != 1 else ''}, {p['mean_encoded_bytes']:.1f} mean bytes, "
-                f"{p['resolved']}/{p['trajectories']} resolved"
+                f"conditional risk computed on {p['resolved']}/{p['trajectories']} paths"
             )
             interval = p.get("expected_difference_interval_95")
             if interval is not None:

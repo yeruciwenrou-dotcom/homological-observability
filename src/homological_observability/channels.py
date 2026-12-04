@@ -340,7 +340,7 @@ def render_channel_target(document):
     if document["operation"] == "design":
         minimum = result["minimum_added"]
         if minimum is not None:
-            verdict += f" Minimum additional sensors in the supplied pool: {minimum}."
+            verdict += f" Minimum additional sensors for these single-step alternatives: {minimum} (from the supplied pool)."
             if not result["complete_minimum_list"]:
                 verdict += " This minimum is proved. The list of equally small designs is incomplete."
         elif result["complete_minimum_list"]:

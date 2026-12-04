@@ -1,6 +1,6 @@
 # Rate-dependent critical experiment
 
-Use a graph and rates to build a critical path catalogue, or use the catalogue to [recover a group-valued target](#recover-a-target-from-known-opportunities-and-readouts). An observation can reveal free winding, torsion parity or both. One can average over observations or condition on observed opportunities and residue.
+Use `critical MODEL` to construct the path catalogue for a graph with known rates. Use `critical --example winding-parity` to [compare recovery by free winding and torsion parity on a 35-state graph](#recover-a-target-from-known-opportunities-and-readouts). You can average over observations or condition on a particular opportunity count and residue.
 
 On a four-state ring, a pair of snapshots at opposite vertices reveals that
 a crossing occurred, but two equally short routes connect those vertices.
@@ -44,7 +44,7 @@ theta: 1
 directed paths: 16
 homology rank: 1
 aggregated weights: 12
-critical catalogue empty: false
+nonzero cycle marks in catalogue: present
 common compound-Poisson intensity: 0
 critical endpoint intensity: 5/2
 ```
@@ -270,6 +270,10 @@ original endpoint type and combines equal conditional mark laws.
 
 A catalogue-generated recovery request compares snapshots alone (`none`) with the graph's joint induced readout (`configured_counters`). Both use the same target. A trivial induced map contributes the same information as snapshots and is folded into that scheme. Coordinates are ordered free first, then torsion. The columns of the readout matrix are the images of the source generators in the visible group. For a measured counter, give the residue relative to the chosen reference history. Supply the affine target shift to interpret a relative label as a physical integer.
 
-Conditioning on a rare residue can amplify a small omitted Poisson tail. The report gives the conditional event-probability interval and the admissible actions under the specified losses. The conditional calculation uses exact rational masses from the declared catalogue and a common bound on omitted mass. A larger cutoff can separate actions whose ranges overlap. An exact tie remains a tie. In an average over opportunity counts, the Poisson summation uses a numerical truncation bound with floating-point rounding unenclosed. See [Numerics](NUMERICS.md) for the two qualifications.
+Conditioning on a rare residue can amplify a small omitted Poisson tail. The report gives the conditional event-probability interval and the admissible actions under the specified losses.
 
-For a readout comparison, `readout_comparison.possible_best` lists the schemes still eligible under the full law. Its verdict distinguishes a unique best scheme, an exact tie, overlap from omitted Poisson terms, and an unresolved arithmetic comparison. Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.
+The conditional calculation uses exact rational masses from the declared catalogue and a common bound on omitted mass. A larger cutoff can separate actions whose ranges overlap. An exact tie remains a tie. In an average over opportunity counts, the Poisson summation uses a numerical truncation bound with floating-point rounding unenclosed. See [Numerics](NUMERICS.md) for the two qualifications.
+
+For a readout comparison, `readout_comparison.possible_best` lists the schemes still eligible under the full law. Its verdict distinguishes a unique best scheme, an exact tie, overlap from omitted Poisson terms, and an unresolved arithmetic comparison.
+
+Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.

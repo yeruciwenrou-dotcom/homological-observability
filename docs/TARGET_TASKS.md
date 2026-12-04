@@ -1,6 +1,6 @@
 # Target diagnosis and readout design
 
-On a graph, target analysis tests whether recorded states and counters determine
+For a [graph cycle target](#use-your-own-target), test whether recorded states and counters determine
 an integer path target. For directed parallel channels,
 [identify reachable single-event substitutions](#distinguish-parallel-physical-events)
 and find the smallest set of supplied sensors that separates them. Multi-event
@@ -34,8 +34,8 @@ In the [full-size diagram](dfr-readouts.svg), the colored arrows mark the
 positive counting directions. The switching counters record crossings between
 ON and OFF states. If the total $W$ is known, one additional counter suffices:
 
-- Count turns while ON to recover $\Delta W = 2W_{\mathrm{ON}} - W$.
-- Count turns while OFF to recover $\Delta W = W - 2W_{\mathrm{OFF}}$.
+- Count signed crossings of the marked cut while the potential is ON to recover $\Delta W = 2W_{\mathrm{ON}} - W$.
+- Count signed crossings of the marked cut while the potential is OFF to recover $\Delta W = W - 2W_{\mathrm{OFF}}$.
 
 With the environment activated, run the requests in `examples/` from the root
 of a [source checkout](../README.md#full-verification-from-source).

@@ -6,7 +6,7 @@ that matches what you can observe.
 
 | Research question | Example result |
 | --- | --- |
-| [What do my state snapshots and counters determine?](#use-your-own-model) | For a flashing ratchet, 50 snapshots and the total turn count allow only even values of `DeltaW`. At the supplied rates, zero has probability 99.63%. |
+| [What do my state snapshots and counters determine?](#use-your-own-model) | For a flashing ratchet, the supplied 50 snapshots and total count W = 0 allow only even values of `DeltaW`. At the supplied rates, zero has probability 99.63%. |
 | [What can a noisy detector tell me about this run?](#observe-a-detector-and-infer-a-physical-channel-count) | In 51 simulated double-dot frames the net count is nonzero with probability 47.23%. Increasing the cost of a miss changes the action. |
 | [Which extra frame or sensor should I use next?](#choose-a-sensor-or-acquisition-time) | For a new double-dot run, adding a frame at 5 ms reduces the predicted wrong-count risk from 25.20% to 23.85%. |
 | [Does a finer schedule help on measured trajectories?](#real-spinner-recordings) | Test a midpoint frame on three held-out spinner recordings against a 30 Hz reference and a frequency decoder. |
@@ -15,8 +15,7 @@ For ideal state masks and a requested error bound, see [Certify an ideal-mask ob
 
 The two flashing-ratchet commands below compare inference on one record with
 [re-observing the same 64 paths under different counter schemes](#compare-recording-protocols).
-The target `DeltaW` is the difference between the signed turns made while the
-potential is ON and OFF. After [installation](../README.md#install), run each
+The target `DeltaW` is the signed crossings of the marked cut while the potential is ON minus those while it is OFF. After [installation](../README.md#install), run each
 command in the activated environment and choose a fresh output directory.
 
 ```sh
@@ -206,8 +205,8 @@ For 8 snapshots the fixed-sample means are as follows.
 | Available observations | Mean conditional 0–1 risk | Difference from snapshots | Mean encoded bytes per path |
 | --- | ---: | ---: | ---: |
 | Snapshots | 39.9526% | 0 | 56.0 |
-| Snapshots and total turns W | 15.4173% | −24.535 percentage points | 61.2 |
-| Snapshots, W and ON turns | 0% | −39.953 percentage points | 70.3 |
+| Snapshots and total signed cut crossings W | 15.4173% | −24.535 percentage points | 61.2 |
+| Snapshots, W and signed ON cut crossings | 0% | −39.953 percentage points | 70.3 |
 
 On these paths, adding W reduces mean risk by 24.535 percentage points
 at the same sampling frequency. The byte counts measure the package's compact
@@ -384,7 +383,7 @@ The Fourier posterior in estimate mode checks the conditional probability of int
 
 ## Choose a sensor or acquisition time
 
-The [two-contact dot](TWO_CONTACT.md) follows the same transport target from a channel ambiguity through a simulated record to a prospective sensor comparison. In the noisy double-dot example, an extra frame can also depend on the relative cost of a missed event. Start from the calibrated future request and compare six possible additions to the existing 10 and 20 ms frames.
+The [two-contact dot](TWO_CONTACT.md) follows the same transport target from a channel ambiguity through a simulated record to a prospective sensor comparison. In the noisy double-dot example, an extra frame can also depend on the relative cost of a missed event. The built-in protocol comparison asks for the **entire integer count**: adding a 5 ms frame to the 10 and 20 ms readings lowers its predicted error from 25.20% to 23.85%. Here the question changes to **whether the net count is nonzero**. Keep the model, the weights, and the two existing frames; choose one additional time among six candidates.
 
 ```python
 from homological_observability import compare_recording_protocols
@@ -527,15 +526,6 @@ write_record_request("new-loss.json", q)
 homological-observability posterior new-loss.json --output-dir new-loss-run
 ```
 
-The writer preserves native clock values at frame and rate-switch coordinates,
-including source observations bound to model weights. General JSON writers
-may shorten a binary clock to a different authored decimal time. Use this
-reader and writer together when editing numerical requests.
-
-For a calibrated experiment, the structure query uses the prepared states with positive initial probability. An explicit `model.initial_states` declaration selects the declared support by default. Pass `preparation_scope="prepared"` or `preparation_scope="allowed"` to choose the question; the saved result and report list the starting states. The latter choice covers every allowed start even if it has zero probability in this preparation.
-
-When resuming an archived study, changing a name or a loss preserves the evidence already used. A legacy conditional model distribution without a verifiable link to the observations can be recomputed from its original prior. If neither is available, the result requests the missing model knowledge.
-
 If an exported template has no acquisition ID, replace the example IDs with the labels for your two samples.
 Use `revise(record=...)` with the complete amended record to add observations
 on the same trajectory. A revision retains its acquisition identity and refers
@@ -544,25 +534,6 @@ weights as its new prior and the declared preparation. The experimenter supplies
 the conditional independence assumption. Whole-record inference requires rates
 and preparation. Channel structure uses the directed support and exact target
 increments, and identifies reachable one-event substitutions.
-
-A marked record accepts `propagation="log_uniformization"` or
-`propagation="dense_exponential"` through `device.infer(...)` or the JSON
-`propagation` field. Sparse log uniformization keeps intermediate path weights
-on a logarithmic scale. Dense propagation supports at most 160 augmented cells
-and checks representable transitions before evaluating observations. The default
-selects an applicable method. Both provide floating-point estimates.
-
-An external posterior declared on the original record can be reused when only
-the target or loss changes. For additional observations on the same acquisition,
-the study uses the original prior or the ratio of the complete new and old record
-likelihoods for each model. Removing evidence can restore a previously excluded
-model and requires the original prior. A source record and its identity travel
-with a revision so that a saved JSON request recomputes the same update.
-
-A single homogeneous channel model with uniform preparation, unit marks, an
-integer query, and ideal state masks at positive times can request a full
-posterior enclosure using `"certification": {"method": "enclosure"}`. The saved
-request retains the named states, channels, measurement times and acquisition.
 
 ## Test an observation schedule on experimental trajectories
 
@@ -650,3 +621,33 @@ recomputes their formation and reports the original weight error alongside
 the fresh conditional errors in `result.error_ledger`. The combined bound
 covers ideal nonnegative truncation. Floating-point propagation remains
 unenclosed. A tighter budget can therefore leave the decision unresolved.
+
+### Advanced numerical and provenance notes
+
+The writer preserves native clock values at frame and rate-switch coordinates,
+including source observations bound to model weights. General JSON writers
+may shorten a binary clock to a different authored decimal time. Use this
+reader and writer together when editing numerical requests.
+
+For a calibrated experiment, the structure query uses the prepared states with positive initial probability. An explicit `model.initial_states` declaration selects the declared support by default. Pass `preparation_scope="prepared"` or `preparation_scope="allowed"` to choose the question; the saved result and report list the starting states. The latter choice covers every allowed start even if it has zero probability in this preparation.
+
+When resuming an archived study, changing a name or a loss preserves the evidence already used. A legacy conditional model distribution without a verifiable link to the observations can be recomputed from its original prior. If neither is available, the result requests the missing model knowledge.
+
+A marked record accepts `propagation="log_uniformization"` or
+`propagation="dense_exponential"` through `device.infer(...)` or the JSON
+`propagation` field. Sparse log uniformization keeps intermediate path weights
+on a logarithmic scale. Dense propagation supports at most 160 augmented cells
+and checks representable transitions before evaluating observations. The default
+selects an applicable method. Both provide floating-point estimates.
+
+An external posterior declared on the original record can be reused when only
+the target or loss changes. For additional observations on the same acquisition,
+the study uses the original prior or the ratio of the complete new and old record
+likelihoods for each model. Removing evidence can restore a previously excluded
+model and requires the original prior. A source record and its identity travel
+with a revision so that a saved JSON request recomputes the same update.
+
+A single homogeneous channel model with uniform preparation, unit marks, an
+integer query, and ideal state masks at positive times can request a full
+posterior enclosure using `"certification": {"method": "enclosure"}`. The saved
+request retains the named states, channels, measurement times and acquisition.

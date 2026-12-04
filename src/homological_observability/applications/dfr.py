@@ -116,7 +116,12 @@ def run_case(dataset):
 
 
 def _render_case_text(result):
-    lines = ["DFR: recover DeltaW and evaluate predictions"]
+    lines = [
+        "Flashing ratchet: which crossings can these records distinguish?",
+        "DeltaW is the signed number of crossings of a fixed cut while the potential is ON,",
+        "minus the signed number while it is OFF. The total count W adds the two.",
+        "The records below come from simulated trajectories.",
+    ]
     design = result["design"]["result"]
     if design["minimum_proven"]:
         count = design["minimum_added"]
@@ -162,7 +167,9 @@ def _render_case_text(result):
         else:
             detail = _target_limit_note(audit["limit"])
         lines.append(f"  {scheme}: {detail}")
-    lines.extend(["", "Training-median prediction baseline (W-only inputs):"])
+    lines.extend(
+        ["", "Training-median prediction baseline (state snapshots and total count W):"]
+    )
     for cohort in ("natural", "pressure"):
         evaluation = result[f"{cohort}_prediction_evaluation"]["raw"]
         label = (
@@ -174,7 +181,7 @@ def _render_case_text(result):
         )
     lines.extend(
         [
-            "The pressure pair has identical visible inputs and distinct targets; its scores describe this constructed pair.",
+            "Both pressure paths give the same snapshots and W. Their DeltaW values are 0 and 2; each path has weight one half in this comparison.",
             "",
             "case.json: full results, certificates and evaluation details.",
             "predictions.json: natural-test prediction template for evaluation replay.",
@@ -252,7 +259,9 @@ def main(argv=None):
             with args.output.open("xb") as stream:
                 stream.write(json_bytes(result))
             print(
-                f"Evaluated {result['raw']['count']} predictions; MAE={result['raw']['mae']}"
+                f"{result['target_name']} predictions for the {result['cohort']} {result['split']} "
+                f"set (scheme {result['scheme_id']}): {result['raw']['count']} paths, "
+                f"mean absolute error {result['raw']['mae']:.6g} signed-crossing units."
             )
     except (OSError, TypeError, ValueError, ArithmeticError) as error:
         parser.exit(2, f"error: {error}\n")

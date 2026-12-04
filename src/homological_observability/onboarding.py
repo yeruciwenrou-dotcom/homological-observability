@@ -714,6 +714,11 @@ def render_onboard(doc):
             lines.append(
                 f"Sampling interval: {result['sampling_interval']} {result['time_unit']}"
             )
+        if "structure" in result:
+            lines.append(
+                "The structural calculation below uses the separately supplied event model and readouts. "
+                "Only their state labels were matched to the matrix."
+            )
         lines.extend(_structure_summary(result))
         if result["missing_inputs"]:
             lines.append("Supply " + ", ".join(result["missing_inputs"]) + ".")
@@ -728,9 +733,10 @@ def render_onboard(doc):
     if start == stop and result["window"][0] != result["window"][1]:
         start, stop = map(str, result["window"])
     lines = [
-        "Task: measured trajectory",
+        "Task: trajectory record",
         f"Status: {doc['status']}",
     ]
+    minflux = doc["request"].get("adapter") == "minflux_k28c" and "processing" in result
     source = result.get("source_evidence")
     if source:
         if source["reason"] == "unresolved_source_model_weights":
@@ -775,7 +781,13 @@ def render_onboard(doc):
         lines.append(f"Source evidence: {source['reason']}.")
     if "measured_displacement" in result:
         d = result["measured_displacement"]
-        verdict = f"Raw endpoint displacement: {d['value']:.8g} {d['unit']}."
+        if minflux:
+            label = "Displacement between the first and last retained localizations on the fitted motion axis"
+        else:
+            label = (
+                "Change in the supplied position coordinate (last reading minus first)"
+            )
+        verdict = f"{label}: {d['value']:.8g} {d['unit']}."
         if (
             doc["request"].get("goal") == "physical_count"
             and "posterior" not in result
@@ -787,9 +799,12 @@ def render_onboard(doc):
         lines.append("Verdict: " + verdict)
     elif "posterior" not in result and not source:
         lines.append("Verdict: The requested inference requires additional inputs.")
-    lines.append(
-        f"Observed {result['rows']} frames, window [{start}, {stop}] {result['time_unit']}."
-    )
+    if minflux:
+        sample = f"Retained {result['rows']} localizations from {result['processing']['raw_rows']} input rows"
+    else:
+        unit = "frame" if result["rows"] == 1 else "frames"
+        sample = f"Input record: {result['rows']} {unit}"
+    lines.append(f"{sample}, window [{start}, {stop}] {result['time_unit']}.")
     if clock := result.get("record_clock"):
         lines.append(
             f"Elapsed {result['elapsed']} {clock['unit']}. Exact table coordinates are in record_clock.absolute_coordinates. "
@@ -871,11 +886,13 @@ def render_onboard(doc):
             else "Supply the missing calibration or observation bindings in the original onboard request or CSV settings, then run onboard again. Copy result.posterior_request to inspect the current posterior draft."
         )
     if (
-        doc["request"].get("goal") == "displacement"
+        minflux
+        and doc["request"].get("goal") == "displacement"
         and "measured_displacement" in result
     ):
         lines.append(
-            "These positions support a mechanical displacement estimate. A chemical count also requires a channel model and calibrated observations."
+            "These localizations measure mechanical motion. Inferring ATP turnover on this trajectory "
+            "also requires a chemical channel model and observations calibrated for that count."
         )
     lines.append(result["source"])
     return "\n".join(lines) + "\n"

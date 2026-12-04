@@ -839,8 +839,24 @@ def render_recovery(doc):
             + ".",
         ]
     )
+    lines.append("Model: declared marked-Poisson critical limit.")
+    supplied = doc["request"].get("counts")
+    if isinstance(supplied, dict):
+        counts = ", ".join(f"{key} = {value}" for key, value in supplied.items())
+        lines.append(f"Supplied opportunity counts: {counts or '{}'}.")
+    if doc["request"]["operation"] == "condition":
+        if "readout" in doc["request"]:
+            lines.append(f"Supplied readout: {doc['request']['readout']}.")
+        if "residue" in doc["request"]:
+            lines.append(f"Observed residue: {doc['request']['residue']}.")
+        event = doc["request"].get("event")
+        if isinstance(event, dict) and "nonzero_coordinate" in event:
+            lines.append(
+                f"Event: target coordinate {event['nonzero_coordinate']} is nonzero "
+                f"(zero-based index). Loss for a false positive: {event.get('false_positive', 1)}. "
+                f"Loss for a false negative: {event.get('false_negative', 1)}."
+            )
     if r.get("reason") == "complete_visible_opportunity_counts_required":
-        supplied = doc["request"].get("counts")
         names = r["required"]
         lines.append(
             "Supply opportunity counts for "
@@ -854,24 +870,27 @@ def render_recovery(doc):
                 + "."
             )
     elif doc["request"]["operation"] == "average":
-        lines.append(
-            "Averaged over opportunity counts and readout outcomes. Error bounds include the omitted Poisson tail. Floating-point rounding is unenclosed."
-        )
+        if schemes:
+            lines.append(
+                "Averaged over opportunity counts and readout outcomes. Error bounds include the omitted Poisson tail. Floating-point rounding is unenclosed."
+            )
+        else:
+            lines.append(
+                "No readout comparison was computed over opportunity counts and readout outcomes."
+            )
     elif doc["request"]["operation"] == "compare_given_counts":
-        counts = ", ".join(f"{k} = {v}" for k, v in doc["request"]["counts"].items())
-        lines.append(
-            f"Opportunity counts: {counts}. Each scheme averages over possible readout outcomes at these counts."
-        )
+        if schemes:
+            lines.append(
+                "Each scheme averages over possible readout outcomes at these counts."
+            )
+        else:
+            lines.append("No readout comparison was computed at these counts.")
         if r.get("comparison_arithmetic"):
             lines.append(
                 "Comparison arithmetic: "
                 + str(r["comparison_arithmetic"]).replace("_", " ")
                 + "."
             )
-    else:
-        lines.append(
-            f"Conditioned on readout {doc['request'].get('readout')} and residue {doc['request'].get('residue')}."
-        )
     if "target" in doc["request"]:
         lines.append(
             f"Target map {doc['request']['target']['matrix']}, affine shift {doc['request'].get('target_shift', 'unspecified')}."
@@ -880,7 +899,7 @@ def render_recovery(doc):
         lines.append("Labels are relative to the reference history.")
     if "map_success" in r:
         lines.append(
-            f"Full-law MAP candidates among retained labels {r['map_actions']}. Conditional recovery success estimate {r['map_success']:.6%}, outward-displayed full-law range {r['map_success_analytic_range']}."
+            f"Full-law MAP candidates among retained labels {r['map_actions']}. Full conditional law: success range {r['map_success_analytic_range']}. Success after normalizing the retained mass: {r['map_success']:.6%}."
         )
     if r.get("map_status") == "unresolved":
         lines.append(
@@ -927,7 +946,7 @@ def render_recovery(doc):
         lines.append(d.get("qualification", ""))
     if "reason" in r:
         lines.append(r["reason"])
-    lines.append(doc["request"]["source"])
+    lines.append("Source note: " + doc["request"]["source"])
     return "\n".join(lines) + "\n"
 
 

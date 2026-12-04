@@ -1,4 +1,6 @@
-# Run, change and verify a task
+<a id="run-change-and-verify-a-task"></a>
+
+# Import measurement tables, revise tasks, and replay runs
 
 These commands use version 2.3. From a checkout, install with
 `python -m pip install .`. Keep the request, report and result of each run
@@ -10,6 +12,40 @@ together.
 | A mechanism and actual instrument symbols | `homological-observability posterior --example noisy-double-dot --output-dir electron` | Candidate evidence, the combined integer posterior and decision |
 | Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
 | A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
+
+## Import your own measurement table
+
+For a CSV with columns `t` and `x`, put the following
+in `mapping.json`. Supply the actual provenance, time unit, position unit and
+column names from the experiment.
+
+```json
+{"schema_version":1,"goal":"displacement","mapping":{"time":"t","position":"x"},"units":{"time":"s","position":"nm"},"source":"trajectory 1, instrument export"}
+```
+
+For position traces, an optional `"fit": {"median_width": 9, "min_step": 2, "penalty_factor": 12}` sets the median window in frames, the minimum plateau step in position units and the dimensionless fitting penalty.
+
+Run `homological-observability onboard trace.csv --settings mapping.json --output-dir trace-run`.
+Two-dimensional NumPy arrays use zero-based column numbers. In Python,
+`onboard_data(rows, mapping=..., units=..., source=...)` accepts rows or a
+dictionary of named columns. For a physical count, set the goal to
+`physical_count`. The report lists missing calibration and channel information.
+Supply an existing structure request in `structure` for a rate-free diagnosis.
+Supply a posterior template in `mechanism` with a measured symbol column for
+numerical inference. Preserve identities, orientation, units and observation
+semantics when importing an upstream model.
+
+## Import a table with an existing calibration
+
+Preserve the mechanism's time unit. The importer converts table times into that unit after subtracting `preparation_origin` in the table's units (default zero). Enter an explicit physical preparation origin in the original settings when absolute frame timestamps exceed the available clock resolution. The importer retains exact elapsed coordinates through unit conversion, inference and export. In Python, use `homological_observability.record_io.load_record_request` to read an authored posterior or protocol JSON file with its decimal clock coordinates, as in [the calibrated experiment example](FINITE_RECORDS.md#reuse-one-calibrated-experiment). Use `replay` for an older archive so that its saved clock and evidence interpretation are retained.
+
+- **This trajectory’s observations.** Put measured `exact_readout`, noisy `counter`, or per-frame `likelihoods` in `observations`. A supplied likelihood vector gives the complete frame likelihood. If the template carries older observations, replace them or set `template_observations` to `reuse` or `discard`.
+- **Another question on the same table.** Keep the acquisition ID and select `conditioned_weights: "same_record"`. An anonymous mechanism can also be used with an anonymous table.
+- **An independent sample.** In B’s onboarding settings, set `"acquisition_id": "run-B"` and `"conditioned_weights": "prior_for_new_record"`. Keep A’s ID in the template. B’s result records A as predecessor, the template digest and the source of the weights. Give each independent sample its own ID even when the observed symbols are identical. [Using a numerical posterior for planning](FINITE_RECORDS.md#using-a-numerical-posterior-for-planning).
+
+Symbol-based counts and position-based fits have separate input requirements. If an interior position is missing, the report can return a completed count and the raw endpoint displacement while listing the samples needed for the plateau fit. A missing calibration is reported with the count request.
+
+## Revise a saved task and replay
 
 Use `--save-template PATH` with a bundled example to export the editable
 input. For instance, `homological-observability posterior --example f1 --save-template f1.json`
@@ -35,26 +71,6 @@ and the signed difference in `result.bounded_decision.certificate`. A full-law t
 or an open decision can leave both actions feasible. The report explains which occurred.
 Replay the saved directory to compare archived and current actions.
 
-**Use your own table.** For a CSV with columns `t` and `x`, put the following
-in `mapping.json`. Supply the actual provenance, time unit, position unit and
-column names from the experiment.
-
-```json
-{"schema_version":1,"goal":"displacement","mapping":{"time":"t","position":"x"},"units":{"time":"s","position":"nm"},"source":"trajectory 1, instrument export"}
-```
-
-For position traces, an optional `"fit": {"median_width": 9, "min_step": 2, "penalty_factor": 12}` sets the median window in frames, the minimum plateau step in position units and the dimensionless fitting penalty.
-
-Run `homological-observability onboard trace.csv --settings mapping.json --output-dir trace-run`.
-Two-dimensional NumPy arrays use zero-based column numbers. In Python,
-`onboard_data(rows, mapping=..., units=..., source=...)` accepts rows or a
-dictionary of named columns. For a physical count, set the goal to
-`physical_count`. The report lists missing calibration and channel information.
-Supply an existing structure request in `structure` for a rate-free diagnosis.
-Supply a posterior template in `mechanism` with a measured symbol column for
-numerical inference. Preserve identities, orientation, units and observation
-semantics when importing an upstream model.
-
 **Replay.** Run
 `homological-observability replay electron --output-dir electron-recomputed`.
 The new result records the previous producer, source file hashes, task
@@ -71,14 +87,6 @@ preparation and acquisition. Check the distinction between an analytic
 truncation bound, a complete posterior error bound and the probability of the
 most likely value. [Critical experiments](CRITICAL_EXPERIMENT.md) ·
 [Finite records](FINITE_RECORDS.md) · [Target tasks](TARGET_TASKS.md)
-
-## Import a table with an existing calibration
-
-Preserve the mechanism's time unit. The importer converts table times into that unit after subtracting `preparation_origin` in the table's units (default zero). Enter an explicit physical preparation origin in the original settings when absolute frame timestamps exceed the available clock resolution. The importer retains exact elapsed coordinates through unit conversion, inference and export. In Python, use `homological_observability.record_io.load_record_request` to read an authored posterior or protocol JSON file with its decimal clock coordinates, as in [the calibrated experiment example](FINITE_RECORDS.md#reuse-one-calibrated-experiment). Use `replay` for an older archive so that its saved clock and evidence interpretation are retained.
-
-Place this trajectory's measured `exact_readout`, noisy `counter` or calibrated frame `likelihoods` in `observations`. The likelihood vectors specify the complete per-frame likelihood when supplied. A template with earlier counts or frame likelihoods needs an explicit `template_observations` choice of `reuse` or `discard`, or replacement observations. If the model weights already used a trajectory, set `conditioned_weights` to `same_record` for a new query on that record or `prior_for_new_record` for an independent run. For example, to use weights from run A on independent table B, set `"acquisition_id": "run-B"` and `"conditioned_weights": "prior_for_new_record"` in the **onboard settings**. Keep A's ID in the mechanism template. The effective posterior names B and records A as its predecessor, with the supplied template digest and the origin of its weights. Give an independently collected table C its own ID even if every symbol matches B. For a new question on A, keep A's ID and select `same_record`. An anonymous mechanism may still be used with an anonymous table.
-
-Symbol-based counts and position-based fits have separate input requirements. If an interior position is missing, the report can return a completed count and the raw endpoint displacement while listing the samples needed for the plateau fit. A missing calibration is reported with the count request.
 
 ## Validate the saved inputs and results
 
