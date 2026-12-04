@@ -11,7 +11,7 @@ A detector can read the same state twice even though the system has completed a 
 
 This general-purpose open-source research package for homological observability works with continuous-time Markov jump networks. Find hidden cycles, infer a count from calibrated detector readings, or compare sensors before the next run.
 
-**[Research questions](#research-questions)** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback)<br>
+**[Questions](#research-questions "Research questions")** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback)<br>
 **[Quick start](#quick-start)** · [Install](#install) · [Python API](#python-api)
 
 <a id="physical-interpretation"></a>
