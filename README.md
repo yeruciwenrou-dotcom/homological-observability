@@ -13,10 +13,14 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-This general-purpose open-source research package for homological observability works with continuous-time Markov jump networks. Find hidden cycles, infer a count from calibrated detector readings, or compare sensors before the next run.
+`homological-observability` is a **general-purpose open-source research package for homological observability** in continuous-time Markov jump processes. It brings exact integer analysis and finite-time inference to your own networks, calibrated detectors, and measurement tables.
 
-**[Questions](#research-questions "Research questions")** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback)<br>
-**[Quick start](#quick-start)** · [Install](#install) · [Python API](#python-api)
+> **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).<br>
+> *Stochastic Histories at Finite Temporal Resolution: Homological Observability
+> and Information Phase Diagrams in Markov Jump Processes*.<br>
+> [Read and discuss the paper on alphaXiv](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
+
+**[Research questions](#research-questions)** · [Physics](#physical-interpretation) · [Guides](#documentation-and-feedback) &ensp;**[Quick start](#quick-start)** · [Install](#install) · [Python API](#python-api)
 
 <a id="physical-interpretation"></a>
 
@@ -26,7 +30,9 @@ This general-purpose open-source research package for homological observability 
 
 Suppose a detector on a three-state ring records A and then B. The system could have jumped directly from A to B or reached B by way of C. Even exact transition rates leave both routes possible.
 
-![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](docs/snapshot_ambiguity.svg)
+<p align="center">
+  <img src="docs/snapshot_ambiguity.svg" width="584" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">
+</p>
 
 The two routes have the same endpoints. Follow the direct route and return along the other: the resulting loop is precisely the difference in their cycle histories.
 
@@ -90,6 +96,14 @@ and [scientific scope](docs/SCIENTIFIC_SCOPE.md) for the physical assumptions.
 <a id="what-you-can-do"></a>
 
 ## Research questions
+
+**Hidden cycles.** Find which integer cycles the snapshots miss. On finite, connected simple graphs, compute the sampling thresholds under the [paper’s assumptions](docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates).
+
+**Target and sensor choice.** Determine whether a graph readout fixes a target, or which parallel single events a sensor can distinguish. Inspect two histories that agree on the observations.
+
+**One recorded trajectory.** Infer an accumulated count from calibrated detector frames. Change the target or the cost of a missed event on those same readings.
+
+**The next experiment.** Compare an extra frame with an extra counter before acquiring another trajectory. Save a finite-record analysis or protocol comparison and replay it on another machine.
 
 | Question | Where to investigate |
 | --- | --- |
@@ -594,7 +608,7 @@ your work uses both, cite them separately.
 
 ### Paper
 
-HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng (2026). *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*. [Archived paper](https://doi.org/10.5281/zenodo.23424849).
+[Archived paper and version DOI](https://doi.org/10.5281/zenodo.23424849).
 
 <details>
 <summary>Copy the paper citation as BibTeX</summary>

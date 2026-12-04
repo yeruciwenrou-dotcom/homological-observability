@@ -9,7 +9,11 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-This general-purpose open-source research package for homological observability works with continuous-time Markov jump networks. Find hidden cycles, infer a count from calibrated detector readings, or compare sensors before the next run.
+`homological-observability` is a **general-purpose open-source research package for homological observability** in continuous-time Markov jump processes. It brings exact integer analysis and finite-time inference to your own networks, calibrated detectors, and measurement tables.
+
+> **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
+> *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
+> and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
 
 [Research questions](#research-questions) · [Install](#install) · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
@@ -58,6 +62,14 @@ candidate models.
 <a id="user-content-what-you-can-do"></a>
 
 ## Research questions
+
+**Hidden cycles.** Find which integer cycles the snapshots miss. On finite, connected simple graphs, compute the sampling thresholds under the [paper’s assumptions](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_SCOPE.md#how-local-ambiguity-accumulates).
+
+**Target and sensor choice.** Determine whether a graph readout fixes a target, or which parallel single events a sensor can distinguish. Inspect two histories that agree on the observations.
+
+**One recorded trajectory.** Infer an accumulated count from calibrated detector frames. Change the target or the cost of a missed event on those same readings.
+
+**The next experiment.** Compare an extra frame with an extra counter before acquiring another trajectory. Save a finite-record analysis or protocol comparison and replay it on another machine.
 
 | Question | Where to investigate |
 | --- | --- |
@@ -222,8 +234,6 @@ Successful verification prints `PASS: all calculation checks completed` and
 ([full verification guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md#full-verification-from-source)).
 
 ## Documentation, theory, and citation
-
-HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng (2026). *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*.
 
 - [Overview and README](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md)
 - [Paper map](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/PAPER_MAP.md) · [Scientific scope](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/SCIENTIFIC_SCOPE.md) · [Data sources](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/docs/DATA_SOURCES.md)
