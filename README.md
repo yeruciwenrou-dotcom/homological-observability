@@ -7,9 +7,9 @@
 **Homological observability is the recoverability of a system's accumulated
 cycle history from observations with finite temporal resolution.**
 
-The system evolves in continuous time, while every real measurement has finite temporal resolution. A detector samples the state at particular times. Between two readings, the system can complete a cycle and return to its starting state.
+Its physical origin lies in the fact that physical evolution unfolds in continuous time, while every real measurement is finite.
 
-Detector noise can make different states look alike, and parallel transition channels can register as the same jump. Which part of that history can the instrument recover?
+A detector can read the same state twice even though the system has completed a whole cycle between the two readings. In a real instrument, noisy frames and parallel transition channels can likewise hide different histories in the same record. Which part of that history can this instrument recover?
 
 `homological-observability` is a **general-purpose open-source research package for homological observability** in continuous-time Markov jump processes. It brings exact integer analysis and finite-time inference to your own networks, calibrated detectors, and measurement tables.
 
