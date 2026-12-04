@@ -9,7 +9,7 @@ A detector can read the same state twice even though the system has completed a 
 
 *Which part of that history can this instrument recover?*
 
-`homological-observability` is a **general-purpose open-source research package for diagnosing hidden cycle histories, inferring counts from noisy records, and designing measurements** in continuous-time Markov jump processes—built for your own networks, calibrated detectors, and experimental tables.
+For research on **homological observability in continuous-time Markov jump processes**, `homological-observability` provides a general-purpose, open-source toolkit. With your own network and detector model, you can identify hidden cycles, infer accumulated counts from noisy records, and compare designs for your next measurement.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
 > *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
