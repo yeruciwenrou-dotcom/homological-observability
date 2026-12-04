@@ -2,7 +2,7 @@
 
 **Homological observability** is the recoverability of a system's accumulated cycle history from finite-resolution observations, arising because physical evolution unfolds in continuous time while every real measurement is finite.
 
-`homological-observability` is a **general-purpose open-source toolkit for Markov jump networks**: diagnose hidden cycles, infer accumulated counts from noisy detector records, and compare sensors or frame schedules before your next measurement.
+This package provides a **general-purpose open-source research toolkit for homological observability** in Markov jump networks: diagnose hidden cycles, infer accumulated counts from noisy detector records, and compare sensors or frame schedules before your next measurement.
 
 > **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
 > *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
