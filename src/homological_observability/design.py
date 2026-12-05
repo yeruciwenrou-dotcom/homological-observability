@@ -32,6 +32,7 @@ def design_readouts(
     limits: TargetLimits | None = None,
     reverse_tree_order: bool = False,
     explain: bool = False,
+    explanation_backend: str = "cycles",
 ) -> dict:
     """Keep model.readouts fixed and minimize the number of added channels.
 
@@ -52,6 +53,7 @@ def design_readouts(
         limits,
         reverse_tree_order,
         explain=explain,
+        explanation_backend=explanation_backend,
     )
     result = {
         "feasible": None,

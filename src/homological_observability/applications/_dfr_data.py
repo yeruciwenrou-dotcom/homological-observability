@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .._artifacts import check_new_directory
 from .._observed_paths import observe_path, simulate_path
 from .._target_common import cochains_to_dict
 from ..model import GraphModel, IntegerReadout
@@ -188,8 +189,7 @@ def generate_dataset(
     if trajectories * grid_points > 1000000:
         raise ValueError("dataset exceeds the one-million snapshot budget")
     directory = Path(output_dir)
-    if directory.exists():
-        raise FileExistsError("dataset directory already exists")
+    check_new_directory(directory)
     q = rate_matrix()
     probability = stationary_distribution(q)
     rng = np.random.Generator(np.random.PCG64(seed))

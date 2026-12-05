@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "goal": "physical_count",
+  "mapping": {
+    "time": "t",
+    "symbol": "y"
+  },
+  "units": {
+    "time": "s"
+  },
+  "source": "Identical, uninformative detector readings on an exact clock.",
+  "preparation_origin": 0,
+  "mechanism": {
+    "schema_version": 2,
+    "source": "Closed gate until the switch; a two-state absorber then opens at 1e7/s. All paths emit x.",
+    "model": {
+      "states": [
+        "ready",
+        "done"
+      ],
+      "channels": [
+        {
+          "id": "cross",
+          "from": "ready",
+          "to": "done"
+        }
+      ]
+    },
+    "initial": {
+      "ready": 1
+    },
+    "emissions": {
+      "ready": {
+        "x": 1
+      },
+      "done": {
+        "x": 1
+      }
+    },
+    "target": {
+      "name": "crossing",
+      "unit": "counts",
+      "increments": {
+        "cross": 1
+      }
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "time_unit": "s",
+    "candidates": [
+      {
+        "name": "pulse",
+        "rates": {
+          "cross": 0
+        },
+        "segments": [
+          {
+            "start": 1700000000.5,
+            "rates": {
+              "cross": 10000000.0
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "t": "1700000000.499999750",
+      "y": "x"
+    },
+    {
+      "t": "1700000000.500000100",
+      "y": "x"
+    }
+  ]
+}

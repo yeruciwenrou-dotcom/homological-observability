@@ -6,7 +6,7 @@
 
 The calculation reproduces the finite-cycle bridge posteriors, critical count
 limits, the Poisson-averaged binomial MAP identity, and the reciprocal-lattice
-peak mechanism presented in the paper.
+peak mechanism presented in Liu et al. [1].
 
 ## What the calculations explain
 
@@ -36,8 +36,8 @@ unit.
 | --- | ---: | ---: |
 | C3 leading-count TV upper bound | 0.139006 | 0.00916801 |
 | C4 visible-count TV upper bound | 0.134346 | 0.00914885 |
-| C3 mean per winding direction | 0.33516 | 0.487655 |
-| C4 mean visible count | 0.679305 | 0.975361 |
+| C3 mean two-jump detour count per direction | 0.33516 | 0.487655 |
+| C4 mean count of opposite-endpoint windows | 0.679305 | 0.975361 |
 
 The C3 and C4 count laws move toward their critical Poisson limits as temporal
 resolution is refined. The local C3 bridge approximation improves along this
@@ -68,3 +68,7 @@ similar. This is a mechanism check, separate from the finite-ring experiments.
 
 The committed CSV tables are the numerical reference layer. The general
 theorems and their assumptions are established analytically in the paper.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

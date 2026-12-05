@@ -1,0 +1,38 @@
+{
+  "initial": "uniform",
+  "model": {
+    "channels": [
+      [
+        0,
+        0,
+        15.625,
+        1
+      ]
+    ],
+    "endpoint_potential": [
+      7
+    ]
+  },
+  "record": {
+    "state_masks": [
+      [
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "times": [
+      0.25,
+      1.0
+    ]
+  },
+  "schema_version": 3,
+  "source": "analytic Poisson clock",
+  "target": "clicks",
+  "time_unit": "s",
+  "numerics": {
+    "mode": "estimate",
+    "grid_size": 69
+  }
+}

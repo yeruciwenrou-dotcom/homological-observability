@@ -1,0 +1,96 @@
+{
+  "counts": {
+    "marker": 1,
+    "trials": 80
+  },
+  "event": {
+    "nonzero_coordinate": 0
+  },
+  "group": {
+    "finite_moduli": [
+      2
+    ],
+    "free_rank": 1
+  },
+  "levy": [],
+  "operation": "condition",
+  "opportunities": [
+    {
+      "law": [
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "7/10"
+        },
+        {
+          "mark": [
+            0,
+            1
+          ],
+          "probability": "3/10"
+        }
+      ],
+      "name": "marker",
+      "rate": 1
+    },
+    {
+      "law": [
+        {
+          "mark": [
+            1,
+            0
+          ],
+          "probability": "1/11000"
+        },
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "10999/11000"
+        }
+      ],
+      "name": "trials",
+      "rate": 80
+    }
+  ],
+  "readout": "hits",
+  "readouts": {
+    "hits": {
+      "codomain": {
+        "finite_moduli": [],
+        "free_rank": 1
+      },
+      "matrix": [
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  "residue": [
+    80
+  ],
+  "schema_version": 1,
+  "source": "A binary mark is independent of the 80 observed hits.",
+  "target": {
+    "codomain": {
+      "finite_moduli": [
+        2
+      ],
+      "free_rank": 0
+    },
+    "matrix": [
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "target_shift": [
+    0
+  ]
+}

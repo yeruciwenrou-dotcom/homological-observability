@@ -18,9 +18,16 @@ def producer_identity() -> dict[str, Any]:
     to its last commit. Paths, timestamps, bytecode and caches are excluded.
     """
     root = resources.files("homological_observability")
-    files = [
-        (entry.name, entry) for entry in root.iterdir() if entry.name.endswith(".py")
-    ]
+
+    def python_files(directory, prefix=""):
+        for entry in directory.iterdir():
+            name = prefix + entry.name
+            if entry.name.endswith(".py") and entry.is_file():
+                yield name, entry
+            elif entry.is_dir() and entry.joinpath("__init__.py").is_file():
+                yield from python_files(entry, name + "/")
+
+    files = list(python_files(root))
     files.extend(
         ("schemas/" + entry.name, entry)
         for entry in root.joinpath("schemas").iterdir()

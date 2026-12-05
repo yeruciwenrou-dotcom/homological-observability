@@ -223,6 +223,12 @@
     },
     "explain": {
       "type": "boolean"
+    },
+    "explanation_backend": {
+      "enum": [
+        "cycles",
+        "generators"
+      ]
     }
   },
   "required": [

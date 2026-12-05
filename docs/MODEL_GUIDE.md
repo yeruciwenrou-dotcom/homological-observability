@@ -1,5 +1,12 @@
 # Model guide
 
+The phase diagram uses a bidirectional simple graph and regular noiseless
+vertex observations. On directed channels, `target` checks whether two
+reachable events with the same state record can differ in their target
+increment. A marked `posterior` request adds rates, frame times and a detector
+calibration to infer a count from one record. Unit-mark models with ideal
+observation masks can also request a Fourier enclosure.
+
 Choose the input format for the question you want to answer:
 
 | Task | Command | Input |
@@ -8,16 +15,23 @@ Choose the input format for the question you want to answer:
 | Minimize additional counters for one or more targets | `design` | [Fixed readouts, targets and candidate scalar channels](TARGET_TASKS.md#use-your-own-target) |
 | Estimate one integer target from a measured record | `posterior` | [Graph, target, whole-record counts, snapshots and directed rates](FINITE_RECORDS.md#use-your-own-model) |
 | Compare sampling schedules and counters on the same paths | `compare-protocols` | [Recording protocols and complete or simulated event histories](FINITE_RECORDS.md#compare-recording-protocols) |
+| Distinguish parallel physical events or choose a sensor for them | `target` / `design` | [Directed channels, permitted initial states and integer increments](TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| Infer a physical count from noisy detector frames | `posterior` | [Candidate mechanisms, calibration and observed frames](FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) |
+| Choose a future sensor or frame before recording | `compare-protocols` | [Candidate protocols and a calibrated model](FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) |
+| Import a table with units and calibration | `onboard` | [Tabular measurements](AGENT_GUIDE.md) |
+| Verify a saved run | `replay` | [Request, result and checksums](OUTPUT_CONTRACT.md) |
 | Analyze one observation configuration | `analyze` | [Graph, readouts, and analysis settings](#topology-analysis-model) |
 | Compare candidate counter configurations | `compare` | [A study with shared conditions and named candidates](#configuration-study) |
-| Construct a rate-dependent critical experiment | `critical` | [Graph, readouts, exact directed rates, and critical settings](#critical-experiment-model) |
+| Construct a rate-dependent critical catalogue | `critical MODEL` | [Graph, readouts, exact directed rates, and critical settings](#critical-experiment-model) |
+| Recover a target in the critical limit | `critical --request` | [Group-valued marks, opportunity counts or intensities, and readout](CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts) |
 
 See the [installation instructions](../README.md#install) to set up the commands.
 The [scientific ML guide](SCIENTIFIC_ML.md) describes the separate paired-data
 and prediction-file formats used by the DFR application.
 
-All model formats use the graph and readout conventions below. Each command checks
-the fields required by its own format.
+The graph conventions below apply to topology, configuration studies and
+critical catalogues. Directed-channel requests assign increments to individual
+events, so two transitions between the same states can carry different marks.
 
 ## From a physical model to an input
 
@@ -80,7 +94,7 @@ The graph must be finite, connected, undirected, and simple. Vertices are
 nonempty unique strings. Every edge contains exactly two known, distinct
 vertices. Repeating an undirected edge in either orientation is an error.
 
-For the paper's continuous-time Markov interpretation, an undirected edge
+For the paper's continuous-time Markov interpretation [1], an undirected edge
 means that both directed transition rates are positive. Their numerical values
 are unnecessary for the exact filtration and therefore are not accepted by
 this model. A one-way or zero-rate edge requires a different,
@@ -337,7 +351,7 @@ for statuses, scopes, and exact evidence.
 
 ## Critical experiment model
 
-The `critical` command reads a JSON document with `schema_version: 1` under a separate schema:
+The catalogue command `critical MODEL` reads a JSON document with `schema_version: 1` under a separate schema:
 [`critical-model.schema.json`](../src/homological_observability/schemas/critical-model.schema.json).
 It is available in Python through `load_critical_model_schema()`.
 
@@ -439,3 +453,7 @@ contract and exit code 2.
 The [rate-dependent critical guide](CRITICAL_EXPERIMENT.md) explains how the
 example's exact path weights become its conditional mark laws and Poisson
 intensities.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

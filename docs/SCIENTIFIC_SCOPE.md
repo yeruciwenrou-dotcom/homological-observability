@@ -21,7 +21,7 @@ accurate estimate of a long-time average current need not identify the exact
 integer count in a single run. Likewise, zero mean current at equilibrium
 does not remove the alternative cycle histories compatible with snapshots.
 
-The paper studies this question for finite-state Markov jump processes. It
+The paper studies this question for finite-state Markov jump processes [1]. It
 gives the observer complete knowledge of the transition generator $Q$, so the
 benchmark has no uncertainty about the dynamics. Even with this knowledge,
 finite-resolution records can leave several cycle histories possible. The
@@ -37,13 +37,16 @@ record, the [posterior calculation](FINITE_RECORDS.md) uses the known rates to
 weight the target values compatible with the snapshots and counters. It also
 gives the probability of error when reporting the most likely value.
 
-The [target interfaces](TARGET_TASKS.md) ask a more specific question: do the
-fixed readouts and endpoints determine a chosen integer trajectory quantity?
-They provide an exact decoder or a closed-chain ambiguity witness, and can
-search a supplied pool for the smallest set of additional scalar channels.
-This algebraic decision needs the support and counter rules, without numerical
-rates or cycle enumeration. Optional explanations connect its unresolved
-target directions to the paper's exposure filtration.
+On a simple graph, the [target interfaces](TARGET_TASKS.md) test whether fixed
+counters and endpoints determine a chosen integer trajectory quantity. They
+give an exact decoder or a closed-chain ambiguity witness. For a directed
+mechanism with parallel channels, the same interface identifies reachable
+single-event substitutions and finds the smallest set of supplied sensors that
+separates them. A longer sequence of jumps can still conceal a different count.
+Both structural tests use the allowed transitions and counter rules. On a graph
+the unresolved target directions can also be traced to the exposure filtration.
+
+For a finite acquisition, specify the channels, sampling times, and detector calibration. The finite-record solver can then infer a count on the observed trajectory or compare measurements for an independent trial. [Import the observations and replay the calculation](AGENT_GUIDE.md).
 
 ## How local ambiguity accumulates
 
@@ -92,7 +95,8 @@ Choose the row that matches the inputs you have or the measurements you can chan
 | Research task | Inputs to vary | What the result tells you |
 | --- | --- | --- |
 | [Infer a target from one record](FINITE_RECORDS.md#use-your-own-model) | Measured snapshots, signed counts and known rates | Compatible integer values, their probabilities and the error risk of the most likely value |
-| [Compare recording protocols](FINITE_RECORDS.md#compare-recording-protocols) | Snapshot spacing and counters on the same complete event paths | Paired changes in error risk, snapshot count and number of counters |
+| [Re-observe a set of complete paths](FINITE_RECORDS.md#compare-recording-protocols) | Snapshot spacing and counters on the same complete event paths | Paired changes in error risk, snapshot count and number of counters |
+| [Plan an independent future run](FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) | A calibrated mechanism, candidate frames or sensors, and the loss | Predicted risk for each protocol under the supplied model or model weights |
 | [Test whether a target is determined](TARGET_TASKS.md#use-your-own-target) | Fixed counters and integer targets | An exact decoder or an ambiguity witness, and target values for legal sufficient records |
 | [Choose additional counters](TARGET_TASKS.md#three-calculation-interfaces) | Candidate channels alongside the existing counters | Minimum additions, alternative choices and reconstruction certificates |
 | [Evaluate ML predictions](SCIENTIFIC_ML.md#supply-your-models-predictions) | Observation scheme and model predictions | Held-out errors, baselines and a separate test on records with identical inputs |
@@ -144,12 +148,13 @@ cumulative integer measurement. The study compares the information supplied by
 those candidates. The researcher supplies the candidate instruments and
 assesses their physical costs.
 
-A [finite record](FINITE_RECORDS.md#use-your-own-model) supplies the observed
-states on a regular grid and any whole-record signed counts. The posterior
-conditions on the first observed state. Known rates are needed to assign
-probabilities to unresolved target values. The numerical calculation supports
-one scalar target with at most two independent integer coordinates across
-the target and counters. Exact reconstruction can also succeed at higher rank.
+On a regular noiseless grid, `posterior` conditions on the first state and
+estimates the distribution of one integer target at joint target-and-counter
+rank one or two. A target already determined by the observations can also be
+decoded at higher rank. For finite marked records, specify the directed physical
+channels, initial preparation and detector model. Prescribed irregular frames,
+frame likelihoods and several candidate rate models are supported. Unit marks
+and ideal masks also admit a Fourier enclosure.
 
 The separate `critical` input adds:
 
@@ -236,12 +241,16 @@ marked-Poisson object.
 
 The inputs specify a support graph and exact measurement rules. Estimating an
 unknown graph, transition rates, or hidden states from data is a separate
-inference task. Noisy, adaptive, or irregular observations likewise need an
-observation model beyond the noiseless regular snapshots and exact integer
-counters used here. For protocol comparisons, supply complete event histories
-or simulate paths on your own supported graph from known rates and an initial
-distribution. The DFR application also accepts externally trained predictors
-and scores them against the recorded experimental targets.
+inference task. The asymptotic phase diagram assumes regular noiseless snapshots
+and fixed exact integer counters. Finite records can have a prescribed irregular
+schedule and calibrated observation noise. Choosing observation times in response
+to the evolving record requires a separate acquisition model. To compare recording
+protocols on the same set of paths, supply complete event histories or simulate
+them from a known generator and preparation. For a future independent trajectory,
+a calibrated channel model can enumerate short frame sequences or sample paired
+outcomes to compare prospective error risks. The DFR application also accepts
+predictions from external models and scores them against the known targets on
+its simulated paths.
 
 Dense, critical, and sparse labels describe limits under a specified sampling
 scaling. The critical result gives a limiting generative specification and
@@ -292,3 +301,7 @@ exact rational arithmetic. `max_paths` bounds the exact walk count;
 `max_integer_digits` and `max_output_records` apply to observed exact values
 and public records. Exceeding any ceiling produces an atomic `LIMIT_REACHED`
 result rather than a partial path catalogue or limit law.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

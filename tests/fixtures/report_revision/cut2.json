@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "source": "Poisson(1) increments, target modulo 6, conditioned on X mod 3 = 0",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      6
+    ]
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        6
+      ]
+    },
+    "matrix": [
+      [
+        1
+      ]
+    ]
+  },
+  "readouts": {
+    "sensor": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          3
+        ]
+      },
+      "matrix": [
+        [
+          1
+        ]
+      ]
+    }
+  },
+  "operation": "condition",
+  "readout": "sensor",
+  "residue": [
+    0
+  ],
+  "target_shift": [
+    0
+  ],
+  "opportunities": [],
+  "counts": {},
+  "levy": [
+    {
+      "mark": [
+        1
+      ],
+      "intensity": 1
+    }
+  ],
+  "limits": {
+    "event_cutoff": 2
+  },
+  "event": {
+    "nonzero_coordinate": 0
+  }
+}

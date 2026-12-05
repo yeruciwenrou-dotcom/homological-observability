@@ -1,0 +1,77 @@
+{
+  "schema_version": 2,
+  "source": "One-millisecond experiment; a molecule converts by one of two equal-rate routes. Exactly one conversion is detected.",
+  "time_unit": "s",
+  "model": {
+    "states": [
+      "S",
+      "P"
+    ],
+    "channels": [
+      {
+        "id": "A",
+        "from": "S",
+        "to": "P"
+      },
+      {
+        "id": "B",
+        "from": "S",
+        "to": "P"
+      }
+    ]
+  },
+  "target": {
+    "name": "A conversion",
+    "increments": {
+      "A": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "M",
+      "rates": {
+        "A": 1e-197,
+        "B": 1e-197
+      }
+    }
+  ],
+  "initial": {
+    "S": 1
+  },
+  "emissions": {
+    "S": {
+      "?": 1
+    },
+    "P": {
+      "?": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1.5,
+    "false_negative": 1
+  },
+  "record": {
+    "times": [
+      0.001
+    ],
+    "symbols": [
+      "?"
+    ],
+    "counter": {
+      "value": 1,
+      "efficiencies": {
+        "A": 6.5e-124,
+        "B": 3e-124
+      },
+      "dark_mean": 0
+    }
+  },
+  "weights": {
+    "basis": "prior",
+    "source": "one model",
+    "values": {
+      "M": 1
+    }
+  }
+}

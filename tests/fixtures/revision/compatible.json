@@ -1,0 +1,66 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "a",
+      "b"
+    ],
+    "channels": [
+      {
+        "id": "convert",
+        "from": "a",
+        "to": "b"
+      }
+    ]
+  },
+  "initial": {
+    "a": 1,
+    "b": 0
+  },
+  "candidates": [
+    {
+      "name": "off",
+      "rates": {
+        "convert": 0
+      }
+    },
+    {
+      "name": "on",
+      "rates": {
+        "convert": 1
+      }
+    }
+  ],
+  "time_unit": "s",
+  "source": "An irreversible switch with an exclusive product click",
+  "emissions": {
+    "a": {
+      "dark": 1,
+      "click": 0
+    },
+    "b": {
+      "dark": 0.5,
+      "click": 0.5
+    }
+  },
+  "record": {
+    "times": [
+      1
+    ],
+    "symbols": [
+      "click"
+    ]
+  },
+  "target": {
+    "name": "conversion",
+    "increments": {
+      "convert": 1
+    }
+  },
+  "query": {
+    "kind": "integer"
+  },
+  "acquisition": {
+    "id": "day1"
+  }
+}

@@ -3,7 +3,7 @@
 This note is a software-oriented technical supplement to
 [Stochastic Histories at Finite Temporal Resolution: Homological Observability
 and Information Phase Diagrams in Markov Jump Processes](https://doi.org/10.5281/zenodo.23424849).
-The exposure filtration and hidden-history entropy law come from the paper.
+The exposure filtration and hidden-history entropy law come from the paper [1].
 The target-image, conditional-entropy and minimum-readout arguments below are
 derived here for target diagnosis, readout design and scientific ML applications.
 
@@ -213,3 +213,7 @@ trajectories and reported separately.
 
 Run `python -W error -m unittest discover -s tests -v` after source installation.
 The [application tutorial](SCIENTIFIC_ML.md) reproduces the fixed-data measurements.
+
+**Reference**
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

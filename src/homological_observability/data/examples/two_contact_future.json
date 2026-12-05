@@ -1,0 +1,114 @@
+{
+  "candidates": [
+    {
+      "name": "symmetric",
+      "rates": {
+        "drain-in": 1,
+        "drain-out": 1,
+        "source-in": 1,
+        "source-out": 1
+      }
+    }
+  ],
+  "emissions": {
+    "empty": {
+      "0": 1,
+      "1": 0
+    },
+    "filled": {
+      "0": 0,
+      "1": 1
+    }
+  },
+  "initial": {
+    "empty": 1
+  },
+  "model": {
+    "channels": [
+      {
+        "from": "empty",
+        "id": "source-in",
+        "to": "filled"
+      },
+      {
+        "from": "empty",
+        "id": "drain-in",
+        "to": "filled"
+      },
+      {
+        "from": "filled",
+        "id": "source-out",
+        "to": "empty"
+      },
+      {
+        "from": "filled",
+        "id": "drain-out",
+        "to": "empty"
+      }
+    ],
+    "states": [
+      "empty",
+      "filled"
+    ]
+  },
+  "protocols": [
+    {
+      "name": "frames",
+      "times": [
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "exact_readout": {
+        "increments": {
+          "source-in": 1,
+          "source-out": 1
+        },
+        "name": "source turnstile clicks",
+        "unit": "clicks"
+      },
+      "name": "gross",
+      "times": [
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "exact_readout": {
+        "increments": {
+          "source-in": 1,
+          "source-out": -1
+        },
+        "name": "signed source current",
+        "unit": "electrons"
+      },
+      "name": "signed",
+      "times": [
+        0.1,
+        0.2
+      ]
+    }
+  ],
+  "query": {
+    "kind": "integer"
+  },
+  "schema_version": 2,
+  "source": "Illustrative two-contact electron island with four equal channel rates of 1/s.",
+  "target": {
+    "increments": {
+      "drain-in": -1,
+      "drain-out": 1
+    },
+    "name": "net electrons delivered to the drain",
+    "unit": "electrons"
+  },
+  "time_unit": "s",
+  "weights": {
+    "basis": "prior",
+    "source": "one fixed symmetric model",
+    "values": {
+      "symmetric": 1.0
+    }
+  }
+}

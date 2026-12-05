@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "a",
+      "b"
+    ],
+    "channels": [
+      {
+        "id": "convert",
+        "from": "a",
+        "to": "b"
+      }
+    ]
+  },
+  "initial": {
+    "a": 1,
+    "b": 0
+  },
+  "candidates": [
+    {
+      "name": "slow",
+      "rates": {
+        "convert": 0.05
+      }
+    },
+    {
+      "name": "fast",
+      "rates": {
+        "convert": 2.0
+      }
+    }
+  ],
+  "time_unit": "s",
+  "source": "Two preparations; irreversible conversion; 10 percent symmetric detector error.",
+  "emissions": {
+    "a": {
+      "0": 0.9,
+      "1": 0.1
+    },
+    "b": {
+      "0": 0.1,
+      "1": 0.9
+    }
+  },
+  "record": {
+    "times": [
+      0.0,
+      1.0
+    ],
+    "symbols": [
+      "0",
+      "1"
+    ]
+  },
+  "target": {
+    "name": "conversion",
+    "increments": {
+      "convert": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_negative": 1,
+    "false_positive": 3
+  },
+  "acquisition": {
+    "id": "test-molecule",
+    "parent_request_sha256": "7628cfc48972f224740d1dd0f38f8774fc39c59729141c13e8d3842ebd8ea4e2"
+  },
+  "weights": {
+    "basis": "conditioned_on_current_record",
+    "source": "time-zero readout calibration. Equal likelihood under both candidates",
+    "values": {
+      "slow": 0.5,
+      "fast": 0.5
+    },
+    "prior_values": {
+      "slow": 0.5,
+      "fast": 0.5
+    }
+  }
+}

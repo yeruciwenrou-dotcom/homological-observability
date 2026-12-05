@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "homological-observability"
-version = "2.2.0"
-description = "Determine which cycle histories snapshots and counters can recover in finite-state Markov jump processes. With known rates, estimate net winding probabilities for a single record."
+version = "2.3.0"
+description = "Identify hidden cycle and channel histories, design counters, infer accumulated counts from noisy records, and compare future observations in Markov jump processes."
 readme = "docs/PYPI.md"
 requires-python = ">=3.11,<3.14"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [
   { name = "HongZheng Liu" },
   { name = "YiNuo Tian" },
@@ -43,7 +43,7 @@ dependencies = [
   "networkx>=3.6,<4",
   "numpy>=2.3,<3",
   "pandas>=2.2,<3",
-  "pillow>=13.0.0,<14",
+  "mpmath>=1.3,<2",
   "scipy>=1.17,<2",
   "sympy>=1.14,<2",
 ]
@@ -52,7 +52,6 @@ dependencies = [
 test = [
   "build>=1.3,<2",
   "jsonschema>=4.25,<5",
-  "mpmath>=1.3,<2",
   "ruff>=0.12,<1",
 ]
 
@@ -63,9 +62,9 @@ homological-observability = "homological_observability.cli:main"
 Paper = "https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes"
 "Paper DOI" = "https://doi.org/10.5281/zenodo.23424849"
 Repository = "https://github.com/yeruciwenrou-dotcom/homological-observability"
-Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md"
+Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md"
 Issues = "https://github.com/yeruciwenrou-dotcom/homological-observability/issues"
-Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/CHANGELOG.md"
+Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -74,9 +73,70 @@ include-package-data = true
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.data-files]
+"share/homological-observability/examples" = ["examples/*.json", "examples/*.md", "examples/score_spinner_holdout.py"]
+"share/homological-observability/docs" = ["docs/*.md", "docs/*.svg", "docs/*.pdf"]
+"share/homological-observability" = ["README.md", "PAPER_MAP.md", "CHANGELOG.md", "CITATION.cff", "CONTRIBUTING.md", "LICENSE", "NOTICE", "explore_cycles.py"]
+
+"share/homological-observability/results" = ["results/*.md", "results/*.png", "results/*.svg", "results/*.csv", "results/*.json"]
+"share/homological-observability/src/homological_observability/schemas" = ["src/homological_observability/schemas/*.json"]
+"share/homological-observability/src/homological_observability" = [
+  "src/homological_observability/__init__.py",
+  "src/homological_observability/_critical_catalogue.py",
+  "src/homological_observability/_short_generators.py",
+  "src/homological_observability/_target_explanation.py",
+  "src/homological_observability/analysis.py",
+  "src/homological_observability/cli.py",
+  "src/homological_observability/comparison.py",
+  "src/homological_observability/critical.py",
+  "src/homological_observability/critical_experiment.py",
+  "src/homological_observability/cycles.py",
+  "src/homological_observability/design.py",
+  "src/homological_observability/examples.py",
+  "src/homological_observability/filtration.py",
+  "src/homological_observability/homology.py",
+  "src/homological_observability/integer_lattice.py",
+  "src/homological_observability/lattice.py",
+  "src/homological_observability/marked_records.py",
+  "src/homological_observability/model.py",
+  "src/homological_observability/phase.py",
+  "src/homological_observability/posterior.py",
+  "src/homological_observability/protocols.py",
+  "src/homological_observability/reference_appendix.py",
+  "src/homological_observability/reporting.py",
+  "src/homological_observability/reproduction.py",
+  "src/homological_observability/target.py",
+]
+"share/homological-observability/src/homological_observability/applications" = [
+  "src/homological_observability/applications/dfr.py",
+]
+"share/homological-observability/tests" = [
+  "tests/test_comparison_math.py",
+  "tests/test_critical_catalogue.py",
+  "tests/test_critical_product_contract.py",
+  "tests/test_cycles.py",
+  "tests/test_documentation.py",
+  "tests/test_extreme_inputs.py",
+  "tests/test_filtration.py",
+  "tests/test_finite_records.py",
+  "tests/test_integer_lattice.py",
+  "tests/test_model_io.py",
+  "tests/test_numerical_boundaries.py",
+  "tests/test_phase.py",
+  "tests/test_product_contract.py",
+  "tests/validate_distribution.py",
+  "tests/validate_graph_atlas.py",
+  "tests/validate_schema.py",
+]
+"share/homological-observability/tools" = [
+  "tools/freeze_examples.py",
+]
+
 [tool.setuptools.package-data]
 homological_observability = [
+  "py.typed",
   "data/examples/*.json",
+  "data/examples/*.npz",
   "data/dfr/*.json",
   "data/studies/*.json",
   "data/reference/*.csv",

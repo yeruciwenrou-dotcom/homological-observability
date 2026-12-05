@@ -1,0 +1,72 @@
+{
+  "schema_version": 2,
+  "source": "Independent report-scope counterexample: one possible absorbing event, blind endpoint, explicit candidate prior.",
+  "model": {
+    "states": [
+      "ready",
+      "done"
+    ],
+    "channels": [
+      {
+        "id": "event",
+        "from": "ready",
+        "to": "done"
+      }
+    ]
+  },
+  "initial": {
+    "ready": 1
+  },
+  "emissions": {
+    "ready": {
+      "dark": 1
+    },
+    "done": {
+      "dark": 1
+    }
+  },
+  "target": {
+    "name": "absorbing events",
+    "unit": "event",
+    "increments": {
+      "event": 1
+    }
+  },
+  "time_unit": "s",
+  "candidates": [
+    {
+      "name": "inactive",
+      "rates": {
+        "event": 0
+      }
+    },
+    {
+      "name": "active",
+      "rates": {
+        "event": 1
+      }
+    }
+  ],
+  "weights": {
+    "basis": "prior",
+    "source": "Declared calibration uncertainty",
+    "values": {
+      "inactive": 0.01,
+      "active": 0.99
+    }
+  },
+  "record": {
+    "times": [
+      1
+    ],
+    "symbols": [
+      "dark"
+    ]
+  },
+  "limits": {
+    "max_steps": 1
+  },
+  "query": {
+    "kind": "integer"
+  }
+}

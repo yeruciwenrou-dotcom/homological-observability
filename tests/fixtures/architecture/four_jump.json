@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "source": "clock calibrated at 1 event per second",
+  "time_unit": "s",
+  "model": {
+    "states": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "channels": [
+      {
+        "id": "j1",
+        "from": "0",
+        "to": "1"
+      },
+      {
+        "id": "j2",
+        "from": "1",
+        "to": "2"
+      },
+      {
+        "id": "j3",
+        "from": "2",
+        "to": "3"
+      },
+      {
+        "id": "j4",
+        "from": "3",
+        "to": "4"
+      }
+    ]
+  },
+  "target": {
+    "name": "chain completion",
+    "increments": {
+      "j4": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "calibrated",
+      "rates": {
+        "j1": 1e-83,
+        "j2": 1e-83,
+        "j3": 1e-83,
+        "j4": 1e-83
+      }
+    }
+  ],
+  "initial": {
+    "0": 1
+  },
+  "emissions": {
+    "0": {
+      "on": 1e-50,
+      "off": 1.0
+    },
+    "1": {
+      "on": 1e-50,
+      "off": 1.0
+    },
+    "2": {
+      "on": 1e-50,
+      "off": 1.0
+    },
+    "3": {
+      "on": 1e-50,
+      "off": 1.0
+    },
+    "4": {
+      "on": 1.0
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1.0,
+    "false_negative": 1e+285
+  },
+  "record": {
+    "times": [
+      1.0
+    ],
+    "symbols": [
+      "on"
+    ]
+  },
+  "weights": {
+    "basis": "prior",
+    "source": "known instrument",
+    "values": {
+      "calibrated": 1.0
+    }
+  }
+}

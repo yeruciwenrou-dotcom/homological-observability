@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "source": "Two independent bits, first random at preparation and second flipped by a Poisson process. One observation bit is available.",
+  "group": {
+    "free_rank": 0,
+    "finite_moduli": [
+      2,
+      2
+    ]
+  },
+  "levy": [
+    {
+      "mark": [
+        0,
+        1
+      ],
+      "intensity": "1/20"
+    }
+  ],
+  "opportunities": [
+    {
+      "name": "prepare",
+      "rate": 1,
+      "law": [
+        {
+          "mark": [
+            0,
+            0
+          ],
+          "probability": "49/50"
+        },
+        {
+          "mark": [
+            1,
+            0
+          ],
+          "probability": "1/50"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "prepare": 1
+  },
+  "target": {
+    "codomain": {
+      "free_rank": 0,
+      "finite_moduli": [
+        2,
+        2
+      ]
+    },
+    "matrix": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ]
+  },
+  "target_shift": [
+    0,
+    0
+  ],
+  "readouts": {
+    "read_X": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2
+        ]
+      },
+      "matrix": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "read_Y": {
+      "codomain": {
+        "free_rank": 0,
+        "finite_moduli": [
+          2
+        ]
+      },
+      "matrix": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "operation": "compare_given_counts",
+  "limits": {
+    "tail": 0.05
+  }
+}

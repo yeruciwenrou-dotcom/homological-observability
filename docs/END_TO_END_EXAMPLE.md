@@ -141,7 +141,7 @@ ambiguity that contributes to the information phase law.
 
 ## Phase interpretation
 
-The paper assigns layer $m$ the critical exponent
+The paper [1] assigns layer $m$ the critical exponent
 
 $$
 \alpha_m=\frac{1}{m-1}.
@@ -303,3 +303,7 @@ weights of competing paths at criticality, the
 exact rates and construct the limiting mark law. The
 [scientific scope](SCIENTIFIC_SCOPE.md) describes the assumptions behind these
 uses.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

@@ -55,6 +55,12 @@ def main() -> None:
         )
 
     print(f"C{args.cycle} bridge: residue={args.residue}, delta={args.delta:g}")
+    print(
+        "Each direction has unit jump rate. D is the clockwise minus counterclockwise jump count."
+    )
+    print(
+        f"Winding k uses the forward endpoint reference r = {args.residue}: D = r + {args.cycle}k."
+    )
     print(f"endpoint probability: {endpoint:.12g}\n")
     print(f"{'winding':>9}  {'lifted displacement':>19}  {'posterior':>14}")
     for winding, displacement, posterior in rows:

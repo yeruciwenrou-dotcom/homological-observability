@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "goal": "physical_count",
+  "units": {
+    "time": "s"
+  },
+  "source": "independent blind B",
+  "acquisition_id": "B",
+  "conditioned_weights": "prior_for_new_record",
+  "template_observations": "discard",
+  "rows": [
+    {
+      "t": 1.5
+    }
+  ],
+  "mapping": {
+    "time": "t"
+  },
+  "observations": {
+    "likelihoods": [
+      {
+        "ready": 1,
+        "lit": 1,
+        "unlit": 1
+      }
+    ]
+  },
+  "mechanism": {
+    "schema_version": 2,
+    "time_unit": "s",
+    "source": "Independent branch calibration; two units total hazard per second",
+    "model": {
+      "states": [
+        "ready",
+        "lit",
+        "unlit"
+      ],
+      "channels": [
+        {
+          "id": "red-lit",
+          "from": "ready",
+          "to": "lit"
+        },
+        {
+          "id": "blue-lit",
+          "from": "ready",
+          "to": "lit"
+        },
+        {
+          "id": "red-unlit",
+          "from": "ready",
+          "to": "unlit"
+        },
+        {
+          "id": "blue-unlit",
+          "from": "ready",
+          "to": "unlit"
+        }
+      ]
+    },
+    "initial": {
+      "ready": 1
+    },
+    "emissions": {
+      "ready": {
+        "no": 1
+      },
+      "lit": {
+        "yes": 1
+      },
+      "unlit": {
+        "no": 1
+      }
+    },
+    "target": {
+      "name": "red channel on absorption",
+      "increments": {
+        "red-lit": 1,
+        "red-unlit": 1
+      }
+    },
+    "candidates": [
+      {
+        "name": "dim",
+        "rates": {
+          "red-lit": 0.25,
+          "blue-lit": 0.25,
+          "red-unlit": 1.5,
+          "blue-unlit": 0
+        }
+      },
+      {
+        "name": "bright",
+        "rates": {
+          "red-lit": 0.75,
+          "blue-lit": 0.75,
+          "red-unlit": 0,
+          "blue-unlit": 0.5
+        }
+      }
+    ],
+    "weights": {
+      "basis": "conditioned_on_current_record",
+      "source": "Independent closed-form visible branch ratios",
+      "values": {
+        "dim": 0.25,
+        "bright": 0.75
+      },
+      "evidence_sha256": "f2f7b6d4748abd51a906a14ad70e9e9e95d7d4aeaba0cbffd8a67f3b7ade5206",
+      "prior_values": {
+        "dim": 0.5,
+        "bright": 0.5
+      }
+    },
+    "acquisition": {
+      "id": "A"
+    },
+    "record": {
+      "times": [
+        1
+      ],
+      "symbols": [
+        "yes"
+      ]
+    },
+    "query": {
+      "kind": "nonzero"
+    }
+  }
+}

@@ -123,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
                 "discover",
                 "-s",
                 "tests",
+                "-t",
+                ".",
                 "-v",
             ],
             cwd=ROOT,

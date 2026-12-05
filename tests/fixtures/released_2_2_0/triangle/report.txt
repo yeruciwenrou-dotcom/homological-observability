@@ -1,0 +1,11 @@
+Target: turn (turn)
+Status: COMPLETE
+Record: NUMERICAL_POSTERIOR
+Integer support: 0 + 1 Z
+Most probable target: 0 turn
+Conditional 0-1 error risk: 0.1582878
+Leading probabilities: P(0)=0.8417122, P(-1)=0.078551928, P(1)=0.078551928, P(2)=0.0005908467, P(-2)=0.0005908467
+Replay request SHA-256: d38cc45346067454f0edb113c8b5879c05e9ba635a9fe357648bc27830567fd5
+
+Replay from this results directory:
+homological-observability posterior request.json

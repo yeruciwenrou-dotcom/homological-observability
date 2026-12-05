@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 import networkx as nx
 from sympy import Matrix
 
-from ._integer_io import check_integer_text
+from ._integer_io import check_integer_text, native_integer
 from ._target_common import (
     Budget,
     TargetLimits,
@@ -68,6 +68,7 @@ def analyze_target(
     limits: TargetLimits | None = None,
     reverse_tree_order: bool = False,
     explain: bool = False,
+    explanation_backend: str = "cycles",
 ) -> dict:
     """Decide whether the model's fixed readouts determine every target.
 
@@ -77,7 +78,14 @@ def analyze_target(
     """
     targets, limits = validate_call(model, targets, limits, reverse_tree_order)
     document = new_document(
-        "analyze", model, targets, (), limits, reverse_tree_order, explain=explain
+        "analyze",
+        model,
+        targets,
+        (),
+        limits,
+        reverse_tree_order,
+        explain=explain,
+        explanation_backend=explanation_backend,
     )
     result = {
         "sufficient": None,
@@ -113,9 +121,8 @@ def _record(model, values, kind, start, end):
         r.name for r in model.readouts
     }:
         raise ValueError("record keys must exactly match the fixed readout names")
+    values = {k: native_integer(v, "record value") for k, v in values.items()}
     for value in values.values():
-        if type(value) is not int:
-            raise TypeError("record values must be integers")
         check_integer_text(value, label="record value")
     if kind == "raw":
         if start not in model.vertices or end not in model.vertices:

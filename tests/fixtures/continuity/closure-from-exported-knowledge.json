@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "s",
+      "yes",
+      "no"
+    ],
+    "channels": [
+      {
+        "id": "Y",
+        "from": "s",
+        "to": "yes"
+      },
+      {
+        "id": "N",
+        "from": "s",
+        "to": "no"
+      }
+    ]
+  },
+  "initial": {
+    "s": 1
+  },
+  "candidates": [
+    {
+      "name": "yes",
+      "rates": {
+        "Y": 100,
+        "N": 0
+      }
+    },
+    {
+      "name": "no",
+      "rates": {
+        "Y": 0,
+        "N": 100
+      }
+    }
+  ],
+  "time_unit": "s",
+  "source": "Matched competing routes",
+  "emissions": {
+    "s": {
+      "hit": 0,
+      "other": 1
+    },
+    "yes": {
+      "hit": 3e-124,
+      "other": 1.0
+    },
+    "no": {
+      "hit": 1,
+      "other": 0
+    }
+  },
+  "record": {
+    "times": [
+      0.001,
+      0.006
+    ],
+    "symbols": [
+      "other",
+      "other"
+    ]
+  },
+  "target": {
+    "name": "route to yes endpoint",
+    "increments": {},
+    "endpoint_potential": {
+      "yes": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 4e-16,
+    "false_negative": 1e+308
+  },
+  "acquisition": {
+    "id": "subnormal-second",
+    "parent_request_sha256": "82a05084eefad87c7021f99a91b818225511221ef131887810fe2d9ce8584550"
+  },
+  "weights": {
+    "basis": "conditioned_on_current_record",
+    "source": "posterior from subnormal-first (a39beb2a4f57b282086b1f3d2e8b2125faad7a5ecb9599e630e7f3137145a13e)",
+    "values": {
+      "yes": 5e-324,
+      "no": 1.0
+    },
+    "evidence_sha256": "11eaff45d6df283ed2419e1f11fe34860a9517edf5914b2b0c765941cccfb50b",
+    "log_values": {
+      "yes": -744.8389578414027,
+      "no": 0.0
+    },
+    "prior_values": {
+      "yes": 5e-324,
+      "no": 1.0
+    },
+    "source_record": {
+      "times": [
+        0.001
+      ],
+      "symbols": [
+        "other"
+      ]
+    }
+  }
+}

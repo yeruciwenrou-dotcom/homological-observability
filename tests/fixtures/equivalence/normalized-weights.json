@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "s",
+      "yes",
+      "no"
+    ],
+    "channels": [
+      {
+        "id": "Y",
+        "from": "s",
+        "to": "yes"
+      },
+      {
+        "id": "N",
+        "from": "s",
+        "to": "no"
+      }
+    ]
+  },
+  "initial": {
+    "s": 1
+  },
+  "candidates": [
+    {
+      "name": "yes",
+      "rates": {
+        "Y": 100,
+        "N": 0
+      }
+    },
+    {
+      "name": "no",
+      "rates": {
+        "Y": 0,
+        "N": 100
+      }
+    }
+  ],
+  "time_unit": "s",
+  "source": "Matched competing routes",
+  "emissions": {
+    "s": {
+      "hit": 0,
+      "other": 1
+    },
+    "yes": {
+      "hit": 3e-124,
+      "other": 1.0
+    },
+    "no": {
+      "hit": 1,
+      "other": 0
+    }
+  },
+  "record": {
+    "times": [
+      1
+    ],
+    "symbols": [
+      "hit"
+    ]
+  },
+  "target": {
+    "name": "route to yes endpoint",
+    "increments": {},
+    "endpoint_potential": {
+      "yes": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 4e-16,
+    "false_negative": 1e+308
+  },
+  "acquisition": {
+    "id": "tracer"
+  },
+  "weights": {
+    "basis": "prior",
+    "source": "independent calibration",
+    "values": {
+      "yes": 1e-200,
+      "no": 1.0
+    }
+  }
+}

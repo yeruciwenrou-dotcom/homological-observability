@@ -5,13 +5,14 @@ the fields that explain your result.
 
 | Task | Python result | JSON contract |
 | --- | --- | --- |
-| `posterior` | Finite-record posterior dictionary | [Completion status and inference outcome](#single-record-posterior) |
-| `compare-protocols` | Paired protocol comparison dictionary | [Study status and per-path results](#paired-recording-protocols) |
-| `target` / `design` | Target-task dictionary | [Target task document](#target-task-document) |
+| `posterior` | Regular-grid, marked or enclosed posterior dictionary | [Regular-grid outcomes](#single-record-posterior) · [Marked and enclosed results](#research-tasks-in-23) |
+| `compare-protocols` | Comparison on shared paths or under a calibrated model | [Per-path results](#paired-recording-protocols) · [Prospective risks](#research-tasks-in-23) |
+| `target` / `design` | Target-task or directed-channel result dictionary | [Full-cycle target](#target-task-document) · [One-event substitutions](#research-tasks-in-23) |
 | DFR application | Case or evaluation dictionary | [Dataset and prediction protocol](TARGET_TASKS.md#dataset-and-prediction-protocol-v1) |
 | `analyze` / `example` | Immutable `TopologyAnalysis` | [Analysis document](#analysis-document-identity) |
 | `compare` | Comparison dictionary | [Configuration comparison document](#configuration-comparison-document) |
-| `critical` | Immutable `CriticalExperimentResult` | [Critical experiment document](#critical-experiment-document) |
+| `critical` | Immutable catalogue result or group-recovery dictionary | [Catalogue](#critical-experiment-document) · [Conditional and averaged recovery](#research-tasks-in-23) |
+| `onboard` | Measurement and calibration dictionary | [Acquisition identity and partial results](#table-identity-and-partial-results) |
 | `reproduce` | Reproduction result | [Calculation checks and reference agreement](#paper-reproduction) |
 
 JSON is the format for downstream processing. Terminal text and the topology
@@ -21,11 +22,24 @@ cover [exit codes](#process-exit-codes), [schemas](#bundled-schemas),
 
 <a name="finite-recording-tasks-and-generator-formats"></a>
 
+## Research tasks in 2.3
+
+Run `load_task_schema(task, document="request")` for the editable request, or `load_task_schema(task)` for the result. Each result schema name begins with `homological-observability.`.
+
+| Command | Result schema suffix | Scientific output |
+| --- | --- | --- |
+| target / design on directed channels | channel-target | Distinguishable one-event substitutions and witness histories |
+| posterior on noisy frames | marked-posterior | Candidate laws, model weights and a decision on this record |
+| posterior with Fourier propagation | enclosed-posterior | Integer estimate or enclosure with error budget |
+| compare-protocols on a marked model | marked-protocol-comparison | Future risk by protocol, enumeration or paired sampling |
+| critical --request / --example | critical-recovery | Conditional target law or prospective recovery success |
+| onboard | onboard | Measured quantities, calibrated inference or missing inputs |
+
 ## Finite-record results
 
 ### Single-record posterior
 
-For a single record, `posterior` writes `homological-observability.posterior`
+For a regular-grid graph record with exact counters, `posterior` writes `homological-observability.posterior`
 (v1). Read `status` for completion and `result.outcome` for the inference.
 A `COMPLETE` run can determine the target exactly (`EXACT`), return a
 `NUMERICAL_POSTERIOR`, or prove that the observations are incompatible with
@@ -36,7 +50,7 @@ for target support, probabilities and error estimates.
 
 ### Paired recording protocols
 
-For a protocol study, `compare-protocols` writes
+For a study that applies each protocol to the same complete event paths, `compare-protocols` writes
 `homological-observability.recording-protocol-comparison` (v1). Its top-level
 `status` is `COMPLETE` when every path has a resolved risk under every protocol.
 With `PARTIAL`, inspect the individual paths in `result.rows`. The
@@ -487,6 +501,8 @@ levels.
 | `compare` | Every candidate is `COMPLETE` | Comparison is `INCOMPLETE`: at least one candidate is partial, limited, or in error |
 | `critical` | Requested critical experiment is `COMPLETE` | `LIMIT_REACHED` |
 | `target` / `design` | Core is `COMPLETE`; explanation is `COMPLETE` or `NOT_REQUESTED` | Core or requested explanation is incomplete |
+| `onboard` | Measurement or model task complete | Missing inputs or incomplete inference, including a saved draft |
+| `replay` | Recomputed core and requested explanation are complete. Agreement is reported in `replay.assessment` | Recomputed work is incomplete, including a limited explanation or a matching `INPUTS_REQUIRED` draft |
 | `reproduce` | Calculation checks passed; reference comparison is reported separately | Reference evidence mismatched |
 
 Exit `2` reports CLI usage, file, JSON, validation, or controlled execution
@@ -504,6 +520,7 @@ for its public inputs and results. Open a schema below or load it from Python.
 
 | JSON schema | Python loader |
 | --- | --- |
+| [Research tasks in 2.3](#research-tasks-in-23) | `load_task_schema(task, document="request")` or `load_task_schema(task)` |
 | [Finite-record request](../src/homological_observability/schemas/posterior-request.schema.json) | `load_posterior_request_schema()` |
 | [Finite-record posterior](../src/homological_observability/schemas/posterior.schema.json) | `load_posterior_schema()` |
 | [Recording protocol study](../src/homological_observability/schemas/protocol-request.schema.json) | `load_protocol_request_schema()` |
@@ -522,6 +539,46 @@ for its public inputs and results. Open a schema below or load it from Python.
 
 Each loader returns a fresh dictionary, so callers can construct a validator or
 adapt a local copy without mutating package state.
+
+### Validate a replayed result
+
+For a saved task and its replay, select each result schema from its own
+`schema_name`. This covers the regular-grid and target tasks as well as the
+six [research task formats](#research-tasks-in-23). With `jsonschema`
+installed, save the following as `validate_result.py` and run
+`python validate_result.py fresh/result.json replay/result.json`.
+
+```python
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+import homological_observability as ho
+
+loaders = {
+    "posterior": ho.load_posterior_schema,
+    "recording-protocol-comparison": ho.load_protocol_comparison_schema,
+    "target-task": ho.load_target_task_schema,
+}
+
+
+def validate_result(filename):
+    result = json.loads(Path(filename).read_bytes())
+    task = result["schema_name"].removeprefix("homological-observability.")
+    schema = loaders[task]() if task in loaders else ho.load_task_schema(task)
+    Draft202012Validator(schema).validate(result)
+
+
+if __name__ == "__main__":
+    for filename in sys.argv[1:]:
+        validate_result(filename)
+        print(f"{filename} is valid")
+```
+
+Read `replay.assessment` and `replay.same_scientific_result` for the comparison
+outcome. A target archive can first acquire a detailed `producer` record on
+replay. Older replays can omit `replay.run_provenance_changes`.
 
 ### Matrix encoding
 
@@ -616,3 +673,122 @@ Target-task dictionaries use `render_target_text(result)` for terminal output.
 `write_target_bundle(result, "new-results")` saves `request.json`, `result.json`
 and `report.txt` in a new directory. The [target guide](TARGET_TASKS.md)
 describes their fields and replay commands.
+
+Replay checks the archived inputs, outputs and decisions. Establish independent calibration and held-out acquisition identities from experimental provenance. Overlapping windows from one recording share an acquisition.
+
+## Evidence in a research run
+
+Directed-channel, marked-record, enclosure, onboarding and critical runs
+provide a `qualification` with the actual execution status and evidence kind.
+In onboarding v1, `measurement_and_declared_calibration` is the shared
+category for this adapter. A result with `result.model_kind` describes an
+imported model. Any accompanying structural calculation uses the separately
+supplied event model and readouts. For a trajectory table, consult its source
+to distinguish measured from simulated data and read `missing_inputs` for
+additional evidence the requested physical count requires.
+Use the task-specific payload for each decision. A rational finite critical
+law can have rounded display values and a numerically evaluated entropy.
+A truncation range excludes floating-point rounding. Paired sampling estimates
+the loss of the documented numerical action rule. A full outward enclosure
+can establish the leading integer even when the requested accuracy for the
+whole distribution is still out of reach. The result retains the proven
+integer and its probability lower bound in that case.
+
+Saved requests retain their source, calibration and optional acquisition ID.
+Replaying a bundle creates a new run. The comparison checks discrete actions,
+integer labels and full certificates, and assesses truncation-only intervals
+at floating-point precision. A positive error and an exact zero remain
+distinguishable.
+
+### Conditional critical decisions
+
+For a fixed opportunity count and readout, inspect `result.conditional_mass_certificate`.
+Each retained atom carries its exact unnormalized mass on the joint readout and target image. All share the omitted exponential scale shown in the certificate. Use these masses only within the specified request. The certificate binds the request digest and reports the omitted mass upper bound. Exact fractions determine comparisons. The accompanying binary64 endpoints round outward.
+
+A unique label beats every retained and unseen competitor. An exact tie has a full-law proof, sometimes a translation symmetry that covers the whole Poisson tail. When `unseen_target_candidate` is true, the candidate list can omit a winning label. Zero retained evidence with a positive tail leaves the record unresolved. If the affine target shift is missing, only relative labels are available.
+
+For a nonzero-coordinate event, `bounded_decision.certificate` gives both action risks, their signed difference (True minus False), feasible actions and any equality proof. A strictly positive difference selects False. A difference straddling zero leaves both actions feasible unless an exact equality is proved. Costs and rational weights may be integers or rational strings. JSON floating-point weights represent their actual binary64 values.
+
+`limits.max_atoms` and `max_states` cap occupied projected states. `max_products`, `max_rational_bits`, `max_input_atoms` and `max_scalar_terms` bound work, exact scalar size, raw atom count and series length. A resource stop includes a reason. Conditional decision bounds apply under the declared model. Entropy and absolute evidence carry their own numerical qualifications. The existing prospective and fixed-count average methods retain their own evidence qualifications.
+
+The exact full-law binary risk bounds are in `bounded_decision.certificate.optimal_risk.exact`.
+The displayed retained-mass estimate can be zero while the full-law risk remains substantial.
+Losses follow the supplied costs and may exceed one. For absolute readout evidence with
+a positive projected Poisson rate, `evidence_analytic_range` estimates truncation endpoints
+in binary64. Its displayed width can be zero even when rounding error is present.
+
+A replay identifies invalid archived or current posterior probabilities separately
+from changed actions, qualifications and exact field equality. PMF total variation
+is computed only for matched, valid distributions. A singleton supported on one
+finite log mass is serialized with probability one. Finite log masses below
+binary64 display precision remain present in the posterior.
+
+### Table identity and partial results
+
+For a new named acquisition, the top-level onboard setting `acquisition_id` identifies this table. In the effective posterior, `acquisition.id` follows the current sample. `independent_given_model_of` identifies the preceding acquisition when independence conditional on the shared model was declared. The parent digest identifies the supplied mechanism request, and `weights.source` gives the origin of the model prior. Replaying an earlier import with conflicting identities can now return `INPUTS_REQUIRED`; the replay compares the results and preserves the archived input. A missing fit can leave an overall `INPUTS_REQUIRED` alongside `result.posterior.status = COMPLETE` and a measured displacement.
+
+A valid optional plateau fit with fewer than three position samples records
+`result.plateau_fit_status.status = INPUTS_REQUIRED`. A fit exceeding its positive
+`max_frames` budget records `LIMIT_REACHED`. These states retain the measured
+displacement and any independently completed calibrated posterior. The overall
+status reflects the unfinished fit; no fitted displacement is supplied. Invalid
+fit settings still raise an input error.
+
+### Fourier probability objects
+
+`residue_pmf` groups counts modulo the Fourier grid size. With that field present, a retained `map_probability` is the grid's leading **class** mass estimate. `map_probability_lower` bounds the probability of the particular integer, `unique_map_certified` certifies its rank, and `confidence_threshold_met` concerns the requested confidence. The whole integer distribution also has a requested TV tolerance. A coarse grid can certify the integer and leave the full distribution unresolved (exit 1). The legacy reason `integer_unresolved_on_fourier_grid` refers to grid resolution; consult the separate decision fields for the integer.
+
+
+### Exact clocks in calibrated requests
+
+Author-supplied JSON and CSV clock coordinates retain their decimal values. A Python
+float retains its binary value.
+Whole ticks and rational strings are exact. Conversion between units and subtraction
+of the preparation origin precede numerical propagation. The marked and enclosure
+backends use the same frame ordering. The schema-1 regular-grid convention is unchanged.
+
+The in-memory `ChannelExperiment`, `RecordStudy` and `onboard_data` constructors
+preserve `Fraction` clock coordinates using the same exact interchange values.
+Direct task dictionaries continue to use JSON values, with rational strings for
+exact noninteger times. Other numeric fields retain their existing interpretation.
+
+For an exported table record, restore absolute time from
+`record_clock.absolute_coordinates` when present. Otherwise `record.times` already
+contains the absolute coordinates. A conditioned-weight binding identifies the
+acquisition, instrument, observations and exact schedule. Equivalent time spellings
+share a binding. A historical signature can be converted only after it verifies
+against its source evidence. Replaying a saved run checks the original bytes and
+request identity before computing the current result.
+
+
+The JSON report and archive use the same clock encoding for each runnable request.
+This includes the top-level `request`, the onboard `result.posterior_request` and
+the posterior envelope's own request. These objects can be passed to the matching
+public command. Numeric rates and measured values keep their existing format.
+
+A replay that restates a verified evidence binding saves the
+canonical request and its digest in the new run. The original file fingerprints
+and both request digests are recorded under `replay`. Opening the new request
+starts from its verified evidence again. Changing the scientific question or the
+loss can then change the decision while retaining the model information.
+
+For an independent acquisition, the model prior comes from the complete source
+record, including newly supplied frames. For a terminal exact count the solver
+can exclude a candidate when both the requested count and all paths through
+counter overflow are unreachable after conditioning on the observed frames.
+A count with a possible uncomputed tail retains its numerical qualification.
+
+A tied source action can coexist with usable model weights for a new independent
+acquisition. After all candidate evidence has been evaluated, a single compatible
+mechanism determines the model. With several candidates, a verified supplied
+posterior on this complete observation can also provide the weights. For a prior
+or a verified earlier posterior on a nested record, the software checks whether the
+source likelihood cancels across its positive-weight candidates. It compares the
+exact state-transition rates visible to the instrument, segment by segment up
+to the last frame. Exact integer readouts retain the channel increments; noisy
+counters retain their detection efficiencies. Unmarked frames that assign the
+same likelihood to every state carry no model information. In these cases the
+declared weights can pass unchanged to the new experiment, whose own posterior
+and action are recomputed. If a source action remains tied and unequal likelihoods
+leave the model weights insufficiently determined for transfer, the import reports
+`unresolved_source_model_weights`. An actual propagation limit retains its own reason.

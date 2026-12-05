@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "source": "Exact decimal seconds supplied in CSV",
+  "goal": "physical_count",
+  "mapping": {
+    "time": "t",
+    "symbol": "y"
+  },
+  "units": {
+    "time": "s"
+  },
+  "preparation_origin": 0,
+  "mechanism": {
+    "schema_version": 2,
+    "model": {
+      "states": [
+        "ready",
+        "done"
+      ],
+      "channels": [
+        {
+          "id": "A",
+          "from": "ready",
+          "to": "done"
+        },
+        {
+          "id": "B",
+          "from": "ready",
+          "to": "done"
+        }
+      ]
+    },
+    "initial": {
+      "ready": 1
+    },
+    "emissions": {
+      "ready": {
+        "r": 1
+      },
+      "done": {
+        "d": 1
+      }
+    },
+    "time_unit": "s",
+    "source": "Independent two-channel pulse; both branches end in the same state.",
+    "target": {
+      "name": "Uses of B",
+      "unit": "counts",
+      "increments": {
+        "B": 1
+      }
+    },
+    "query": {
+      "kind": "nonzero"
+    },
+    "limits": {
+      "tolerance": 1e-45
+    },
+    "candidates": [
+      {
+        "name": "pulse",
+        "rates": {
+          "A": 0,
+          "B": 0
+        },
+        "segments": [
+          {
+            "start": 1700000000,
+            "rates": {
+              "A": 1e-08,
+              "B": 0
+            }
+          },
+          {
+            "start": 1700000000.0000002,
+            "rates": {
+              "A": 0,
+              "B": 5e-08
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "rows": [
+    {
+      "t": "1700000000",
+      "y": "r"
+    },
+    {
+      "t": "1700000000.000000350",
+      "y": "d"
+    }
+  ]
+}

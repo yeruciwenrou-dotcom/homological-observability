@@ -19,7 +19,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import networkx as nx
 
-from ._integer_io import check_integer_text, parse_json_integer
+from ._integer_io import check_integer_text, native_integer, parse_json_integer
 from ._sampling import Alpha, parse_alpha, validate_exact_alpha
 
 Edge = tuple[str, str]
@@ -115,11 +115,13 @@ class IntegerReadout:
                 or not all(isinstance(vertex, str) for vertex in raw_edge)
             ):
                 raise TypeError("readout keys must be oriented string edge pairs")
-            if isinstance(coefficient, bool) or not isinstance(coefficient, int):
-                raise TypeError("readout coefficients must be integers")
+            coefficient = native_integer(coefficient, "readout coefficient")
             edge = canonical_edge(*raw_edge)
-            signed_coefficient = coefficient if raw_edge == edge else -coefficient
-            normalized[edge] = normalized.get(edge, 0) + signed_coefficient
+            if edge in normalized:
+                raise ValueError(
+                    f"readout edge {raw_edge!r} duplicates an earlier undirected edge"
+                )
+            normalized[edge] = coefficient if raw_edge == edge else -coefficient
 
         if allowed_edges is not None:
             unknown = set(normalized) - set(allowed_edges)
@@ -355,10 +357,9 @@ def parse_model(payload: Mapping[str, Any]) -> GraphModel:
             if public_edge in public_edges:
                 raise ValueError(f"{label}.edge duplicates an earlier undirected edge")
             public_edges.add(public_edge)
-            value = coefficient.get("coefficient")
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise TypeError(f"{label}.coefficient must be an integer")
-            coefficients[oriented_edge] = value
+            coefficients[oriented_edge] = native_integer(
+                coefficient.get("coefficient"), f"{label}.coefficient"
+            )
         readouts.append((readout.get("name"), coefficients))
 
     analysis = _object(root.get("analysis", {}), label="analysis")

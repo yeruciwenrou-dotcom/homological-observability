@@ -86,6 +86,8 @@ def sampling_tables(
             "Each scale is shared by configurations computed through that layer."
             if comparison
             else "Cumulative exposure scales at the supplied time and interval.",
+            "Shorter windows suppress competing routes. A longer run gives them more chances to accumulate. "
+            "The scale excludes the model-specific path weights.",
             "",
         ]
     else:
@@ -99,6 +101,9 @@ def sampling_tables(
             for m, layer in sorted(shared.items())
         ]
         lines += [
+            "Over a longer run there are more windows in which routes with the same endpoints can differ. "
+            "DENSE, CRITICAL and SPARSE mean that the cumulative exposure scale grows, stays of order one, "
+            "or vanishes. The hidden quotients below show which winding differences escape the counters.",
             "Regimes use the exact sign of the supplied alpha value. Displayed exponents are rounded once to floating point.",
             "",
         ]
@@ -145,7 +150,9 @@ def sampling_tables(
                 "",
             ]
         lines += [
-            "Entropy coefficients describe leading log(T) growth. Critical uncertainty is described by the conditional limit law.",
+            "The coefficient multiplies log(T) in the residual entropy of the integer cycle history "
+            "given the snapshots and counters. A zero coefficient can coexist with uncertainty "
+            "about the exact count at criticality.",
             "",
         ]
     else:

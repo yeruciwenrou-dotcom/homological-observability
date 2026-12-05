@@ -34,8 +34,9 @@ _EXAMPLES = (
         title="Wedge of C3 and C5 with an integer readout",
         category=ExampleCategory.DEMONSTRATION,
         description=(
-            "A two-cycle model with staged exposure, a hidden direction, and a "
-            "finite-index visible quotient."
+            "A triangle and a pentagon share a vertex. A counter that doubles the "
+            "triangle winding and adds the pentagon winding leaves one winding "
+            "combination hidden and reveals the parity of the pentagon winding."
         ),
         resource_name="wedge_c3_c5.json",
     ),

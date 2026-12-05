@@ -1,31 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="290" viewBox="0 0 820 290" role="img" aria-labelledby="title desc">
-  <title id="title">The same snapshots can hide different cycle histories</title>
-  <desc id="desc">Two copies of a three-state ring show a direct path from A to B and a path from A through C to B. Both records contain A followed by B. The two paths differ by one complete cycle.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="198" viewBox="0 0 460 198" role="img" aria-labelledby="title desc">
+  <title id="title">Two paths, the same snapshots</title>
+  <desc id="desc">On the three-state ring the direct path A to B and the path A through C to B give identical readings. Following one path and returning along the other gives one complete cycle.</desc>
   <defs>
-    <marker id="blue-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1f4e79"/></marker>
-    <marker id="orange-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/></marker>
+    <marker id="direct" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#195b83"/></marker>
+    <marker id="detour" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#97460c"/></marker>
   </defs>
-  <rect width="820" height="290" rx="12" fill="#ffffff"/>
+  <rect width="460" height="198" rx="8" fill="#f6f8fa"/>
   <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#172b3a">
-    <text x="205" y="34" font-size="23" font-weight="600">One jump</text>
-    <text x="615" y="34" font-size="23" font-weight="600">Two jumps</text>
-    <g fill="none" stroke="#d6dee4" stroke-width="3">
-      <path d="M 95 188 L 205 82 L 315 188 Z"/>
-      <path d="M 505 188 L 615 82 L 725 188 Z"/>
+    <g font-size="18" font-weight="600">
+      <text x="116" y="28">One jump</text><text x="344" y="28">Two jumps</text>
     </g>
-    <path d="M 121 188 L 285 188" fill="none" stroke="#1f4e79" stroke-width="4" marker-end="url(#blue-arrow)"/>
-    <path d="M 523 170 L 594 102" fill="none" stroke="#b45309" stroke-width="4" marker-end="url(#orange-arrow)"/>
-    <path d="M 633 100 L 704 168" fill="none" stroke="#b45309" stroke-width="4" marker-end="url(#orange-arrow)"/>
-    <g fill="#ffffff" stroke="#738594" stroke-width="2">
-      <circle cx="95" cy="188" r="24"/><circle cx="315" cy="188" r="24"/><circle cx="205" cy="82" r="24"/>
-      <circle cx="505" cy="188" r="24"/><circle cx="725" cy="188" r="24"/><circle cx="615" cy="82" r="24"/>
+    <g fill="none" stroke="#a6b3bf" stroke-width="2">
+      <path d="M45 130 116 65 187 130Z"/><path d="M273 130 344 65 415 130Z"/>
     </g>
-    <g font-size="24" dominant-baseline="central">
-      <text x="95" y="188">A</text><text x="315" y="188">B</text><text x="205" y="82">C</text>
-      <text x="505" y="188">A</text><text x="725" y="188">B</text><text x="615" y="82">C</text>
+    <g fill="none" stroke-width="4">
+      <path d="M65 130H165" stroke="#195b83" marker-end="url(#direct)"/>
+      <path d="M288 116 328 79" stroke="#97460c" marker-end="url(#detour)"/>
+      <path d="m360 80 40 36" stroke="#97460c" marker-end="url(#detour)"/>
     </g>
-    <text x="205" y="236" font-size="19">Recorded: A, then B</text>
-    <text x="615" y="236" font-size="19">Recorded: A, then B</text>
-    <text x="410" y="276" font-size="21" font-weight="600">Same snapshots. Cycle counts differ by one.</text>
+    <g fill="#fff" stroke="#687e8d" stroke-width="1.7">
+      <circle cx="45" cy="130" r="17"/><circle cx="116" cy="65" r="17"/><circle cx="187" cy="130" r="17"/>
+      <circle cx="273" cy="130" r="17"/><circle cx="344" cy="65" r="17"/><circle cx="415" cy="130" r="17"/>
+    </g>
+    <g font-size="22">
+      <text x="45" y="138">A</text><text x="116" y="73">C</text><text x="187" y="138">B</text>
+      <text x="273" y="138">A</text><text x="344" y="73">C</text><text x="415" y="138">B</text>
+    </g>
+    <g font-size="16">
+      <text x="230" y="179">Same snapshots: A, then B. Cycle counts differ by one.</text>
+    </g>
   </g>
 </svg>

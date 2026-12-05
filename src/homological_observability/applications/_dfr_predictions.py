@@ -5,8 +5,11 @@ from __future__ import annotations
 import math
 import statistics
 from collections import Counter
+from fractions import Fraction
 from numbers import Real
 
+from .._integer_io import native_integer
+from .._record_lattice import RecordLattice
 from ..target import analyze_target, evaluate_target
 from ._dfr_data import dfr_model, feature_view, selected_rows, task_identity
 
@@ -158,7 +161,38 @@ def _metrics(predictions, labels, *, exact_match=True):
     }
 
 
-def evaluate_predictions(dataset, document):
+def legal_action(point, support, *, loss="squared", posterior=None):
+    """Choose an action on offset + step*Z. Ties go to the smaller integer."""
+    offset = native_integer(support["offset"], "coset offset")
+    step = native_integer(support["step"], "coset step")
+    if step < 0 or loss not in ("squared", "exact"):
+        raise ValueError("expected a nonnegative step and loss squared or exact")
+    if loss == "squared":
+        if not step:
+            return offset
+        # Preserve exact rational and integer predictions at ties.
+        q = (Fraction(point) - offset) / step
+        lower = q.numerator // q.denominator
+        return offset + step * (lower + int(q - lower > Fraction(1, 2)))
+    if not posterior:
+        raise ValueError("exact-hit decisions require a supplied posterior")
+    masses = {}
+    for item in posterior:
+        z = native_integer(item["value"], "posterior label")
+        prob = item["probability"]
+        if isinstance(prob, bool) or not isinstance(prob, Real) or not 0 <= prob <= 1:
+            raise ValueError("invalid posterior probability")
+        if z in masses or ((z - offset) % step if step else z != offset):
+            raise ValueError(
+                "posterior labels must be distinct and in the observed coset"
+            )
+        masses[z] = prob
+    if not math.isclose(math.fsum(masses.values()), 1, abs_tol=1e-12, rel_tol=0):
+        raise ValueError("posterior probabilities must sum to one")
+    return min(masses, key=lambda z: (-masses[z], z))
+
+
+def evaluate_predictions(dataset, document, *, projection_loss=None, posteriors=None):
     """Score the original predictions and, when requested, the rounded values."""
     values = _validated_values(dataset, document)
     scheme, split, cohort = (document[k] for k in ("scheme_id", "split", "cohort"))
@@ -242,4 +276,52 @@ def evaluate_predictions(dataset, document):
             for i, (identifier, label, value) in enumerate(zip(ids, labels, values))
         ],
     }
+    if posteriors is not None and projection_loss != "exact":
+        raise ValueError("posteriors are used only for exact-hit projection")
+    if projection_loss is not None:
+        if projection_loss == "exact" and (
+            not isinstance(posteriors, dict) or set(posteriors) != set(ids)
+        ):
+            raise ValueError(
+                "provide an integer posterior for each visible trajectory ID"
+            )
+        lattice = RecordLattice(model, targets[0], False)
+        actions = []
+        for row, point, record in zip(rows, values, result["records"]):
+            support = lattice.support(
+                {"states": row["snapshots"], "counts": row["readouts"]}
+            )["target_support"]
+            if support is None:
+                raise ValueError("the visible record is outside the integer image")
+            action = legal_action(
+                point,
+                support,
+                loss=projection_loss,
+                posterior=None
+                if posteriors is None
+                else posteriors[row["trajectory_id"]],
+            )
+            step, offset = support["step"], support["offset"]
+            on_support = point == int(point) and (
+                (int(point) - offset) % step == 0 if step else point == offset
+            )
+            record.update(
+                legal_support=support,
+                raw_point_on_support=bool(on_support),
+                projected_prediction=action,
+            )
+            actions.append(action)
+
+        def squared_error(points):
+            errors = [float(p) - label for p, label in zip(points, labels)]
+            score = math.fsum(e * (e / len(errors)) for e in errors)
+            return score if math.isfinite(score) else None
+
+        result["legal_projection"] = {
+            "loss": projection_loss,
+            "tie_rule": "smaller_integer",
+            "raw_mean_squared_error": squared_error(values),
+            "projected_mean_squared_error": squared_error(actions),
+            **_metrics(actions, labels),
+        }
     return result

@@ -1,0 +1,58 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "s"
+    ],
+    "channels": [
+      {
+        "id": "tick",
+        "from": "s",
+        "to": "s"
+      }
+    ]
+  },
+  "initial": {
+    "s": 1
+  },
+  "candidates": [
+    {
+      "name": "calibrated",
+      "rates": {
+        "tick": 0.57
+      }
+    }
+  ],
+  "time_unit": "s",
+  "source": "Independent one-state Poisson current",
+  "emissions": {
+    "s": {
+      "x": 1
+    }
+  },
+  "record": {
+    "times": [
+      0.25,
+      0.9
+    ],
+    "symbols": [
+      "x",
+      "x"
+    ]
+  },
+  "target": {
+    "name": "ticks",
+    "increments": {
+      "tick": 1
+    }
+  },
+  "query": {
+    "kind": "integer"
+  },
+  "acquisition": {
+    "id": "single"
+  },
+  "certification": {
+    "method": "enclosure"
+  }
+}

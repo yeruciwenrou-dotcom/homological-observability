@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "time_unit": "s",
+  "source": "Independent analytic control: two parallel irreversible channels. The endpoint reports the shared destination, not the channel.",
+  "model": {
+    "states": [
+      "ready",
+      "done"
+    ],
+    "channels": [
+      {
+        "id": "A",
+        "from": "ready",
+        "to": "done"
+      },
+      {
+        "id": "B",
+        "from": "ready",
+        "to": "done"
+      }
+    ]
+  },
+  "initial": {
+    "ready": 1
+  },
+  "emissions": {
+    "ready": {
+      "r": 1
+    },
+    "done": {
+      "d": 1
+    }
+  },
+  "candidates": [
+    {
+      "name": "symmetric",
+      "rates": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "name": "biased",
+      "rates": {
+        "A": 1.8,
+        "B": 0.2
+      }
+    }
+  ],
+  "weights": {
+    "basis": "prior",
+    "source": "equal calibration probabilities",
+    "values": {
+      "symmetric": 0.5,
+      "biased": 0.5
+    }
+  },
+  "target": {
+    "name": "uses of channel A",
+    "increments": {
+      "A": 1
+    },
+    "unit": "events"
+  },
+  "query": {
+    "kind": "nonzero"
+  },
+  "acquisition": {
+    "id": "first"
+  },
+  "record": {
+    "times": [
+      1
+    ],
+    "symbols": [
+      "d"
+    ]
+  }
+}

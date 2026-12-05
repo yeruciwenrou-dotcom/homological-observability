@@ -1,6 +1,12 @@
-"""Public API for exact homological-observability analysis."""
+"""Public API for homological observability.
+
+The request and result formats are designed for AI agents running calculations
+on a researcher's behalf. Use load_task_schema() for the versioned schemas and
+the bundled AGENT_GUIDE.md for agent workflows.
+"""
 
 from ._target_common import TargetLimits
+from ._weight_definition import Distribution as ModelWeightDistribution
 from .analysis import AnalysisLimit, AnalysisStatus, TopologyAnalysis, analyze_model
 from .comparison import compare_configurations, load_study, parse_study
 from .comparison_reporting import (
@@ -30,6 +36,7 @@ from .critical_experiment import (
     render_critical_json,
     render_critical_text,
 )
+from .critical_recovery import critical_request_from_catalogue, run_critical_request
 from .cycles import (
     c3_conditional_hidden_winding_probability,
     c4_diametric_endpoint_probability,
@@ -45,10 +52,13 @@ from .examples import (
     list_examples,
     load_example,
 )
+from .experiment import ChannelExperiment, RecordStudy
 from .lattice import reciprocal_lattice_peak_error
 from .model import GraphModel, IntegerReadout, load_model, parse_model
+from .onboarding import onboard_data
 from .posterior import infer_target_posterior
 from .protocols import compare_recording_protocols
+from .replay import replay_run
 from .schema import (
     load_analysis_schema,
     load_comparison_schema,
@@ -65,6 +75,7 @@ from .schema import (
     load_study_schema,
     load_target_request_schema,
     load_target_task_schema,
+    load_task_schema,
 )
 from .serialization import (
     ArtifactRole,
@@ -83,9 +94,36 @@ from .target_io import (
     run_target_request,
     write_target_bundle,
 )
+from .tasks import (
+    analyze_structure,
+    compare_observations,
+    infer_history,
+    prepare_task,
+    recover_critical,
+)
 from .version import __version__
+from .weight_knowledge import (
+    adopt_current_weights,
+    declare_current_weights,
+    verify_current_weights,
+)
 
 __all__ = [
+    "ModelWeightDistribution",
+    "adopt_current_weights",
+    "declare_current_weights",
+    "verify_current_weights",
+    "ChannelExperiment",
+    "RecordStudy",
+    "analyze_structure",
+    "compare_observations",
+    "infer_history",
+    "prepare_task",
+    "recover_critical",
+    "run_critical_request",
+    "critical_request_from_catalogue",
+    "onboard_data",
+    "replay_run",
     "load_posterior_request_schema",
     "load_posterior_schema",
     "load_protocol_request_schema",
@@ -113,6 +151,7 @@ __all__ = [
     "load_target_request",
     "load_target_request_schema",
     "load_target_task_schema",
+    "load_task_schema",
     "render_target_text",
     "run_target_request",
     "write_target_bundle",

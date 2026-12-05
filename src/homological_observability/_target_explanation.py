@@ -6,6 +6,7 @@ from math import ceil
 from sympy import Matrix, Rational, eye
 
 from ._sampling import exact_alpha
+from ._short_generators import GeneratorLimitExceeded, generator_exposure
 from ._target_common import TaskLimit
 from .filtration import CycleLimitExceeded, exposure_filtration
 from .integer_lattice import hidden_lattice, image_lattice, inclusion_coordinates
@@ -33,12 +34,19 @@ def attach_explanation(document, model, budget, basis):
             model.max_cycles or budget.limits.max_explanation_cycles,
             budget.limits.max_explanation_cycles,
         )
-        _, lattices = exposure_filtration(
-            basis,
-            max_layer=requested,
-            max_cycles=cycle_limit,
-            _matrix_guard=lambda entries: budget.size("explanation", entries),
-        )
+
+        def guard(entries):
+            budget.size("explanation", entries)
+            budget.check("explanation")
+
+        if document["request"].get("explanation_backend") == "generators":
+            _, lattices = generator_exposure(
+                basis, requested, cycle_limit, matrix_guard=guard
+            )
+        else:
+            _, lattices = exposure_filtration(
+                basis, max_layer=requested, max_cycles=cycle_limit, _matrix_guard=guard
+            )
         matrices = document["basis"]
         p, f = (
             Matrix(
@@ -106,10 +114,12 @@ def attach_explanation(document, model, budget, basis):
             if complete:
                 explanation["target_entropy_log_t_coefficient"] = str(coefficient)
         document["explanation_status"] = "COMPLETE" if complete else "PARTIAL_HORIZON"
-    except (CycleLimitExceeded, TaskLimit) as error:
+    except (CycleLimitExceeded, GeneratorLimitExceeded, TaskLimit) as error:
         explanation["limit"] = {
             "resource": "simple_cycles"
             if isinstance(error, CycleLimitExceeded)
+            else "short_generators"
+            if isinstance(error, GeneratorLimitExceeded)
             else error.resource
         }
         document["explanation_status"] = "LIMIT_REACHED"

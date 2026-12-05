@@ -35,11 +35,11 @@ below, Windows users can replace `.venv/bin/python` with
 Run the checks relevant to the change.
 
 ```bash
-.venv/bin/python -W error -m unittest discover -s tests -v
+.venv/bin/python -W error -m unittest discover -s tests -t . -v
 .venv/bin/python -W error reproduce_all.py
 .venv/bin/python tests/validate_schema.py
 .venv/bin/python tests/validate_graph_atlas.py
-.venv/bin/python tests/validate_distribution.py --upgrade-from 2.1.0 --evidence-dir install-evidence
+.venv/bin/python tests/validate_distribution.py --upgrade-from 2.2.0 --evidence-dir install-evidence
 .venv/bin/ruff check .
 .venv/bin/ruff format --check .
 ```

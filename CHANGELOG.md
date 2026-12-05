@@ -1,9 +1,65 @@
 # Changelog
 
 All user-visible software changes are recorded here. The project follows
-semantic versioning for packaged interfaces; schema versions are tracked
+semantic versioning for packaged interfaces. Schema versions are tracked
 separately inside their JSON documents. Source archives are available from
 [GitHub Releases](https://github.com/yeruciwenrou-dotcom/homological-observability/releases).
+
+## 2.3.0 — 2026-12-06
+
+While earlier releases analyzed idealized noiseless snapshots on fixed graphs,
+**version 2.3 brings homological observability out of the minimal theoretical
+model and directly into realistic, noisy experiments**—adding parallel physical
+channels, calibrated noisy detectors, prospective measurement planning, and a
+much lower barrier to modeling your own data.
+
+- **Rate-free diagnosis of parallel physical channels (`target`, `design`).**
+  Identify reachable single-event substitutions in directed parallel mechanisms
+  (such as an ATP-driven motor step versus a thermal slip) and select a smallest
+  separating sensor set from a supplied pool without knowing transition rates.
+- **Realistic noisy-detector inference and same-record decision revision
+  (`posterior`, `ChannelExperiment`, `RecordStudy`).** Infer accumulated counts
+  from irregular or state-dependent missing frames, per-frame detector
+  likelihoods, signed or finite-efficiency counters with Poisson dark counts,
+  piecewise-constant rates, and candidate rate models. Keep one calibrated
+  acquisition fixed in a [record study](docs/FINITE_RECORDS.md#reuse-one-calibrated-experiment)
+  while switching between an integer count and a nonzero-count decision or
+  changing the loss for missing a nonzero count.
+- **Prospective measurement planning and multi-run weight provenance
+  (`compare-protocols`, `qualify-weights`).** Predict how an extra frame,
+  timing choice, or sensor reduces expected error on an independently prepared
+  trajectory before collecting new data, while tracking which source record
+  informed each set of model weights.
+- **Lower modeling barrier: table onboarding, upstream model import, schema
+  support, and replay (`onboard`, `replay`, `--save-template`).** Import raw
+  CSV or NumPy tables with declared units, preparation origin, and exact
+  decimal/rational clocks; even before rates or calibrations are available,
+  `onboard` reports measured displacement and can fit plateaus. For a physical
+  count it generates an editable `posterior_request` draft and a structured
+  `missing_inputs` calibration checklist without fabricating unobserved channels. Import upstream
+  fitted transition matrices or generators directly, pair 22 versioned JSON
+  schemas and the [table import and agent guide](docs/AGENT_GUIDE.md) with
+  manual or AI-assisted editing, and verify saved runs across machines with
+  `replay` (separating scientific agreement from environment and provenance
+  metadata). CLI help now groups commands by research task.
+- **Critical torsion recovery and outward Fourier enclosures (`critical`,
+  `--certify enclosure`).** Conditional recovery ranks joint free-winding and torsion targets using
+  exact rational retained masses and a tail bound. Averaging over opportunity
+  counts gives an interval for Poisson truncation alone, excluding floating-point
+  rounding error. Supported single-model ideal-mask posteriors also offer
+  certified outward Fourier enclosures.
+- **Cross-domain benchmarks and real-data validation.** Bundled examples cover
+  a simulated noisy double dot, a two-contact electron island showing
+  target-dependent sensor inversion, a 35-state torsion critical experiment, a
+  [held-out chiral-spinner study](docs/FINITE_RECORDS.md#real-spinner-recordings)
+  (50,575 windows scored against 30 Hz reference labels alongside a
+  same-information frequency baseline, including the 2 Hz label-thinning
+  reversal), a measured MINFLUX kinesin localization trace, and a 972-state /
+  8,856-channel F₁-ATPase mechanism export (source credits and licenses in
+  [NOTICE](NOTICE)).
+- **Preserved paper reproduction.** All frozen numerical references from the
+  companion paper remain reproducible via `homological-observability reproduce
+  --check` and the [paper map](PAPER_MAP.md).
 
 ## 2.2.0 — 2026-11-21
 

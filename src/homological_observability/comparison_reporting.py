@@ -261,8 +261,8 @@ def _metric_guide(*, markdown: bool) -> str:
         f"a hidden free direction. Its ambiguity scale is {scale}; tending to zero "
         "gives the asymptotic recovery regime for that layer. A later first hidden "
         "layer therefore permits coarser sampling as observation time grows. "
-        "Information relations separately describe which history differences "
-        "each configuration resolves."
+        "Here the record must keep pace with the winding accumulated during the run. "
+        "Information relations describe which history differences each counter resolves."
     )
 
 

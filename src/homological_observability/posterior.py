@@ -5,6 +5,7 @@ from __future__ import annotations
 from math import fsum
 
 from ._fourier_bridge import FourierBridge, Unresolved
+from ._integer_io import is_integer
 from ._record_inputs import common_request, fields, observation, result_document, text
 from ._record_lattice import RecordLattice
 from ._target_common import TaskLimit
@@ -18,10 +19,11 @@ def _intervals(value):
         fields(item, ("name", "min", "max"), ("name",), "target set")
         name = text(item["name"], "set name")
         a, b = item.get("min"), item.get("max")
-        if name in names or any(v is not None and type(v) is not int for v in (a, b)):
+        if name in names or any(v is not None and not is_integer(v) for v in (a, b)):
             raise ValueError(
                 "target sets need unique names and integer interval bounds"
             )
+        a, b = (int(v) if v is not None else None for v in (a, b))
         if a is not None and b is not None and a > b:
             raise ValueError("target set lower bound exceeds upper bound")
         result.append({"name": name, "min": a, "max": b})
@@ -96,12 +98,14 @@ class PosteriorSolver:
         except Unresolved as error:
             diagnostics["reason"] = error.reason
             return error.status, result
-        highest = max(p for _, p in pairs)
+        from ._scientific_result import map_masses
+
+        _, highest, risk = map_masses(dict(pairs))
         width = 2 * diagnostics.get("conditional_error_indicator", 0.0)
         result.update(
             pmf=[{"value": z, "probability": p} for z, p in pairs],
             map_candidates=[z for z, p in pairs if highest - p <= width],
-            map_risk=max(0.0, 1 - highest),
+            map_risk=risk,
             set_probabilities={
                 s["name"]: min(
                     1.0,
@@ -119,13 +123,61 @@ class PosteriorSolver:
 
 
 def infer_target_posterior(request: dict) -> dict:
-    """Infer one scalar target from labeled regular snapshots and exact net counts.
+    """Infer an accumulated target from one record using the CLI's posterior request.
 
-    Accepts the same versioned dictionary as the `posterior` command. Rates,
-    in inverse units of `time_unit`, are needed only for numerical inference.
-    The first state is conditioned on. Structured status preserves an integer
-    support result if finite numerical precision or a budget limits inference.
+    Regular noiseless snapshots can be combined with exact counts. A calibrated
+    channel model can instead use its preparation and noisy detector frames.
+    Unit-mark models with ideal masks can request a Fourier enclosure.
     """
+    from .tasks import execute_request
+
+    return execute_request("posterior", request)
+
+
+def _requested_certification(request):
+    from ._artifacts import _sha256
+    from ._record_inputs import number
+
+    spec = fields(
+        request["certification"],
+        ("method", "budget_seconds"),
+        ("method",),
+        "certification request",
+    )
+    if request.get("schema_version") not in (1, 2) or spec["method"] != "enclosure":
+        raise ValueError("invalid certification request")
+    budget = spec.get("budget_seconds")
+    if budget is not None and number(budget, "budget_seconds") <= 0:
+        raise ValueError("budget_seconds must be positive")
+    original = {k: v for k, v in request.items() if k != "certification"}
+    if request["schema_version"] == 2:
+        from .enclosure import named_enclosure_request, solve_enclosure_request
+
+        mapped = named_enclosure_request(original, spec)
+        if mapped is not None:
+            result = solve_enclosure_request(mapped)
+            result["certification"] = {
+                "method": "enclosure",
+                "numerical_request_sha256": _sha256(mapped),
+            }
+            result["request"] = request
+            result["request_sha256"] = _sha256(request)
+            return result
+    result = infer_target_posterior(original)
+    result["request"] = dict(result["request"], certification=dict(spec))
+    result["request_sha256"] = _sha256(result["request"])
+    result["certification"] = {
+        "status": "UNSUPPORTED",
+        "estimate_status": result["status"],
+        "reason": "this input form supplies an estimate; enclosure requires a uniform-preparation unit-mark process with ideal masks",
+    }
+    result["status"] = "UNSUPPORTED_CERTIFICATION"
+    if "qualification" in result:
+        result["qualification"]["execution"] = result["status"]
+    return result
+
+
+def _lattice_posterior(request):
     normalized, model, target, q, limits = common_request(
         request, extra=("record", "target_sets"), required=("record",)
     )

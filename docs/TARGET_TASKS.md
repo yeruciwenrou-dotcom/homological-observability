@@ -1,20 +1,18 @@
 # Target diagnosis and readout design
 
-Check whether the counters you already record determine a target, choose the
-fewest additional counters from a supplied pool, or reconstruct that target
-from a legal record. The outputs include exact certificates and a replayable
-request. For a target with several possible values, the
-[finite-record guide](FINITE_RECORDS.md#use-your-own-model) shows how to use
-known rates to estimate their probabilities.
+For a [graph cycle target](#use-your-own-target), test whether recorded states and counters determine
+an integer path target. For directed parallel channels,
+[identify reachable single-event substitutions](#distinguish-parallel-physical-events)
+and find the smallest set of supplied sensors that separates them. Multi-event
+cycles may still be hidden.
 
-To adapt the calculations, [supply your own target](#use-your-own-target)
-or [evaluate predictions on paired observations](SCIENTIFIC_ML.md).
+For a legal graph record, the calculation can return an exact reconstruction certificate and a replayable request. When several target values fit, the [finite-record guide](FINITE_RECORDS.md#use-your-own-model) shows how known rates determine their probabilities. To test a predictor on paired observations, see the [scientific ML case](SCIENTIFIC_ML.md).
 
 Follow the [installation instructions](../README.md#install) to run the examples.
 
 ## First task: an existing record and a new research target
 
-The discrete flashing ratchet (DFR) support has two triangles (0,1,2) and (3,4,5), connected by the
+The discrete flashing ratchet (DFR) [1, 2] has two triangles (0,1,2) and (3,4,5), connected by the
 three edges i→i+3. W_ON counts 2→0, W_OFF counts 5→3, and W=W_ON+W_OFF.
 The new target is DeltaW=W_ON−W_OFF. Reverse traversals contribute minus one.
 These cochains retain their physical meaning independently of the chosen
@@ -28,8 +26,8 @@ In the [full-size diagram](dfr-readouts.svg), the colored arrows mark the
 positive counting directions. The switching counters record crossings between
 ON and OFF states. If the total $W$ is known, one additional counter suffices:
 
-- Count turns while ON to recover $\Delta W = 2W_{\mathrm{ON}} - W$.
-- Count turns while OFF to recover $\Delta W = W - 2W_{\mathrm{OFF}}$.
+- Count signed crossings of the marked cut while the potential is ON to recover $\Delta W = 2W_{\mathrm{ON}} - W$.
+- Count signed crossings of the marked cut while the potential is OFF to recover $\Delta W = W - 2W_{\mathrm{OFF}}$.
 
 With the environment activated, run the requests in `examples/` from the root
 of a [source checkout](../README.md#full-verification-from-source).
@@ -82,7 +80,7 @@ either cycle counter determines both and gives the same information for DeltaW.
 
 ## Use your own target
 
-Copy `examples/dfr_design.json` and edit the following fields. The same
+To start from an installed package without a source checkout, either define your model directly in Python (as shown below) or export a bundled parallel-channel template with `homological-observability design --example parallel-channel --save-template motor.json`. From a [source checkout](../README.md#full-verification-from-source), you can also copy `examples/dfr_design.json` and edit the following fields. The same
 [graph and signed-edge conventions](MODEL_GUIDE.md#from-a-physical-model-to-an-input)
 apply to fixed readouts, targets and candidates.
 
@@ -265,6 +263,10 @@ a time-limited run can stop at a different checkpoint on another machine. A resu
 records the calculation for audit; use `evaluate_target` to validate and decode
 a new record.
 
+To compare an archived result, run
+`homological-observability replay dfr-design --output-dir dfr-replayed`.
+Read both `result.json` files with the [v1 validation example](OUTPUT_CONTRACT.md#validate-a-replayed-result).
+
 ## Dataset and prediction protocol v1
 
 The implementation under `applications/` uses a separate protocol v1, independent
@@ -310,3 +312,34 @@ endpoint targets, certificate truncation, and independent completion flags.
 The [assessment protocol and measurements](TARGET_VALIDATION.md) compare direct
 accumulation, task-specific scripts, existing comparison tools and ordered
 heuristics, and record tested scale and storage representations.
+
+## Distinguish parallel physical events
+
+A motor can move from state 0 to state 1 by consuming ATP or by thermal
+slip. Even a continuous record of both states leaves these events ambiguous.
+Ask the software to give two histories that the available counters cannot
+distinguish, then test whether an additional sensor separates them.
+
+```bash
+homological-observability target --example parallel-channel
+homological-observability design --example parallel-channel --save-template motor.json
+homological-observability design motor.json --output-dir motor-design
+```
+
+In this example the two mechanisms give net ATP counts 1 and 0 for the same
+transition. The minimum design among the supplied sensors adds the ATP counter.
+To check the result, move that sensor from `candidates` to `readouts` in
+`motor.json`, set `"operation": "analyze"`, then run `homological-observability target motor.json --output-dir motor-check`.
+
+The version 2 request lists directed channel IDs, permitted initial states,
+integer increments and an optional endpoint potential. A self event competes
+with waiting. Each witness starts from an allowed preparation, follows a
+common reachable history and reproduces the same state record and counter
+values. The completeness fields refer to single-event substitutions and the
+supplied finite sensor list. Longer paths between snapshots can create further
+ambiguities. See the saved request and report for the histories and limits.
+
+## References
+
+1. É. Roldán and J. M. R. Parrondo. **Estimating Dissipation from Single Stationary Trajectories.** *Physical Review Letters* **105**, 150607 (2010). [doi:10.1103/PhysRevLett.105.150607](https://doi.org/10.1103/PhysRevLett.105.150607).
+2. P. Seifner and R. J. Sánchez. **Neural Markov Jump Processes.** *Proceedings of the 40th International Conference on Machine Learning*, PMLR **202**, 30523–30552 (2023), Appendix J. [Paper and PDF](https://proceedings.mlr.press/v202/seifner23a.html).

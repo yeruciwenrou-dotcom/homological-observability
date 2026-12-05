@@ -337,6 +337,24 @@ def _markdown_torsion_label(quotient: Mapping[str, Any]) -> str:
     return "$" + r"\oplus".join(summands) + "$"
 
 
+def _history_reading(document: Mapping[str, Any]) -> str:
+    if document["homology"]["rank"] == 0:
+        return (
+            "On this tree the endpoints fix the net transport along every edge. "
+            "Unrecorded excursions can still travel out and back."
+        )
+    first = document["summary"].get("first_nonzero_hidden_layer")
+    if first is not None:
+        return (
+            f"Layer {first} is the first at which differences between routes with the same "
+            "snapshot endpoints can combine to change the accumulated winding while "
+            "leaving every stated counter unchanged."
+        )
+    if document["summary"]["natural_filtration_complete"]:
+        return "Given the endpoints, the exact counters determine all accumulated cycle windings."
+    return "The computed layers contain no hidden winding difference; later layers remain open."
+
+
 def render_text(
     value: TopologyAnalysis | Mapping[str, Any],
     *,
@@ -385,7 +403,7 @@ def render_text(
             ]
         )
 
-    lines += [""] + sampling_tables(
+    lines += ["", _history_reading(document), ""] + sampling_tables(
         {"model": document}, model["analysis"], markdown=False, comparison=False
     )
     rows = [
@@ -496,7 +514,7 @@ def render_markdown(
             ]
         )
 
-    lines += [""] + sampling_tables(
+    lines += ["", _history_reading(document), ""] + sampling_tables(
         {"model": document}, model["analysis"], markdown=True, comparison=False
     )
     lines.extend(

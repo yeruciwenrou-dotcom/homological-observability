@@ -1,159 +1,107 @@
 # Homological Observability
 
-**Homological observability is the recoverability of a system's accumulated
-cycle history from observations with finite temporal resolution.**
+> **Homological observability** is the recoverability of a system's accumulated cycle history from observations at finite temporal resolution. Its physical origin is that evolution unfolds continuously in time while every real measurement is finite, so a detector can read the same state twice and still miss a complete turn between readings. See [Physical interpretation](#physical-interpretation) for the physical picture.
 
-This package provides **computational tools for homological observability**,
-including exact integer calculations and reproducible finite-model examples.
-Use your own network to identify hidden cycle information, determine the
-sampling requirements for recovery, and find which counters recover a chosen
-trajectory target.
+This package provides an open-source, **general-purpose research toolkit for homological observability**. With your own network, fitted model, or measured records, you can identify which loops and net counts (such as ATP hydrolyzed, electrons transferred, or turns completed) your measurements hide, test whether your sensors or machine-learning features determine a target, infer counts from noisy data, and compare measurement schemes before the next experiment.
 
-> **Paper:** Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026).
-> *[Stochastic Histories at Finite Temporal Resolution: Homological Observability
-> and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*
+The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* (2026). The toolkit reproduces the paper's finite-model calculations and extends computational analysis to parallel physical channels, calibrated noisy detectors, and prospective measurement design.
 
-## Physical interpretation
+---
 
-The physical origin of homological observability lies in the tension between
-a record’s finite temporal resolution and the cycle history a system accumulates
-in continuous time.
+**[Install & try a finite record](#install)** · Infer a noisy count and plan the next frame in two commands.  
+[Use your own data](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md) · [Research tasks](#research-tasks) · [Worked examples](#worked-examples-across-domains) · [Python API](#python-api) · [Paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-Different paths can produce the same pair of snapshots. For example, a detector
-on the three-state ring below records A and then B. Compare the direct jump
-with the route through C.
+- **Residual history uncertainty, even at zero-dissipation equilibrium.** Finite sampling still hides integer loops and discrete parities missed by real linear rank; find exact sampling thresholds, locate hidden cycle directions, and compare counters (see the [bridged-ring study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#compare-counter-configurations) and [35-state critical example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts)).
+- **Rate-free identifiability for targets and parallel steps.** From structure alone, prove whether readouts fix a target, separate identical-looking parallel steps (ATP step vs. thermal slip), and select minimum candidate sensors for those single-step alternatives (see the [parallel-channel example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/TARGET_TASKS.md#distinguish-parallel-physical-events)).
+- **Noisy-record inference and certified error bounds.** From irregular, noisy frames with calibrated detectors, compute count posteriors and error risk, test decision-cost sensitivity on the same record, and certify numerical bounds on supported ideal-mask models (see the [double quantum dot](#try-a-finite-record) and [F₁-ATPase example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation)).
+- **Predict wrong-count risk before acquisition.** Given a system and detector model, estimate how changing the sampling times or adding a counter affects the probability of a wrong count (see the [double quantum dot example](#try-a-finite-record) and the [held-out chiral-spinner study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#does-one-more-frame-help-on-real-rotor-recordings)).
+- **Scientific ML feature audits and exact coset projection.** Before training, the toolkit determines whether the input features uniquely specify the target count. It can show two trajectories with identical features but different target counts. It also projects model predictions onto the integer values compatible with each record (see the [flashing-ratchet example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#target-analysis-and-scientific-ml)).
+- **Import your own data tables and fitted models.** Read displacement from CSV/NumPy position traces, such as the [MINFLUX kinesin trace](#worked-examples-across-domains). For physical counts, supply a calibrated model or use the report to identify missing inputs. Import [upstream transition matrices](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), delegate tasks to AI agents via versioned schemas, and verify saved runs with `replay`. See the [import and agent guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md).
 
-![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](https://raw.githubusercontent.com/yeruciwenrou-dotcom/homological-observability/v2.2.0/docs/snapshot_ambiguity.svg)
-
-Follow one path from A to B and return along the other. The loop shows how
-the two possible histories differ by a whole turn. Even at exactly known
-transition rates, both routes have positive probability given the same readings.
-
-Longer observation gives you more snapshots, but it also extends the history
-you want to recover. How fast must the sampling interval shrink to keep up?
-For stationary finite-state Markov jump processes, **the theory establishes an
-information phase diagram and sharp sampling thresholds for recovering accumulated
-cycle histories.** It describes how uncertainty grows, derives the conditional
-laws at critical sampling scales and counts independent hidden cycle directions
-at each scale. These transitions persist at equilibrium. Under detailed balance,
-forward and reverse circulations cancel on average, while the winding of an
-individual trajectory can remain uncertain.
-
-**Software update** · [v2.2.0](https://github.com/yeruciwenrou-dotcom/homological-observability/releases/tag/v2.2.0)<br>
-With known transition rates, estimate the distribution of a target such as net
-winding from a [single record](#try-a-finite-record). Compare sampling schedules
-and counters on the same trajectories to see how they change the risk of a wrong estimate.
+<a id="choose-a-task"></a>
+<a id="what-you-can-do"></a>
+<a id="research-questions"></a>
 
 ## Research tasks
 
-- [Analyze your own network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md#analyze-your-own-network) to find hidden cycle differences, the order at which they appear and the sampling requirements for recovering the history.
-- [Recover a chosen target](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/TARGET_TASKS.md) to test whether endpoints and counters fix its value and which extra channels would suffice. If several values fit one measurement, [infer their probabilities](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/FINITE_RECORDS.md#use-your-own-model).
-- [Compare counter configurations](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/COMPARISON_GUIDE.md) to see which reveal different or redundant information. With complete or simulated event paths, [compare schedules and counters](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/FINITE_RECORDS.md#compare-recording-protocols) by their error and recording requirements.
-- [Evaluate scientific ML predictions](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/SCIENTIFIC_ML.md) on paired observations, with exact reconstruction and simple predictors as baselines.
-- [Run finite-model experiments](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md#reproduce-the-paper-evidence) to reproduce the paper's numerical results. Supply a graph and directed rates to [construct a critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/CRITICAL_EXPERIMENT.md).
+| Research task | Start here |
+| --- | --- |
+| **Analyze hidden cycles and asymptotic sampling thresholds** | [Analyze a network](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#analyze-your-own-network) · [Model guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/MODEL_GUIDE.md) |
+| **Compare counter configurations for containment, incomparability, and redundancy** | [Bridge study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#compare-counter-configurations) · [Comparison guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/COMPARISON_GUIDE.md) |
+| **Build a critical-limit experiment and compute conditional group recovery** `extended in 2.3` | [Critical experiments](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/CRITICAL_EXPERIMENT.md) · [35-state recovery](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts) |
+| **Test if readouts fix a target, decode counts, or separate parallel steps** `extended in 2.3` | [Graph targets](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| **Infer counts from noisy records and revise queries or decision costs** `new in 2.3` | [Try a finite record](#try-a-finite-record) · [Noisy records](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Revise a record](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#reuse-one-calibrated-experiment) |
+| **Certify a posterior with a rigorous numerical error enclosure** `new in 2.3` | [Fourier enclosure (F₁-ATPase)](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) · [Enclosure methods](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/NUMERICS.md#fourier-enclosure-for-ideal-observation-masks) |
+| **Compare recording protocols and plan the next measurement** `extended in 2.3` | [Compare protocols](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#compare-recording-protocols) · [Plan a measurement](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Rotor study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| **Audit ML features, project onto legal integer cosets, and score models** `extended in 2.3` | [Scientific ML example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#target-analysis-and-scientific-ml) · [Evaluate predictions](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/SCIENTIFIC_ML.md#supply-your-models-predictions) · [Legal coset action](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/SCIENTIFIC_ML.md#choose-an-action-in-the-observed-integer-coset) |
+| **Import your own table or fitted model, qualify weights, and replay runs** `new in 2.3` | [Import table](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md#import-your-own-measurement-table) · [Import model](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator) · [Qualify weights](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#carrying-current-weights-to-an-independent-acquisition) · [Replay](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay) |
+| **Reproduce the paper's frozen reference calculations** | [Reproduce evidence](#reproduce-the-paper-evidence) · [Paper-to-code map](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/PAPER_MAP.md) |
 
-The graph must be finite, connected, and simple, with positive transition-rate
-support in both directions. The recording protocol uses regular noiseless
-state snapshots and optional exact counters. Network and counter structure
-can be analyzed from the graph alone. Finite-record probabilities use the
-supplied rates. The
-[critical experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/CRITICAL_EXPERIMENT.md) uses exact positive rates to
-compute path weights and limiting mark distributions.
+<a id="new-in-23"></a>
+<a id="user-content-new-in-23"></a>
+
+For changes in version 2.3, see the [full changelog](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/CHANGELOG.md).
+
+## Physical interpretation
+
+**Knowing the dynamical law does not make the realized history transparent.** An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop. “Time accumulates the history, while finite access organizes its distinguishable structure” [[1, Sec. VIII]](https://zenodo.org/records/23424849/preview/Homological_Observability.pdf#page=26).
+
+![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](https://raw.githubusercontent.com/yeruciwenrou-dotcom/homological-observability/v2.3.0/docs/snapshot_ambiguity.svg)
+
+### Temporal resolution must race a growing history
+
+Across concatenated observation windows, unresolved cycle differences add as integers and are organized naturally by first integer homology. Extending the observation duration *T* brings more snapshots, yet it also lengthens the history to recover and multiplies the windows (roughly *T*/δ) in which rare detours pass undetected. On the paper's minimal ideal model [1] (a finite connected simple graph with known positive bidirectional rates, stationary preparation, regular noiseless snapshots, and exact integer counters), whenever hidden cycles remain, the earliest hidden layer *m* accumulates on the exposure scale λ<sub>*m*</sub> = *T*δ<sup>*m*−1</sup>. The graph topology is fixed; the distinguishability boundary is set jointly by the system and the recording protocol. Recovering the complete integer history as *T* grows requires a superlinear snapshot budget (*N*<sub>*T*</sub> / *T*<sup>*m*/(*m*−1)</sup> → ∞). This threshold marks an information phase transition. At the critical scale, distinct histories compatible with the same record can retain nonzero limiting probabilities. Under coarser power-law sampling, unresolved free cycle directions contribute a term proportional to log *T* to the residual entropy.
+
+### Even at zero-dissipation equilibrium, exact history recovery can still fail
+
+**Even under detailed balance with zero mean current and zero trajectory entropy production, this observability boundary persists.** Entropy production reads time-reversal asymmetry, whereas history recovery reads differences between path branches compatible with the same record. Even on this simplest symmetric three-state ring with unit rates (1 s⁻¹ in each direction), two readings of state A one second apart still leave a **15.83%** chance of nonzero net winding. Even when a record tracks macroscopic transport fluctuations accurately on the √*T* scale, the optimal probability of recovering the exact integer cycle count can still vanish as *T* grows. Likewise, two readouts with the same hidden free rank and leading entropy slope can still achieve strictly different critical recovery once discrete integer parity (finite torsion) is retained.
+
+### From recovery hierarchies to instrument design
+
+The short-time occurrence laws and concatenation relations of unresolved path substitutions organize identifiable history information into a hierarchy of recovery scales. Practically, this shifts measurement design from brute-force faster sampling to targeted observation: adding a counter that resolves all hidden directions in the earliest remaining layer lowers the required snapshot scaling. Real experiments also introduce parallel physical channels (such as an electron entering a two-contact island from either lead, or an ATP step versus a thermal slip, which denser vertex snapshots alone cannot separate) and detector noise. This toolkit combines the paper's exact ideal-model calculations with quantitative inference and measurement design for calibrated noisy instruments. For full assumptions and derivations, see [Physical interpretation and scientific scope](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/SCIENTIFIC_SCOPE.md) and the paper [1].
 
 ## Install
 
-Use Python 3.11–3.13. In an activated virtual environment, install
-version 2.2.0 and check its version.
+With Python 3.11–3.13, install the release in an activated virtual environment:
 
 ```sh
-python -m pip install homological-observability==2.2.0
+python -m pip install homological-observability==2.3.0
 homological-observability --version
 ```
 
-The command reports `2.2.0`. To reproduce results from 2.1.0, follow its
-[versioned guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.1.0/README.md#install). Earlier results have their
-[2.0.0 reproduction guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.0.0/README.md) and an
-[input and output format guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/OUTPUT_CONTRACT.md#reading-earlier-records).
+The version command reports `2.3.0`. For earlier releases, see the [2.2.0 guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md), [2.1.0 guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.1.0/README.md#install), [2.0.0 guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.0.0/README.md), and [format history](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/OUTPUT_CONTRACT.md#reading-earlier-records).
 
 ## Try a finite record
 
-In a flashing ratchet, the total-turn counter (`W`) records the sum of the
-signed turns made while the potential is ON and OFF. How well can you infer
-their difference (`DeltaW`, ON minus OFF) from that total and a set of snapshots?
+Estimate the net electron count across the middle junction of a double quantum dot (51 simulated frames, physical rates from Singh et al. [2], three illustrative detector models), then compare adding a frame on a newly prepared 20 ms trajectory using precomputed detector weights:
 
 ```sh
-homological-observability posterior --example dfr --output-dir ratchet-record
-homological-observability compare-protocols --example dfr --output-dir ratchet-study
+homological-observability posterior --example noisy-double-dot --output-dir dd-record
+homological-observability compare-protocols --example noisy-double-dot --output-dir dd-study
 ```
 
-In `ratchet-record/report.txt`, one trajectory has 50 snapshots and a total
-turn count that allows only even values of `DeltaW`. Given this record and
-the supplied rates, zero has probability 99.63%.
+The best integer count is **0** (52.77%), leaving a **47.23%** chance of a wrong integer call; nonzero probability is 47.23% (report zero under equal costs, or nonzero on the same 51 frames when missing a nonzero count costs five false alarms; run the first [Python example](#python-api) to inspect both decisions). Adding a 5 ms frame on a new 20 ms run lowers predicted wrong-count risk from **25.20%** to **23.85%**.
 
-In `ratchet-study/report.txt`, each protocol uses the same 64 simulated paths
-with eight snapshots per path. The mean conditional probability of a wrong
-best guess is 39.95% with snapshots alone, 15.42% with total turns added,
-and zero when ON turns (`W_ON`) are also recorded. The two counters give
-`DeltaW = 2 W_ON − W` on every path.
+For your own model, import a raw table with `onboard` (use the `physical_count` goal for an editable request draft and calibration checklist), qualify model weights with `qualify-weights`, or export a template with `homological-observability posterior --example triangle --save-template my-ring.json`, edit it, run `homological-observability posterior my-ring.json --output-dir my-ring`, and verify with `homological-observability replay my-ring --output-dir my-ring-replayed`. We designed these interfaces so researchers can delegate calculations to AI agents, with versioned JSON schemas for requests, checklists for missing inputs, and `replay` for verifying saved runs (see the [import and agent guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md)).
 
-For your own system, start with
-`homological-observability posterior --example triangle --output-dir my-ring`.
-Edit `my-ring/request.json` to supply your labeled states, rates and measurements,
-then run `homological-observability posterior my-ring/request.json`.
-The [finite-record guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/FINITE_RECORDS.md) also gives a Python
-example and explains the numerical precision reported with each result. A
-[molecular-motor example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target)
-uses mechanical and chemical counts to infer net ATP hydrolysis in the
-six-state kinesin model of [Liepelt and Lipowsky (2007)](https://doi.org/10.1103/PhysRevLett.98.258102).
+## Worked examples across domains
 
-## Try target diagnosis and observation design
+The package applies to any finite-state Markov jump network with cumulative integer targets; bundled cases span active matter, mesoscopic transport, single-molecule biophysics, and scientific machine learning ([full provenance and licenses](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/DATA_SOURCES.md)):
 
-The discrete flashing ratchet example uses 50 snapshots per path on the same
-64 trajectories. Which counters determine `DeltaW` for every history, and
-how well can a predictor use the available measurements? The
-[model and parameter sources](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/SCIENTIFIC_ML.md#model-and-data-provenance)
-are documented in the scientific ML guide. Run the bundled CPU case:
-
-```bash
-python -m homological_observability.applications.dfr run --output-dir dfr-case
-```
-
-Read `dfr-case/report.txt`:
-
-- Snapshots and W leave DeltaW unresolved.
-- Adding W_ON or W_OFF determines DeltaW; one added scalar channel is the
-  minimum within the supplied candidate pool.
-- The `w-on` and `all` schemes each recover `DeltaW` exactly on all 64 bundled
-  trajectories.
-- With snapshots and W as the available inputs, the training-median baseline
-  matches `DeltaW` on 7 of 13 held-out paths. A separate pair of paths tests
-  what identical inputs can leave unresolved.
-
-The diagnosis helps choose between adding a counter to future collection,
-replaying complete event logs, or adapting the prediction target and evaluation
-to the available records.
-
-The [scientific ML tutorial](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/SCIENTIFIC_ML.md) explains the model's
-sources, paired observation schemes and prediction interface. Users can train
-models separately and submit point predictions for evaluation.
-
-Use the [target guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/TARGET_TASKS.md) to define your own graph,
-fixed counters, targets and candidate channels. Saved requests, results and
-reports support inspection and replay.
+- **Air-table chiral spinners** (experiment [3], trajectories [4], 50,575 held-out 1 s windows at 30 Hz): adding a midpoint frame reduces integer crossing error from 37.02% to 11.18% for the fitted model (prospective estimate: 20.56% → 9.98%) and from 32.75% to 8.08% for a same-information frequency baseline; thinning only the scoring reference to 2 Hz changes 14,027 labels (27.74%) and reverses the apparent gain for the baseline ([spinner study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#real-spinner-recordings)).
+- **Double dot and two-contact island.** The double dot uses published rates [2] and simulated detector frames. The [island](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/TWO_CONTACT.md) is an illustrative unit-rate model with ideal charge readout: for net drain transfer the signed source counter gives zero expected error, while for total crossings source clicks give the lowest error (1.08%).
+- **MINFLUX kinesin & six-state motor** (MINFLUX experiment [5], K28C trace [6]): [import the measured trace](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/AGENT_GUIDE.md) to examine mechanical displacement (331 localizations from 1,202 source rows). Liepelt and Lipowsky proposed the six-state motor model [7]. For our [constructed record](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target), the toolkit recovers a net ATP hydrolysis count of one from the endpoints (state 1 to state 4), zero net mechanical steps and zero net count on one chemical edge.
+- **F₁-ATPase rotary catalysis.** The example combines the mechanism of Chen and Grubmüller [8] and Chen’s archived parameters [9] (972 reduced states, 8,856 channels) with hypothetical observation masks. The most probable net hydrolysis count is certified as zero (`--certify enclosure`). Its posterior probability is about 45.88%, below the 95% recovery threshold. The certified total-variation error for the full posterior is below 0.000075 ([Fourier enclosure](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation)).
+- **Flashing ratchet (DFR, scientific machine learning).** With the ratchet model [10] and published rates [11], diagnose target sufficiency for `DeltaW = W_ON − W_OFF` (where `W_ON` and `W_OFF` count signed crossings of fixed cuts while ON and OFF), check integer-coset legality and optional coset projection, evaluate external ML predictions (7/13 natural held-out baseline, constructed ambiguity pair, 64/64 exact recovery with `W` and `W_ON`), and compare 8-snapshot protocols (39.95% → 15.42% → 0% mean risk) ([scientific ML guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/SCIENTIFIC_ML.md)).
 
 ## Try a counter comparison
 
-A four-state ring and a seven-state ring are connected by a bridge. You can
-count signed crossings on either ring: which choice postpones the earliest
-remaining cycle-history ambiguity?
+Compare signed edge counters on a four-state ring and a seven-state ring joined by a bridge:
 
 ```bash
 homological-observability study-example bridge --output bridge-study.json
 homological-observability compare bridge-study.json --output-dir bridge-results
 ```
-
-Open `bridge-results/comparison.md`. The study completes all six candidates;
-three of its results are:
 
 | Configuration | First hidden layer | Remaining hidden rank |
 | --- | ---: | ---: |
@@ -161,89 +109,37 @@ three of its results are:
 | Counter x on the four-state ring | 4 | 1 |
 | Counter y on the seven-state ring | 2 | 1 |
 
-Counting the short ring postpones the first unresolved cycle direction to
-layer four. Counting the long ring leaves the earlier ambiguity in place.
-The two counters retain different information, even though each leaves one
-hidden direction. The study also shows that a weighted counter can tie a
-scalar objective without retaining the same information, and that a
-proportional extra channel is redundant.
+Counting the short ring postpones the first unresolved cycle direction to layer four; the full study also exhibits a weighted counter that ties on scalar metrics while retaining incomparable information, plus channel redundancy ([comparison guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/COMPARISON_GUIDE.md)).
 
-The [worked comparison](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/COMPARISON_GUIDE.md)
-explains the hidden layers and the example's sampling law. `COMPLETE` records
-the scope of the calculation; the report describes the remaining ambiguity.
-The bundle contains structured results, exact witnesses, the input, and replay
-instructions. Each run uses a new output directory.
+## Analyze your own network and exact sampling requests
 
-## Reproduce the paper evidence
-
-After installing the package above, run:
-
-```bash
-homological-observability reproduce --check --output-dir generated_results
-```
-
-This command regenerates the paper's finite-model calculations, compares them
-with the packaged reference data, and writes `generated_results/REPORT.md`
-and `generated_results/companion_summary.png`. Successful verification prints
-`PASS: all calculation checks completed` and
-`PASS: generated tables agree with frozen reference results`.
-The output directory also contains the numerical CSV tables and a
-[scalable version of the summary figure](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/results/companion_summary.svg).
-For pinned dependencies
-and the reader-side test suite, follow the
-[reproduction guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md#full-verification-from-source).
-
-## Analyze your own network
-
-For one observation scheme, prepare `my-model.json` with your graph, optional
-counter rules, and any sampling parameters. The
-[model input guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/MODEL_GUIDE.md)
-explains the fields and includes a complete example. Run:
-
-```bash
-homological-observability analyze my-model.json
-```
-
-To compare several counter configurations, adapt the bridge study.
-Save a copy of `bridge-study.json` as `my-study.json`. Update the study and
-model names, research question, graph, and candidate counters. Replace the
-example's `alpha: 0.375` with your own sampling exponent, or remove it for a
-comparison of graph and counter information alone. Set `analysis.max_cycles`
-in the study JSON to bound the default cycle enumeration, then run:
-
-```bash
-homological-observability compare my-study.json --output-dir my-results
-```
-
-The [study editing guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/COMPARISON_GUIDE.md#compare-your-own-configurations)
-walks through these choices. The [input guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/MODEL_GUIDE.md)
-describes signed edge increments, sampling units, validation, and resource
-limits.
-
-For dense graphs, both `analyze` and `compare` accept
-`--backend generators --max-generators 1000` to compute the integer layers
-from shortest-path cycle generators. On the complete eight-vertex graph,
-56 generators recover the layers obtained from all 8,018 simple cycles.
-The [integer backend guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/CONVENTIONS.md#shortest-path-generators)
-explains the output and work budgets. Each exported study also includes a
-model file for every candidate.
-
-## Exact sampling requests
-
-Model and study format 2 accept `"alpha": "1/3"`.
-This gives an exactly critical fourth layer. A JSON number such as
-`0.3333333333333333` keeps its binary floating-point value and gives a slightly
-positive exponent at that layer. Use the fraction when your intended law is
-exactly one third. Phase classification uses the exact value supplied.
-
-Reports follow the request: structure alone shows hidden information and
-counter relations; an exponent adds phases and entropy contributions; a
-finite observation time and interval add exposure scales with each hidden
-graded quotient. Each result states which layers were computed.
+Use `homological-observability analyze my-model.json` or adapt `bridge-study.json` with `compare` ([model guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/MODEL_GUIDE.md)); for dense graphs, pass `--backend generators --max-generators 1000` ([shortest-path generators](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/CONVENTIONS.md#shortest-path-generators)). Model and study format 2 accept exact fraction strings such as `"alpha": "1/3"` for exact critical-layer classification.
 
 ## Python API
 
-Run this with the virtual environment's Python interpreter:
+Use `ChannelExperiment` and `RecordStudy` to keep the acquisition fixed while revising the query or missed nonzero-count cost:
+
+```python
+from homological_observability import ChannelExperiment, RecordStudy
+from homological_observability.record_io import print_record_result, recording_example
+
+request = recording_example("posterior", "noisy-double-dot")
+device = ChannelExperiment.from_request(request)
+study: RecordStudy = device.record(
+    "double-dot-51",
+    request["record"],
+    target=request["target"],
+    query=request["query"],
+    weights=request["weights"],
+)
+integer = study.run()
+event = study.revise(query={"kind": "nonzero"}).run()
+costly_miss = study.revise(query={"kind": "nonzero", "false_negative": 5}).run()
+print_record_result(event)
+print_record_result(costly_miss)
+```
+
+Run the bundled bridge comparison directly in Python:
 
 ```python
 import homological_observability as ho
@@ -253,46 +149,38 @@ comparison = ho.compare_configurations(study)
 print(ho.render_comparison_text(comparison))
 ```
 
-Use `ho.load_study("my-study.json")` for your own study. The
-[output guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/OUTPUT_CONTRACT.md)
-describes structured results and renderers for single-configuration analysis
-and rate-dependent critical experiments. Use `ho.infer_target_posterior(request)`
-for a finite record and `ho.compare_recording_protocols(request)` for a paired
-study. Both take the same dictionaries described in the
-[finite-record guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/FINITE_RECORDS.md).
+## Reproduce the paper evidence
 
-## Interpretation and further reading
+```bash
+homological-observability reproduce --check --output-dir generated_results
+```
 
-Integer lattice calculations and finite catalogues are exact when complete.
-Sampling thresholds, phase labels, and entropy coefficients describe long-time
-asymptotic limits under the stated model assumptions. For an individual record
-the software first determines which target values are compatible with its
-endpoints and counters. Numerical probabilities for one scalar target are
-supported at effective joint integer rank one or two. A paired study reports
-how the conditional error changes with the recording protocol. Its report
-also identifies unresolved records and the resources used by each protocol.
+Successful verification prints `PASS: all calculation checks completed` and `PASS: generated tables agree with frozen reference results` ([full verification guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#full-verification-from-source)).
 
-- [Overview and first study](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md)
-- [Scientific assumptions and research uses](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/SCIENTIFIC_SCOPE.md)
-- [Integer layers and sampling: a worked two-loop example](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/END_TO_END_EXAMPLE.md)
-- [Rate-dependent critical experiments](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/docs/CRITICAL_EXPERIMENT.md)
-- [Changes by version](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/CHANGELOG.md)
-- [Report an issue](https://github.com/yeruciwenrou-dotcom/homological-observability/issues)
+<a id="documentation-theory-and-citation"></a>
 
-## Theory and citation
+## Documentation
 
-The [paper map](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/PAPER_MAP.md)
-connects the software's calculations to the theoretical results and paper evidence.
+- [Overview and README](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md)
+- [Paper map](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/PAPER_MAP.md) · [Scientific scope](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/SCIENTIFIC_SCOPE.md) · [Count inference and measurement design](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md) · [Data sources](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/DATA_SOURCES.md)
+- [Output contract](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/docs/OUTPUT_CONTRACT.md) · [Changelog](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/CHANGELOG.md) · [Issues](https://github.com/yeruciwenrou-dotcom/homological-observability/issues)
 
-Cite the paper for theoretical results and the software for computations.
-When your work uses both, cite them separately. The
-[citation guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.2.0/README.md#citation-and-license)
-provides the full paper and software references and a copyable paper BibTeX entry.
-For computations made with version 2.2.0, cite its
-[version DOI](https://doi.org/10.5281/zenodo.24422331). The
-[software series DOI](https://doi.org/10.5281/zenodo.23329442) identifies all releases.
+## References
 
-Authors: HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng.
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
+2. S. Singh et al. **Universal First-Passage-Time Distribution of Non-Gaussian Currents.** *Physical Review Letters* **122**, 230602 (2019). [doi:10.1103/PhysRevLett.122.230602](https://doi.org/10.1103/PhysRevLett.122.230602).
+3. S. Li et al. **Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners.** *Communications Physics* **7**, 136 (2024). [doi:10.1038/s42005-024-01619-4](https://doi.org/10.1038/s42005-024-01619-4).
+4. Shengkai Li. **Data for “Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners”.** Trajectory dataset, Zenodo, v1 (2024). [doi:10.5281/zenodo.10899899](https://doi.org/10.5281/zenodo.10899899).
+5. J. O. Wirth et al. **Uncovering kinesin dynamics in neurites with MINFLUX.** *Communications Biology* **7**, 661 (2024). [doi:10.1038/s42003-024-06358-4](https://doi.org/10.1038/s42003-024-06358-4).
+6. Jan Otto Wirth. **Uncovering kinesin dynamics in neurites with MINFLUX – Repository.** Dataset and analysis code, Zenodo, v1 (2024). [doi:10.5281/zenodo.10718784](https://doi.org/10.5281/zenodo.10718784).
+7. S. Liepelt and R. Lipowsky. **Kinesin’s Network of Chemomechanical Motor Cycles.** *Physical Review Letters* **98**, 258102 (2007). [doi:10.1103/PhysRevLett.98.258102](https://doi.org/10.1103/PhysRevLett.98.258102).
+8. Y. Chen and H. Grubmüller. **A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase.** *Nature Communications* **17**, 5310 (2026). [doi:10.1038/s41467-026-73844-0](https://doi.org/10.1038/s41467-026-73844-0).
+9. Yixin Chen. **MarkovianF1: Custom codes for “A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase”.** Software, Zenodo, v1.0 (2026). [doi:10.5281/zenodo.19133448](https://doi.org/10.5281/zenodo.19133448).
+10. É. Roldán and J. M. R. Parrondo. **Estimating Dissipation from Single Stationary Trajectories.** *Physical Review Letters* **105**, 150607 (2010). [doi:10.1103/PhysRevLett.105.150607](https://doi.org/10.1103/PhysRevLett.105.150607).
+11. P. Seifner and R. J. Sánchez. **Neural Markov Jump Processes.** *Proceedings of the 40th International Conference on Machine Learning*, PMLR **202**, 30523–30552 (2023), Appendix J. [Paper and PDF](https://proceedings.mlr.press/v202/seifner23a.html).
 
-The software is distributed under the MIT License. The archived paper is
-licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+## How to cite this project
+
+Cite the paper [1] for theoretical results and the software for computations. For full references and BibTeX, see the [citation guide](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md#citation-and-license). For computations with version 2.3.0, cite its [version DOI](https://doi.org/10.5281/zenodo.24876755). For computations with version 2.2.0, cite its [version DOI](https://doi.org/10.5281/zenodo.24422331).
+
+Authors: HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng. Code licensed under MIT; bundled MINFLUX trace under CC BY 4.0 and F₁ channel export includes MIT-licensed upstream material ([NOTICE](https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/NOTICE)). Paper licensed under CC BY 4.0.

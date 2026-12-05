@@ -10,6 +10,8 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from .._artifacts import check_new_directory
+from .._task_contract import native_task
 from ..design import design_readouts
 from ..target import analyze_target, evaluate_target
 from ..target_io import _target_limit_note
@@ -24,6 +26,7 @@ from ._dfr_data import (
 from ._dfr_predictions import (
     constant_predictions,
     evaluate_predictions,
+    legal_action,
     make_predictions,
 )
 
@@ -32,12 +35,14 @@ __all__ = [
     "load_dataset",
     "feature_view",
     "make_predictions",
+    "legal_action",
     "evaluate_predictions",
     "constant_predictions",
     "run_case",
 ]
 
 
+@native_task("dfr-evaluation", "separate visible features and scoring truth")
 def run_case(dataset):
     """Use visible inputs for reconstruction, and join separate truth only to score."""
     audits = {}
@@ -112,7 +117,12 @@ def run_case(dataset):
 
 
 def _render_case_text(result):
-    lines = ["DFR: recover DeltaW and evaluate predictions"]
+    lines = [
+        "Flashing ratchet: which crossings can these records distinguish?",
+        "DeltaW is the signed number of crossings of a fixed cut while the potential is ON,",
+        "minus the signed number while it is OFF. The total count W adds the two.",
+        "The records below come from simulated trajectories.",
+    ]
     design = result["design"]["result"]
     if design["minimum_proven"]:
         count = design["minimum_added"]
@@ -126,9 +136,12 @@ def _render_case_text(result):
         )
     if result["design"]["limit"]:
         lines.append(_target_limit_note(result["design"]["limit"]))
+    if len(design["solutions"]) > 1:
+        lines.append("Choose one of the following recording options.")
     for solution in design["solutions"]:
+        channels = " and ".join(solution["added_ids"])
         lines.append(
-            "Add: " + (", ".join(solution["added_ids"]) or "no additional channel")
+            f"  Add {channels}." if channels else "  No additional channel is needed."
         )
     if design["solutions"] and not design["ties_complete"]:
         if design["enumeration_complete"]:
@@ -155,7 +168,9 @@ def _render_case_text(result):
         else:
             detail = _target_limit_note(audit["limit"])
         lines.append(f"  {scheme}: {detail}")
-    lines.extend(["", "Training-median prediction baseline (W-only inputs):"])
+    lines.extend(
+        ["", "Training-median prediction baseline (state snapshots and total count W):"]
+    )
     for cohort in ("natural", "pressure"):
         evaluation = result[f"{cohort}_prediction_evaluation"]["raw"]
         label = (
@@ -167,7 +182,7 @@ def _render_case_text(result):
         )
     lines.extend(
         [
-            "The pressure pair has identical visible inputs and distinct targets; its scores describe this constructed pair.",
+            "Both pressure paths give the same snapshots and W. Their DeltaW values are 0 and 2; each path has weight one half in this comparison.",
             "",
             "case.json: full results, certificates and evaluation details.",
             "predictions.json: natural-test prediction template for evaluation replay.",
@@ -199,6 +214,12 @@ def main(argv=None):
     evaluate.add_argument("predictions", type=Path)
     evaluate.add_argument("--dataset", type=Path)
     evaluate.add_argument("--output", type=Path, required=True)
+    evaluate.add_argument("--projection-loss", choices=("squared", "exact"))
+    evaluate.add_argument(
+        "--posteriors",
+        type=Path,
+        help="integer PMFs by trajectory ID for exact-hit decisions",
+    )
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -212,8 +233,7 @@ def main(argv=None):
                 f"Generated {result['config']['trajectories']} paired trajectories: {result['dataset_id']}"
             )
         elif args.command == "run":
-            if args.output_dir.exists():
-                raise FileExistsError("case output directory already exists")
+            check_new_directory(args.output_dir)
             dataset = load_dataset(args.dataset)
             result = run_case(dataset)
             args.output_dir.mkdir(parents=True)
@@ -231,11 +251,17 @@ def main(argv=None):
             result = evaluate_predictions(
                 load_dataset(args.dataset),
                 json.loads(args.predictions.read_text(encoding="utf-8")),
+                projection_loss=args.projection_loss,
+                posteriors=json.loads(args.posteriors.read_text(encoding="utf-8"))
+                if args.posteriors
+                else None,
             )
             with args.output.open("xb") as stream:
                 stream.write(json_bytes(result))
             print(
-                f"Evaluated {result['raw']['count']} predictions; MAE={result['raw']['mae']}"
+                f"{result['target_name']} predictions for the {result['cohort']} {result['split']} "
+                f"set (scheme {result['scheme_id']}): {result['raw']['count']} paths, "
+                f"mean absolute error {result['raw']['mae']:.6g} signed-crossing units."
             )
     except (OSError, TypeError, ValueError, ArithmeticError) as error:
         parser.exit(2, f"error: {error}\n")

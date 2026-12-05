@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "model": {
+    "states": [
+      "S",
+      "P",
+      "Q"
+    ],
+    "channels": [
+      {
+        "id": "slow",
+        "from": "S",
+        "to": "P"
+      },
+      {
+        "id": "forward",
+        "from": "P",
+        "to": "Q"
+      },
+      {
+        "id": "back",
+        "from": "Q",
+        "to": "P"
+      }
+    ]
+  },
+  "time_unit": "s",
+  "source": "Slow conversion, optionally resolved product conformations or independent unprepared reference component.",
+  "initial": {
+    "S": 1
+  },
+  "target": {
+    "name": "slow conversion occurred",
+    "increments": {},
+    "endpoint_potential": {
+      "P": 1,
+      "Q": 1
+    }
+  },
+  "emissions": {
+    "S": {
+      "+": 0.02,
+      "-": 0.98
+    },
+    "P": {
+      "+": 1,
+      "-": 0
+    },
+    "Q": {
+      "+": 1,
+      "-": 0
+    }
+  },
+  "candidates": [
+    {
+      "name": "M",
+      "rates": {
+        "slow": 8e-07,
+        "forward": 100.0,
+        "back": 100.0
+      }
+    }
+  ],
+  "weights": {
+    "basis": "prior",
+    "source": "known model",
+    "values": {
+      "M": 1
+    }
+  },
+  "query": {
+    "kind": "nonzero",
+    "false_positive": 1,
+    "false_negative": 1
+  },
+  "record": {
+    "symbols": [
+      "+"
+    ],
+    "times": [
+      50000.0
+    ]
+  }
+}

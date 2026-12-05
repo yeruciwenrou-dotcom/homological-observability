@@ -1,5 +1,13 @@
 # Rate-dependent critical experiment
 
+To run a bundled critical-recovery example immediately after [installation](../README.md#install) (no source checkout required), compare free winding against torsion parity on the 35-state model:
+
+```sh
+homological-observability critical --example winding-parity --output-dir critical-average
+```
+
+See [Recover a target from known opportunities and readouts](#recover-a-target-from-known-opportunities-and-readouts) for conditional recovery and custom critical requests, or use `critical MODEL` below to construct a rate-dependent path catalogue for a graph with known rates.
+
 On a four-state ring, a pair of snapshots at opposite vertices reveals that
 a crossing occurred, but two equally short routes connect those vertices.
 Faster clockwise motion favors one route. An extra cycle counter may resolve
@@ -42,7 +50,7 @@ theta: 1
 directed paths: 16
 homology rank: 1
 aggregated weights: 12
-critical catalogue empty: false
+nonzero cycle marks in catalogue: present
 common compound-Poisson intensity: 0
 critical endpoint intensity: 5/2
 ```
@@ -63,10 +71,10 @@ direction. Both directed rates are present on every undirected edge, so the
 chain is irreducible. Translation symmetry gives the exact stationary law
 
 $$
-p(v0)=p(v1)=p(v2)=p(v3)=\frac14,
+p(v)=\frac14
 $$
 
-even though the dynamics is not reversible. The integer readout has
+at each of the four vertices, even though the dynamics is not reversible. The integer readout has
 coefficient 1 on the oriented edge $v0\to v1$ and coefficient 0 on the
 other edges in their reference orientations.
 
@@ -236,3 +244,42 @@ For a question about which counters distinguish more histories, use a
 [wedge C3–C5 example](END_TO_END_EXAMPLE.md) explains the exposure layers
 without specifying rates; the [paper map](../PAPER_MAP.md) gives the
 theoretical sources for both calculations.
+
+## Recover a target from known opportunities and readouts
+
+```bash
+homological-observability critical --example winding-parity --output-dir critical-average
+homological-observability critical --example two-opportunities --output-dir critical-pair
+homological-observability critical --request critical-pair/request.json
+```
+
+The first case uses the 35-state wedge of a subdivided projective plane and a
+five-cycle at θ = 1/2. The target combines signed winding W and a parity H. The
+mean success probability is 54.5593% with no auxiliary counter, 97.6610% with H,
+and 55.8660% with W. The calculation solves each observed-environment problem
+before averaging over independent Poisson opportunity counts. The second case
+has exactly two visible opportunities in $\mathbb Z/4\mathbb Z$ and reads
+parity. Its `compare_given_counts` operation holds the opportunity count
+fixed and averages the optimum success over both parity readings, giving $3/4$.
+
+To condition the second case on observed even parity, set `operation` to
+`condition`, `readout` to `parity`, `residue` to `[0]`, and retain the declared
+`counts` and `target_shift`. The labels 0 and 2 then have equal probability.
+A shift of 1 changes them to 1 and 3. Missing opportunity counts and missing
+absolute offsets are reported. An optional `event` with `nonzero_coordinate`,
+`false_positive` and `false_negative` asks for a bounded binary decision.
+
+`critical MODEL` constructs the catalogue. In Python,
+`critical_request_from_catalogue(analyze_critical_model(model))` translates
+the complete catalogue into a request for `run_critical_request`. It preserves each
+original endpoint type and combines equal conditional mark laws.
+
+A catalogue-generated recovery request compares snapshots alone (`none`) with the graph's joint induced readout (`configured_counters`). Both use the same target. A trivial induced map contributes the same information as snapshots and is folded into that scheme. Coordinates are ordered free first, then torsion. The columns of the readout matrix are the images of the source generators in the visible group. For a measured counter, give the residue relative to the chosen reference history. Supply the affine target shift to interpret a relative label as a physical integer.
+
+Conditioning on a rare residue can amplify a small omitted Poisson tail. The report gives the conditional event-probability interval and the admissible actions under the specified losses.
+
+The conditional calculation uses exact rational masses from the declared catalogue and a common bound on omitted mass. A larger cutoff can separate actions whose ranges overlap. An exact tie remains a tie. In an average over opportunity counts, the Poisson summation uses a numerical truncation bound with floating-point rounding unenclosed. See [Numerics](NUMERICS.md) for the two qualifications.
+
+For a readout comparison, `readout_comparison.possible_best` lists the schemes still eligible under the full law. Its verdict distinguishes a unique best scheme, an exact tie, overlap from omitted Poisson terms, and an unresolved arithmetic comparison.
+
+Near certainty, consult the recovery-error interval. A success interval with upper endpoint 1 can still allow a small positive error. Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.

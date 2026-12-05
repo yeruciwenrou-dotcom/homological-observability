@@ -8,7 +8,6 @@ not decide whether one configuration contains another's information.
 from __future__ import annotations
 
 import copy
-import hashlib
 import json
 import re
 from collections.abc import Mapping
@@ -19,7 +18,9 @@ from typing import Any
 from sympy import Matrix
 from sympy.matrices.matrixbase import MatrixBase
 
+from ._artifacts import _sha256
 from ._integer_io import check_output_integers, parse_json_integer
+from ._task_contract import native_task
 from .analysis import TopologyAnalysis, _analyze_topology, _shared_exposure
 from .integer_lattice import hidden_lattice, inclusion_coordinates
 from .model import parse_model
@@ -69,17 +70,6 @@ def _json_copy(value: Any) -> Any:
     except (TypeError, ValueError) as error:
         raise ValueError("study must contain finite JSON values") from error
     return json.loads(encoded, parse_int=parse_json_integer)
-
-
-def _sha256(value: Any) -> str:
-    canonical = json.dumps(
-        value,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
 
 
 def parse_study(document: Mapping[str, Any]) -> dict[str, Any]:
@@ -500,6 +490,7 @@ def _overview(
     return overview
 
 
+@native_task("configuration-comparison", "exact inclusion certificates")
 def compare_configurations(
     study: Mapping[str, Any],
     *,

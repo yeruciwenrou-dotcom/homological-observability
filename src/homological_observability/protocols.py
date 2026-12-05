@@ -9,6 +9,8 @@ from fractions import Fraction
 
 import numpy as np
 
+from ._artifacts import _sha256
+from ._integer_io import is_integer
 from ._observed_paths import observe_path, simulate_path
 from ._record_inputs import (
     common_request,
@@ -18,7 +20,6 @@ from ._record_inputs import (
     text,
     time_coordinate,
 )
-from .comparison import _sha256
 from .model import _array, _object
 from .posterior import PosteriorSolver
 
@@ -33,13 +34,15 @@ def _protocols(raw, model):
         name = text(item["name"], "protocol name")
         channels = _array(item["channels"], label="channels")
         snapshots = item["snapshots"]
-        if name in names or type(snapshots) is not int or snapshots < 2:
+        if name in names or not is_integer(snapshots) or snapshots < 2:
             raise ValueError("protocols need unique names and at least two snapshots")
         if any(not isinstance(c, str) or c not in available for c in channels) or len(
             set(channels)
         ) != len(channels):
             raise ValueError("protocol channels must be distinct names from the model")
-        protocols.append(dict(name=name, channels=list(channels), snapshots=snapshots))
+        protocols.append(
+            dict(name=name, channels=list(channels), snapshots=int(snapshots))
+        )
         names.add(name)
     if not 2 <= len(protocols) <= 64:
         raise ValueError(
@@ -115,19 +118,15 @@ def _paths(raw, model, q, horizon, grid_total, limits):
         raise ValueError("simulation rate matrix exceeds max_matrix_entries")
     size, seed = raw["trajectories"], raw["seed"]
     cap = raw.get("max_events_per_path", 100000)
-    if type(size) is not int or size < 1 or size * grid_total > 2_000_000:
+    if not is_integer(size) or size < 1 or int(size) * grid_total > 2_000_000:
         raise ValueError(
             "simulation needs at least one path and at most 2000000 projected snapshot states"
         )
-    if (
-        type(seed) is not int
-        or not 0 <= seed < 2**63
-        or type(cap) is not int
-        or cap < 1
-    ):
+    if not is_integer(seed) or not 0 <= seed < 2**63 or not is_integer(cap) or cap < 1:
         raise ValueError(
             "simulation needs a 63-bit nonnegative seed and a positive event budget"
         )
+    size, seed, cap = int(size), int(seed), int(cap)
     dist = _object(raw["initial_distribution"], label="initial distribution")
     if dist.keys() != set(model.vertices):
         raise ValueError("initial distribution must name every model state")
@@ -179,12 +178,18 @@ def _risk_interval(row):
 
 
 def compare_recording_protocols(request: dict) -> dict:
-    """Compare matched 0–1 risks on event paths or an explicitly seeded ensemble.
+    """Compare recording protocols against the first protocol as baseline.
 
-    The baseline is the first declared protocol. Fixed event sets give descriptive
-    differences. Independent simulations additionally give a conservative 95%
-    Hoeffding interval for the expected paired difference.
+    On matched event paths, compare the risk of a wrong target estimate under
+    each schedule. For a new trajectory, a calibrated channel model compares
+    expected losses under candidate protocols by enumeration or paired sampling.
     """
+    from .tasks import execute_request
+
+    return execute_request("compare", request)
+
+
+def _lattice_protocols(request):
     normalized, model, target, q, limits = common_request(
         request,
         extra=("protocols", "source", "horizon", "risk_threshold"),

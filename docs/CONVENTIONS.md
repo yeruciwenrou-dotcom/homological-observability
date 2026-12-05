@@ -5,15 +5,15 @@ exact calculations, and serialized results.
 
 ## Graph model
 
-The software accepts a connected undirected simple graph
+The graph phase-diagram calculation accepts a connected undirected simple graph
 $G=(V,E)$. Vertex identifiers are nonempty strings. Self-loops, parallel
 edges, duplicate vertices, disconnected graphs, and edges with unknown
-endpoints are rejected.
+endpoints are rejected. For directed channels that share endpoints, see [parallel physical events](TARGET_TASKS.md#distinguish-parallel-physical-events).
 
 Every undirected edge has a reference orientation: from the lexicographically
 smaller vertex identifier to the larger identifier. This is a coordinate
 convention, not a physical direction or transition-rate assignment. Under the
-paper's Markov-process interpretation, the undirected edge represents positive
+paper's Markov-process interpretation [1], the undirected edge represents positive
 transition-rate support in both directions. The analysis kernel does
 not consume rate magnitudes; if a directed rate is zero, the paper's static
 exposure filtration no longer applies unchanged.
@@ -71,11 +71,11 @@ $B_m$ so the calculation can be reconstructed.
 
 ## Exposure filtration
 
-At layer $m$, the exposure lattice is
+Let $C$ range over simple cycles, and let $|C|$ denote the cycle length. At layer $m$, the exposure lattice is
 
 $$
 L_m=
-\left\langle [C]: C\text{ is a simple cycle of length at most }2m\right\rangle_{\mathbb Z}.
+\left\langle [C]: |C|\leq 2m\right\rangle_{\mathbb Z}.
 $$
 
 Generation is over the integers. Replacing the lattice by its real span would
@@ -226,15 +226,7 @@ $$
 \delta=T^{-\alpha}.
 $$
 
-For layer $m$, the software reports
-
-$$
-\alpha_m=\frac{1}{m-1},
-\qquad
-\text{snapshot-budget exponent}=\frac{m}{m-1},
-$$
-
-the scaling exponent $1-\alpha(m-1)$, and the regime `DENSE`, `CRITICAL`, or
+For layer $m$, the software reports the critical exponent $\alpha_m=1/(m-1)$, the snapshot-budget exponent $m/(m-1)$, the scaling exponent $1-\alpha(m-1)$, and the regime `DENSE`, `CRITICAL`, or
 `SPARSE` according to its sign. If $d_m$ is the hidden graded free rank, the
 reported entropy coefficient is
 
@@ -371,3 +363,7 @@ lattices, with its own visible images, hidden kernels and inclusion witnesses.
 A generator budget hit returns `LIMIT_REACHED`. A successfully computed short
 horizon with further lattice growth possible returns `PARTIAL_HORIZON`.
 The critical-limit experiment retains its directed, weighted path catalogue.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
