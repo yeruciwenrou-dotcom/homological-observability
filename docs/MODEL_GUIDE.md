@@ -94,7 +94,7 @@ The graph must be finite, connected, undirected, and simple. Vertices are
 nonempty unique strings. Every edge contains exactly two known, distinct
 vertices. Repeating an undirected edge in either orientation is an error.
 
-For the paper's continuous-time Markov interpretation, an undirected edge
+For the paper's continuous-time Markov interpretation [1], an undirected edge
 means that both directed transition rates are positive. Their numerical values
 are unnecessary for the exact filtration and therefore are not accepted by
 this model. A one-way or zero-rate edge requires a different,
@@ -453,3 +453,7 @@ contract and exit code 2.
 The [rate-dependent critical guide](CRITICAL_EXPERIMENT.md) explains how the
 example's exact path weights become its conditional mark laws and Poisson
 intensities.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

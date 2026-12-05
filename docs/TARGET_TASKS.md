@@ -12,7 +12,7 @@ Follow the [installation instructions](../README.md#install) to run the examples
 
 ## First task: an existing record and a new research target
 
-The discrete flashing ratchet (DFR) support has two triangles (0,1,2) and (3,4,5), connected by the
+The discrete flashing ratchet (DFR) [1, 2] has two triangles (0,1,2) and (3,4,5), connected by the
 three edges i→i+3. W_ON counts 2→0, W_OFF counts 5→3, and W=W_ON+W_OFF.
 The new target is DeltaW=W_ON−W_OFF. Reverse traversals contribute minus one.
 These cochains retain their physical meaning independently of the chosen
@@ -338,3 +338,8 @@ common reachable history and reproduces the same state record and counter
 values. The completeness fields refer to single-event substitutions and the
 supplied finite sensor list. Longer paths between snapshots can create further
 ambiguities. See the saved request and report for the histories and limits.
+
+## References
+
+1. É. Roldán and J. M. R. Parrondo. **Estimating Dissipation from Single Stationary Trajectories.** *Physical Review Letters* **105**, 150607 (2010). [doi:10.1103/PhysRevLett.105.150607](https://doi.org/10.1103/PhysRevLett.105.150607).
+2. P. Seifner and R. J. Sánchez. **Neural Markov Jump Processes.** *Proceedings of the 40th International Conference on Machine Learning*, PMLR **202**, 30523–30552 (2023), Appendix J. [Paper and PDF](https://proceedings.mlr.press/v202/seifner23a.html).

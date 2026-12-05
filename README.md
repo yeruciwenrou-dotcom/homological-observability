@@ -1,7 +1,7 @@
 # Homological Observability
 
 [![PyPI v2.2.0](https://img.shields.io/badge/PyPI-v2.2.0-007ec6?logo=pypi)](https://pypi.org/project/homological-observability/2.2.0/)
-[![Software DOI: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
+[![Software DOI v2.2.0: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
 [![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
 > **Homological observability** is the recoverability of a system's accumulated cycle history from observations at finite temporal resolution. Its physical origin is that evolution unfolds continuously in time while every real measurement is finite, so a detector can read the same state twice and still miss a complete turn between readings. See [Physical interpretation](#physical-interpretation) for the physical picture.
@@ -61,7 +61,7 @@ Running the `2.3` release candidate? See the [full changelog](CHANGELOG.md) for 
 
 ### Temporal resolution must race a growing history
 
-Across concatenated observation windows, unresolved cycle differences add as integers and are organized naturally by first integer homology. Extending the observation duration $T$ brings more snapshots, yet it also lengthens the history to recover and multiplies the windows (roughly $T/\delta$) in which rare detours pass undetected. On the paper's minimal ideal model (a finite connected simple graph with known positive bidirectional rates, stationary preparation, regular noiseless snapshots, and exact integer counters), whenever hidden cycles remain, the earliest hidden layer $m$ accumulates on the exposure scale $\lambda_m = T\delta^{m-1}$. The graph topology is fixed; the distinguishability boundary is set jointly by the system and the recording protocol. Recovering the complete integer history as $T$ grows requires a superlinear snapshot budget ($N_T / T^{m/(m-1)} \to \infty$). This threshold marks an information phase transition. At the critical scale, distinct histories compatible with the same record can retain nonzero limiting probabilities. Under coarser power-law sampling, unresolved free cycle directions contribute a term proportional to $\log T$ to the residual entropy.
+Across concatenated observation windows, unresolved cycle differences add as integers and are organized naturally by first integer homology. Extending the observation duration $T$ brings more snapshots, yet it also lengthens the history to recover and multiplies the windows (roughly $T/\delta$) in which rare detours pass undetected. On the paper's minimal ideal model [1] (a finite connected simple graph with known positive bidirectional rates, stationary preparation, regular noiseless snapshots, and exact integer counters), whenever hidden cycles remain, the earliest hidden layer $m$ accumulates on the exposure scale $\lambda_m = T\delta^{m-1}$. The graph topology is fixed; the distinguishability boundary is set jointly by the system and the recording protocol. Recovering the complete integer history as $T$ grows requires a superlinear snapshot budget ($N_T / T^{m/(m-1)} \to \infty$). This threshold marks an information phase transition. At the critical scale, distinct histories compatible with the same record can retain nonzero limiting probabilities. Under coarser power-law sampling, unresolved free cycle directions contribute a term proportional to $\log T$ to the residual entropy.
 
 ### Even at zero-dissipation equilibrium, exact history recovery can still fail
 
@@ -72,7 +72,7 @@ Across concatenated observation windows, unresolved cycle differences add as int
 
 ### From recovery hierarchies to instrument design
 
-The short-time occurrence laws and concatenation relations of unresolved path substitutions organize identifiable history information into a hierarchy of recovery scales. Practically, this shifts measurement design from brute-force faster sampling to targeted observation: adding a counter that resolves all hidden directions in the earliest remaining layer lowers the required snapshot scaling. Real experiments also introduce parallel physical channels (such as an electron entering a two-contact island from either lead, or an ATP step versus a thermal slip, which denser vertex snapshots alone cannot separate) and detector noise. This toolkit combines the paper's exact ideal-model calculations with quantitative inference and measurement design for calibrated noisy instruments. For full assumptions and derivations, see [Physical interpretation and scientific scope](docs/SCIENTIFIC_SCOPE.md) and [the paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes).
+The short-time occurrence laws and concatenation relations of unresolved path substitutions organize identifiable history information into a hierarchy of recovery scales. Practically, this shifts measurement design from brute-force faster sampling to targeted observation: adding a counter that resolves all hidden directions in the earliest remaining layer lowers the required snapshot scaling. Real experiments also introduce parallel physical channels (such as an electron entering a two-contact island from either lead, or an ATP step versus a thermal slip, which denser vertex snapshots alone cannot separate) and detector noise. This toolkit combines the paper's exact ideal-model calculations with quantitative inference and measurement design for calibrated noisy instruments. For full assumptions and derivations, see [Physical interpretation and scientific scope](docs/SCIENTIFIC_SCOPE.md) and the paper [1].
 
 ## Quick start
 
@@ -127,7 +127,7 @@ For the published [2.2.0 installation and examples](https://github.com/yeruciwen
 
 ### 1. Infer a noisy record and plan the next measurement
 
-On a double quantum dot with physical rates from [Singh et al.](https://doi.org/10.1103/PhysRevLett.122.230602) and three illustrative detector response models, estimate the net electron count across the middle junction from 51 simulated frames, then compare adding an extra frame on a newly prepared 20 ms trajectory. The second command uses detector-model weights precomputed for this example, so either command runs on its own:
+On a double quantum dot with physical rates from Singh et al. [2] and three illustrative detector response models, estimate the net electron count across the middle junction from 51 simulated frames, then compare adding an extra frame on a newly prepared 20 ms trajectory. The second command uses detector-model weights precomputed for this example, so either command runs on its own:
 
 ```sh
 homological-observability posterior --example noisy-double-dot --output-dir dd-record
@@ -172,11 +172,11 @@ The toolkit applies to any finite-state Markov jump network with cumulative inte
 
 | System | Data / model origin | What the tool tells you |
 | --- | --- | --- |
-| [Air-table spinners](docs/FINITE_RECORDS.md#real-spinner-recordings) | Public experimental tracking recordings ([Li et al.](https://doi.org/10.1038/s42005-024-01619-4), 4 files) | Compares predicted midpoint benefit against actual wrong-count reduction on three held-out recordings (results below). |
-| [Double dot](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Two-contact island](docs/TWO_CONTACT.md) | [Published rates](https://doi.org/10.1103/PhysRevLett.122.230602) + simulated detector frames / unit-rate illustrative model | Quantifies finite-bandwidth count uncertainty and shows how the winning sensor switches with the target count. |
-| [MINFLUX kinesin](docs/AGENT_GUIDE.md) · [Six-state motor](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) | Public measured trace (331 localizations from 1,202 source rows) / separate six-state mechanism | The K28C trace gives the motor’s displacement. In the six-state model, endpoints 1 and 4, zero net steps and zero net count on one chemical edge imply one net ATP hydrolysis. |
-| [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) | Published rotary mechanism (972 reduced states, 8,856 channels) + hypothetical masks | The most probable net hydrolysis count is certified as zero (`--certify enclosure`). Its posterior probability is about 45.88%, below the 95% recovery threshold. The certified total-variation error for the full posterior is below 0.000075. |
-| [Flashing ratchet](docs/SCIENTIFIC_ML.md) · [35-state graph](docs/CRITICAL_EXPERIMENT.md) | Simulated trajectories + constructed ambiguity pair / ideal critical model | Proves before training whether ML features leave targets ambiguous and projects predictions onto legal integer cosets; quantifies how a single parity readout lifts critical joint recovery. |
+| [Air-table spinners](docs/FINITE_RECORDS.md#real-spinner-recordings) | Air-table experiment [3] and deposited trajectories [4] (four files) | Compares predicted midpoint benefit against actual wrong-count reduction on three held-out recordings (results below). |
+| [Double dot](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Two-contact island](docs/TWO_CONTACT.md) | Published rates [2] + simulated detector frames / unit-rate illustrative model | Quantifies finite-bandwidth count uncertainty and shows how the winning sensor switches with the target count. |
+| [MINFLUX kinesin](docs/AGENT_GUIDE.md) · [Six-state motor](docs/FINITE_RECORDS.md#a-mechanical-and-chemical-target) | MINFLUX experiment [5] and measured trace [6] (331 localizations from 1,202 source rows) / separate six-state mechanism [7] | The K28C trace gives the motor’s displacement. In the six-state model, endpoints 1 and 4, zero net steps and zero net count on one chemical edge imply one net ATP hydrolysis. |
+| [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) | Rotary mechanism [8] with archived parameters [9] (972 reduced states, 8,856 channels) and hypothetical masks | The most probable net hydrolysis count is certified as zero (`--certify enclosure`). Its posterior probability is about 45.88%, below the 95% recovery threshold. The certified total-variation error for the full posterior is below 0.000075. |
+| [Flashing ratchet](docs/SCIENTIFIC_ML.md) · [35-state graph](docs/CRITICAL_EXPERIMENT.md) | Published ratchet model [10] and rates [11], simulated trajectories and a constructed ambiguity pair / ideal critical model | Proves before training whether ML features leave targets ambiguous and projects predictions onto legal integer cosets; quantifies how a single parity readout lifts critical joint recovery. |
 
 ### Which sensor wins depends on your target
 
@@ -199,7 +199,7 @@ Fit on one recording and hold out three. Score the net integer crossing count ov
 | Fitted model on held-out data | 37.02% | 11.18% |
 | Frequency baseline on the same data | 32.75% | 8.08% |
 
-The last two rows use the same observations and the same 30 Hz reference from [Li et al.](https://doi.org/10.1038/s42005-024-01619-4). Thinning only the scoring reference to 2 Hz changes 14,027 labels (27.74%) and reverses the apparent midpoint advantage for the frequency baseline, showing that even the scoring reference depends on temporal resolution ([reproduce the rotor comparison](docs/FINITE_RECORDS.md#real-spinner-recordings)).
+The last two rows use the same observations and the same 30 Hz reference from Li’s deposited trajectories [4]. Thinning only the scoring reference to 2 Hz changes 14,027 labels (27.74%) and reverses the apparent midpoint advantage for the frequency baseline, showing that even the scoring reference depends on temporal resolution ([reproduce the rotor comparison](docs/FINITE_RECORDS.md#real-spinner-recordings)).
 
 Working on chemical kinetics, ion channels, enzymatic cycles, or another jump network? Start from the [model input guide](docs/MODEL_GUIDE.md) or [import your own measurement table](docs/AGENT_GUIDE.md).
 
@@ -424,15 +424,27 @@ On Windows:
 
 For version history, see the [changelog](CHANGELOG.md). The [contributing guide](CONTRIBUTING.md) explains how to propose changes. Use [Issues](https://github.com/yeruciwenrou-dotcom/homological-observability/issues/new/choose) to report a problem or discuss a research use.
 
-## Citation and license
+## References
 
-Cite the paper for theoretical results and the software for computations. When your work uses both, cite them separately.
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
+2. S. Singh et al. **Universal First-Passage-Time Distribution of Non-Gaussian Currents.** *Physical Review Letters* **122**, 230602 (2019). [doi:10.1103/PhysRevLett.122.230602](https://doi.org/10.1103/PhysRevLett.122.230602).
+3. S. Li et al. **Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners.** *Communications Physics* **7**, 136 (2024). [doi:10.1038/s42005-024-01619-4](https://doi.org/10.1038/s42005-024-01619-4).
+4. Shengkai Li. **Data for “Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners”.** Trajectory dataset, Zenodo, v1 (2024). [doi:10.5281/zenodo.10899899](https://doi.org/10.5281/zenodo.10899899).
+5. J. O. Wirth et al. **Uncovering kinesin dynamics in neurites with MINFLUX.** *Communications Biology* **7**, 661 (2024). [doi:10.1038/s42003-024-06358-4](https://doi.org/10.1038/s42003-024-06358-4).
+6. Jan Otto Wirth. **Uncovering kinesin dynamics in neurites with MINFLUX – Repository.** Dataset and analysis code, Zenodo, v1 (2024). [doi:10.5281/zenodo.10718784](https://doi.org/10.5281/zenodo.10718784).
+7. S. Liepelt and R. Lipowsky. **Kinesin’s Network of Chemomechanical Motor Cycles.** *Physical Review Letters* **98**, 258102 (2007). [doi:10.1103/PhysRevLett.98.258102](https://doi.org/10.1103/PhysRevLett.98.258102).
+8. Y. Chen and H. Grubmüller. **A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase.** *Nature Communications* **17**, 5310 (2026). [doi:10.1038/s41467-026-73844-0](https://doi.org/10.1038/s41467-026-73844-0).
+9. Yixin Chen. **MarkovianF1: Custom codes for “A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase”.** Software, Zenodo, v1.0 (2026). [doi:10.5281/zenodo.19133448](https://doi.org/10.5281/zenodo.19133448).
+10. É. Roldán and J. M. R. Parrondo. **Estimating Dissipation from Single Stationary Trajectories.** *Physical Review Letters* **105**, 150607 (2010). [doi:10.1103/PhysRevLett.105.150607](https://doi.org/10.1103/PhysRevLett.105.150607).
+11. P. Seifner and R. J. Sánchez. **Neural Markov Jump Processes.** *Proceedings of the 40th International Conference on Machine Learning*, PMLR **202**, 30523–30552 (2023), Appendix J. [Paper and PDF](https://proceedings.mlr.press/v202/seifner23a.html).
+
+<a id="citation-and-license"></a>
+
+## How to cite this project
+
+Cite the paper [1] for theoretical results and the software for computations. When your work uses both, cite them separately.
 
 ### Paper
-
-> Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026). *Stochastic Histories at Finite
-> Temporal Resolution: Homological Observability and Information Phase Diagrams
-> in Markov Jump Processes*. Zenodo. https://doi.org/10.5281/zenodo.23424849
 
 <details>
 <summary>Copy the paper citation as BibTeX</summary>

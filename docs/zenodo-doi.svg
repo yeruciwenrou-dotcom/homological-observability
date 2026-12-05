@@ -1,24 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg"
-     width="193" height="20" role="img"
-     aria-label="Software DOI: 10.5281/zenodo.24422331">
-    <title>Software DOI: 10.5281/zenodo.24422331</title>
+     width="236" height="20" role="img"
+     aria-label="Software DOI v2.2.0: 10.5281/zenodo.24422331">
+    <title>Software DOI v2.2.0: 10.5281/zenodo.24422331</title>
     <linearGradient id="b" x2="0" y2="100%">
         <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
         <stop offset="1" stop-opacity=".1"/>
     </linearGradient>
-    <mask id="a" width="193" height="20">
-        <rect width="193" height="20" rx="3" fill="#fff"/>
+    <mask id="a" width="236" height="20">
+        <rect width="236" height="20" rx="3" fill="#fff"/>
     </mask>
     <g mask="url(#a)">
-        <path fill="#555" d="M0 0h31v20H0z"/>
-        <path fill="#b85c00" d="M31 0h162v20H31z"/>
-        <path fill="url(#b)" d="M0 0h193v20H0z"/>
+        <path fill="#555" d="M0 0h74v20H0z"/>
+        <path fill="#b85c00" d="M74 0h162v20H74z"/>
+        <path fill="url(#b)" d="M0 0h236v20H0z"/>
     </g>
     <g fill="#fff" text-anchor="middle"
        font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
-        <text x="16" y="15" fill="#010101" fill-opacity=".3">DOI</text>
-        <text x="16" y="14">DOI</text>
-        <text x="111.5" y="15" fill="#010101" fill-opacity=".3">10.5281/zenodo.24422331</text>
-        <text x="111.5" y="14">10.5281/zenodo.24422331</text>
+        <text x="37" y="15" fill="#010101" fill-opacity=".3">DOI v2.2.0</text>
+        <text x="37" y="14">DOI v2.2.0</text>
+        <text x="155" y="15" fill="#010101" fill-opacity=".3">10.5281/zenodo.24422331</text>
+        <text x="155" y="14">10.5281/zenodo.24422331</text>
     </g>
 </svg>

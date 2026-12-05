@@ -13,7 +13,7 @@ Choose the example that matches your starting material.
 | Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
 | A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
 
-For example, running `homological-observability onboard --example minflux --output-dir motion` retains 331 localizations from the 1,202-row K28C kinesin trace and writes endpoint and fitted plateau displacements into `motion/report.txt`. Inferring ATP turnover also requires a chemical channel model and observations calibrated for that count.
+For example, running `homological-observability onboard --example minflux --output-dir motion` retains 331 localizations from the 1,202-row K28C trace deposited by Jan Otto Wirth [1] for the MINFLUX experiment [2] and writes endpoint and fitted plateau displacements into `motion/report.txt`. Inferring ATP turnover also requires a chemical channel model and observations calibrated for that count.
 
 ## Import your own measurement table
 
@@ -128,3 +128,8 @@ Use `load_task_schema(task, document="request")` or `load_task_schema(task)` fro
 
 For a study that changes the target or adds a measurement on one instrument,
 start with [Reuse one calibrated experiment](FINITE_RECORDS.md#reuse-one-calibrated-experiment).
+
+## References
+
+1. Jan Otto Wirth. **Uncovering kinesin dynamics in neurites with MINFLUX – Repository.** Dataset and analysis code, Zenodo, v1 (2024). [doi:10.5281/zenodo.10718784](https://doi.org/10.5281/zenodo.10718784).
+2. J. O. Wirth et al. **Uncovering kinesin dynamics in neurites with MINFLUX.** *Communications Biology* **7**, 661 (2024). [doi:10.1038/s42003-024-06358-4](https://doi.org/10.1038/s42003-024-06358-4).

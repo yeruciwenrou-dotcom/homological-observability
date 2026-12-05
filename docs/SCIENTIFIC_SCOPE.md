@@ -21,7 +21,7 @@ accurate estimate of a long-time average current need not identify the exact
 integer count in a single run. Likewise, zero mean current at equilibrium
 does not remove the alternative cycle histories compatible with snapshots.
 
-The paper studies this question for finite-state Markov jump processes. It
+The paper studies this question for finite-state Markov jump processes [1]. It
 gives the observer complete knowledge of the transition generator $Q$, so the
 benchmark has no uncertainty about the dynamics. Even with this knowledge,
 finite-resolution records can leave several cycle histories possible. The
@@ -301,3 +301,7 @@ exact rational arithmetic. `max_paths` bounds the exact walk count;
 `max_integer_digits` and `max_output_records` apply to observed exact values
 and public records. Exceeding any ceiling produces an atomic `LIMIT_REACHED`
 result rather than a partial path catalogue or limit law.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

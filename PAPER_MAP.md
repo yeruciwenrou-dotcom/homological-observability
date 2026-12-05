@@ -3,8 +3,7 @@
 The installed guide includes the example requests, derivations, reference outputs and source files cited below, all from the version you installed. For the complete development environment and executable test suite, unpack the source distribution.
 
 This repository provides the companion code for
-*[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)*, available on alphaXiv and
-[archived on Zenodo](https://doi.org/10.5281/zenodo.23424849).
+*[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* [1].
 See the [citation information](README.md#citation-and-license) for the
 paper and archived software release.
 
@@ -48,7 +47,7 @@ Independent checks include:
 - [Integer-kernel and quotient tests](tests/test_integer_lattice.py), including
   cases where a rational nullspace basis is insufficient.
 - [Graph-atlas validation](tests/validate_graph_atlas.py): tree-choice and
-  full-lattice checks on all 996 connected graphs with at most seven vertices;
+  full-lattice checks on all 996 connected graphs with at most seven vertices in the NetworkX Graph Atlas [2];
   274 independent path-pair layer checks and 129 integer-readout invariance
   checks on the applicable subfamilies with at most six vertices.
 - [Phase laws and sampling boundaries](tests/test_phase.py), together with
@@ -196,4 +195,10 @@ support, noiseless regular observations and exact counters. The critical task
 also takes a known exact generator. Other supports or observation protocols
 require their own model and corresponding analysis.
 
-The [original software baseline, v1.1.0](https://doi.org/10.5281/zenodo.23329444) preserves the paper calculations. [Numerical methods](docs/NUMERICS.md) describes the later conditional group recovery and Fourier enclosure.
+The original software baseline, v1.1.0 [3], preserves the paper calculations. [Numerical methods](docs/NUMERICS.md) describes the later conditional group recovery and Fourier enclosure.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
+2. R. C. Read and R. J. Wilson. **An Atlas of Graphs.** Oxford University Press (1998). Graphs distributed with [NetworkX `graph_atlas_g`](https://networkx.org/documentation/stable/reference/generated/networkx.generators.atlas.graph_atlas_g.html).
+3. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Homological Observability: Cycle Histories and Sampling Thresholds in Markov Jump Processes.** Software, Zenodo, v1.1.0 (2026). [doi:10.5281/zenodo.23329444](https://doi.org/10.5281/zenodo.23329444).

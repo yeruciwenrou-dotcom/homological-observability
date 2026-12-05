@@ -37,6 +37,6 @@
 \renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\hspace{0.5em}}
 \makeatother
 \newcommand{\notetitle}[1]{\begingroup\parindent=0pt\raggedright\fontsize{18}{22}\selectfont\bfseries #1\par\endgroup\vspace{8pt}\noindent\ignorespaces}
-\newenvironment{evidencelist}{\begin{list}{\textbullet}{\setlength{\leftmargin}{1.2em}\setlength{\labelsep}{0.55em}\setlength{\labelwidth}{0.65em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}}}{\end{list}}
+\newenvironment{evidencelist}{\small\begin{list}{\textbullet}{\setlength{\leftmargin}{1.2em}\setlength{\labelsep}{0.55em}\setlength{\labelwidth}{0.65em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}\setlength{\topsep}{3pt}\setlength{\partopsep}{0pt}}}{\end{list}}
 \newcommand{\codesample}[1]{\par\begingroup\leftskip=1.2em\rightskip=0pt\parindent=0pt\small\ttfamily #1\par\endgroup}
 \AtBeginDocument{\normalsize}

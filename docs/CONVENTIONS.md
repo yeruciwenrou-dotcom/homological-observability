@@ -13,7 +13,7 @@ endpoints are rejected. For directed channels that share endpoints, see [paralle
 Every undirected edge has a reference orientation: from the lexicographically
 smaller vertex identifier to the larger identifier. This is a coordinate
 convention, not a physical direction or transition-rate assignment. Under the
-paper's Markov-process interpretation, the undirected edge represents positive
+paper's Markov-process interpretation [1], the undirected edge represents positive
 transition-rate support in both directions. The analysis kernel does
 not consume rate magnitudes; if a directed rate is zero, the paper's static
 exposure filtration no longer applies unchanged.
@@ -363,3 +363,7 @@ lattices, with its own visible images, hidden kernels and inclusion witnesses.
 A generator budget hit returns `LIMIT_REACHED`. A successfully computed short
 horizon with further lattice growth possible returns `PARTIAL_HORIZON`.
 The critical-limit experiment retains its directed, weighted path catalogue.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

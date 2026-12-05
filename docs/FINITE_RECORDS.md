@@ -13,7 +13,7 @@ that matches what you can observe.
 
 For ideal state masks and a requested error bound, see [Certify an ideal-mask observation](#certify-an-ideal-mask-observation).
 
-The two flashing-ratchet commands below compare inference on one record with
+The flashing-ratchet example uses the six-state model [1] with rates from Seifner and Sánchez [2]. The two commands below compare inference on one record with
 [re-observing the same 64 paths under different counter schemes](#compare-recording-protocols).
 The target `DeltaW` is the signed crossings of the marked cut while the potential is ON minus those while it is OFF. After [installation](../README.md#install), run each
 command in the activated environment and choose a fresh output directory.
@@ -260,10 +260,10 @@ both the original and replayed `result.json` with the same loader.
 ## A mechanical and chemical target
 
 Which measurements determine net ATP hydrolysis in a model of the kinesin motor?
-This worked example uses the six-state network of Liepelt and Lipowsky (2007, Fig. 1c).
+This worked example uses the six-state network of Liepelt and Lipowsky [3, Fig. 1c].
 In this model, $2\to5$ is a forward mechanical step. ATP hydrolysis and
 phosphate release are combined in the chemical transitions $6\to1$ and
-$3\to4$ (see [Supplemental Material, Fig. 4](https://www.mpikg.mpg.de/rl/P/archive/257sup.pdf)).
+$3\to4$ [3, Supplemental Material, Fig. 4].
 In our example, $M$ counts net forward steps, while $A$ and $B$ count net
 transitions along those two chemical edges. The target $F=A+B$ is the net
 number of ATP molecules hydrolyzed.
@@ -287,10 +287,6 @@ probabilities to the odd values requires transition rates. To use a measured
 trace, match its snapshot labels and counters to these chemical states and
 transitions.
 
-**Model reference.** Steffen Liepelt and Reinhard Lipowsky,
-[*Kinesin’s Network of Chemomechanical Motor Cycles*](https://doi.org/10.1103/PhysRevLett.98.258102),
-*Physical Review Letters* **98**, 258102 (2007).
-
 ## Observe a detector and infer a physical channel count
 
 Use the noisy double-dot example to estimate net electron transfer in one record and compare frame times for a newly prepared trial.
@@ -304,8 +300,8 @@ The first command reads 51 simulated two-bit frames over 20 ms. Its target
 counts physical electron transfers across the middle junction, with opposite
 signs for opposite directions. Each hidden state consists of the physical
 charge state and the current detector state. The ten nominal physical rates
-come from Fig. 2(a) of Singh et al. The preparation, response rates, 2% bit
-error and candidate weights define this simulated experiment. [Article DOI](https://doi.org/10.1103/PhysRevLett.122.230602)
+come from Singh et al. [4, Fig. 2(a)]. The preparation, response rates, 2% bit
+error and candidate weights define this simulated experiment.
 
 Zero transfers **net** has posterior probability 0.527723. To ask whether
 the net count is nonzero, edit a copy of `observed/request.json` and set
@@ -362,11 +358,10 @@ The F₁ example propagates a stiff 972-state mechanism. Allow several minutes e
 homological-observability posterior --example f1 --certify enclosure --budget-seconds 900 --output-dir f1-enclosed
 ```
 
-This example uses a 972-state marked quotient of a 2,916-state F₁ mechanism,
+This example uses a 972-state marked quotient of the 2,916-state F₁ mechanism of Chen and Grubmüller [5],
 a uniform preparation and three hypothetical orbit-constant observations over
 1 ms. Its target is net hydrolysis minus synthesis. The package includes a
-numeric export derived from the authors' first FINAL parameter row at 1 µM
-ATP and 1 nM ADP. [Parameter source](https://github.com/YixinChen95/MarkovianF1/tree/858ac1190ee3502e5336e6858520b81e7a2ab503)
+numeric export derived from the first FINAL parameter row in Yixin Chen’s MarkovianF1 archive [6], evaluated at 1 µM ATP and 1 nM ADP.
 
 The editable schema 3 request represents each directed event as source index,
 destination index, rate and signed unit clock increment. Its target adds the
@@ -553,15 +548,14 @@ separate recordings. Run it with the installed package from the source archive:
 python examples/score_spinner_holdout.py --download --data spinner-input --output spinner-score
 ```
 
-With a wheel installation, the scoring script is at `share/homological-observability/examples/score_spinner_holdout.py` under the environment’s data prefix (`python -c "import sysconfig; print(sysconfig.get_path('data'))"`). The four original MAT files are obtained separately. See [the dataset and experiment paper](DATA_SOURCES.md).
+With a wheel installation, the scoring script is at `share/homological-observability/examples/score_spinner_holdout.py` under the environment’s data prefix (`python -c "import sysconfig; print(sysconfig.get_path('data'))"`). Li et al. describe the experiment [7]. The four original MAT files come from Shengkai Li’s trajectory dataset [8], available under CC BY 4.0. See [data sources](DATA_SOURCES.md) for the recording identifiers.
 
 Each one-second window has two observation schedules: known start and terminal
 sector, or the same endpoints plus the middle sector. The 30 Hz trajectory
 supplies a finite-resolution reference. The report includes integer error,
 a frequency decoder trained with the same observations, nonzero-event Brier
 scores, exclusions and a comparison with a Skellam calculation under the fitted
-model. Runs receive equal weight in the primary comparison. Source: Shengkai Li
-(2024), [Zenodo](https://doi.org/10.5281/zenodo.10899899), CC BY 4.0.
+model. Runs receive equal weight in the primary comparison.
 
 With that weighting, the observed integer decoding error for endpoints versus endpoints plus midpoint
 is 37.02% versus 11.18% for the fitted model, and 32.75% versus 8.08% for
@@ -662,3 +656,14 @@ A single homogeneous channel model with uniform preparation, unit marks, an
 integer query, and ideal state masks at positive times can request a full
 posterior enclosure using `"certification": {"method": "enclosure"}`. The saved
 request retains the named states, channels, measurement times and acquisition.
+
+## References
+
+1. É. Roldán and J. M. R. Parrondo. **Estimating Dissipation from Single Stationary Trajectories.** *Physical Review Letters* **105**, 150607 (2010). [doi:10.1103/PhysRevLett.105.150607](https://doi.org/10.1103/PhysRevLett.105.150607).
+2. P. Seifner and R. J. Sánchez. **Neural Markov Jump Processes.** *Proceedings of the 40th International Conference on Machine Learning*, PMLR **202**, 30523–30552 (2023), Appendix J. [Paper and PDF](https://proceedings.mlr.press/v202/seifner23a.html).
+3. S. Liepelt and R. Lipowsky. **Kinesin’s Network of Chemomechanical Motor Cycles.** *Physical Review Letters* **98**, 258102 (2007). [doi:10.1103/PhysRevLett.98.258102](https://doi.org/10.1103/PhysRevLett.98.258102). [Supplemental Material](https://www.mpikg.mpg.de/rl/P/archive/257sup.pdf).
+4. S. Singh et al. **Universal First-Passage-Time Distribution of Non-Gaussian Currents.** *Physical Review Letters* **122**, 230602 (2019). [doi:10.1103/PhysRevLett.122.230602](https://doi.org/10.1103/PhysRevLett.122.230602).
+5. Y. Chen and H. Grubmüller. **A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase.** *Nature Communications* **17**, 5310 (2026). [doi:10.1038/s41467-026-73844-0](https://doi.org/10.1038/s41467-026-73844-0).
+6. Yixin Chen. **MarkovianF1: Custom codes for “A minimal chemo-mechanical Markov model for rotary catalysis of F₁-ATPase”.** Software, Zenodo, v1.0 (2026). [doi:10.5281/zenodo.19133448](https://doi.org/10.5281/zenodo.19133448).
+7. S. Li et al. **Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners.** *Communications Physics* **7**, 136 (2024). [doi:10.1038/s42005-024-01619-4](https://doi.org/10.1038/s42005-024-01619-4).
+8. Shengkai Li. **Data for “Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners”.** Trajectory dataset, Zenodo, v1 (2024). [doi:10.5281/zenodo.10899899](https://doi.org/10.5281/zenodo.10899899).
