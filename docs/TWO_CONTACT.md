@@ -32,7 +32,7 @@ integer in a newly prepared trial is:
 
 Each added sensor is compared with charge frames alone. Total activity counts crossings in both directions.
 
-For total activity give both drain directions increment +1. Keep the preparation,
+For total activity, give both drain directions increment `+1` and update `target.name` to `"total drain crossings in either direction"` so saved reports match the modified target. Keep the preparation,
 rates and observation designs from the net-transfer case. The three risks for
 each target can be checked by direct enumeration of marked Poisson paths.
 

@@ -488,7 +488,10 @@ from homological_observability import (
     RecordStudy,
     adopt_current_weights,
 )
-from homological_observability.record_io import recording_example
+from homological_observability.record_io import (
+    recording_example,
+    write_record_request,
+)
 
 q = recording_example("posterior", "noisy-double-dot")
 study = ChannelExperiment.from_request(q).record(
@@ -502,6 +505,7 @@ result = study.run()
 current_request = dict(
     study.request(), weights=result["result"]["mixture"]["conditioned_weights"]
 )
+write_record_request("source.json", current_request)
 adopted = adopt_current_weights(
     current_request, note="Use this estimate for planning the next acquisition"
 )

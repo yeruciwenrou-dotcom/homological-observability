@@ -185,10 +185,11 @@ probability is 0.
 ```bash
 python -m homological_observability.applications.dfr generate --output-dir sample --trajectories 256 --seed 42
 python -m homological_observability.applications.dfr run --dataset sample --output-dir sample-case
+python -m homological_observability.applications.dfr evaluate sample-case/predictions.json --dataset sample --output sample-score.json
 ```
 
-The commands generate 256 trajectories with path seed 42, use the default
-split seed 731, and analyze the new sample. Open `sample-case/report.txt`
+The first two commands generate 256 trajectories with path seed 42, use the default
+split seed 731, and analyze the new sample; the third evaluates a prediction file against the generated dataset (pass `--dataset sample` whenever scoring predictions built for a custom sample). Open `sample-case/report.txt`
 for its results. The Python generator also accepts `observation_time` and `grid_points`.
 It writes a manifest and twelve separate JSON files: four visible schemes,
 labels and event logs for each of the natural and pressure populations. The

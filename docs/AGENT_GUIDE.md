@@ -77,7 +77,7 @@ For a fitted transition matrix, include the interval between observations. The f
 }
 ```
 
-Run `homological-observability onboard matrix.json --output-dir matrix-run`. The report records the sampling interval and identifies what the state matrix leaves unresolved: the physical channels and their target and observed increments. Add a matching `structure` request to test whether the readouts determine the target without fitting rates. For a continuous-time row generator, use `row_generator`, supply rates in inverse time units, and omit `sampling_interval`.
+Run `homological-observability onboard matrix.json --output-dir matrix-run`. The report records the sampling interval and identifies what the state matrix leaves unresolved: the physical channels and their target and observed increments. To continue directly into a rate-free diagnosis, attach a matching `structure` request whose state labels agree with `model_input.states`: for instance, export `homological-observability target --example parallel-channel --save-template motor.json`, embed its contents under `"structure"` alongside a two-state transition matrix over `["0", "1"]`, and rerun `onboard` to obtain the two competing histories (net ATP counts 1 and 0) for the same visible 0→1 step. For a continuous-time row generator, use `row_generator`, supply rates in inverse time units, and omit `sampling_interval`.
 
 ## Revise a saved task and replay
 
