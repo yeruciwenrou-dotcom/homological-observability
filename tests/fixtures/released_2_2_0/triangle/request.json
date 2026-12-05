@@ -1,0 +1,92 @@
+{
+  "limits": {
+    "max_grid_points": 65536,
+    "max_matrix_entries": 4000000,
+    "tolerance": 1e-06
+  },
+  "model": {
+    "analysis": {},
+    "edges": [
+      [
+        "a",
+        "b"
+      ],
+      [
+        "a",
+        "c"
+      ],
+      [
+        "b",
+        "c"
+      ]
+    ],
+    "name": "Three-state ring",
+    "readouts": [],
+    "schema_version": 2,
+    "vertices": [
+      "a",
+      "b",
+      "c"
+    ]
+  },
+  "rates": [
+    {
+      "from": "a",
+      "rate": 1.0,
+      "to": "b"
+    },
+    {
+      "from": "a",
+      "rate": 1.0,
+      "to": "c"
+    },
+    {
+      "from": "b",
+      "rate": 1.0,
+      "to": "a"
+    },
+    {
+      "from": "b",
+      "rate": 1.0,
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "rate": 1.0,
+      "to": "a"
+    },
+    {
+      "from": "c",
+      "rate": 1.0,
+      "to": "b"
+    }
+  ],
+  "record": {
+    "counts": {},
+    "states": [
+      "a",
+      "a"
+    ],
+    "times": [
+      0.0,
+      1.0
+    ]
+  },
+  "reverse_tree_order": false,
+  "schema_version": 1,
+  "target": {
+    "coefficients": [
+      {
+        "coefficient": -1,
+        "edge": [
+          "a",
+          "c"
+        ]
+      }
+    ],
+    "name": "turn"
+  },
+  "target_sets": [],
+  "target_unit": "turn",
+  "time_unit": "s"
+}

@@ -742,7 +742,7 @@ fit settings still raise an input error.
 ### Exact clocks in calibrated requests
 
 Author-supplied JSON and CSV clock coordinates retain their decimal values. A Python
-float retains its binary value. A replay reads a verified historical request according to its original backend. In early 2.3 prerelease archives (through rc8), the enclosure solver interpreted numeric mask times using their shortest decimal representation. Ordinary marked records used binary floating-point times.
+float retains its binary value.
 Whole ticks and rational strings are exact. Conversion between units and subtraction
 of the preparation origin precede numerical propagation. The marked and enclosure
 backends use the same frame ordering. The schema-1 regular-grid convention is unchanged.
@@ -766,7 +766,7 @@ This includes the top-level `request`, the onboard `result.posterior_request` an
 the posterior envelope's own request. These objects can be passed to the matching
 public command. Numeric rates and measured values keep their existing format.
 
-A replay that restates a verified historical clock or evidence binding saves the
+A replay that restates a verified evidence binding saves the
 canonical request and its digest in the new run. The original file fingerprints
 and both request digests are recorded under `replay`. Opening the new request
 starts from its verified evidence again. Changing the scientific question or the
@@ -792,10 +792,3 @@ declared weights can pass unchanged to the new experiment, whose own posterior
 and action are recomputed. If a source action remains tied and unequal likelihoods
 leave the model weights insufficiently determined for transfer, the import reports
 `unresolved_source_model_weights`. An actual propagation limit retains its own reason.
-
-
-Some historical named enclosure requests used a native binary endpoint to select
-rate segments and a decimal endpoint to propagate the masks. If these endpoints
-straddle a switch, the replay saves the verified direct enclosure request for
-that finite record. Its migration receipt also preserves the original named
-calibration and the archived numerical request digest for subsequent studies.

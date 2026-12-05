@@ -9,7 +9,7 @@ import re
 from fractions import Fraction
 from pathlib import Path
 
-from ._artifacts import _sha256, write_task_archive
+from ._artifacts import _sha256, check_new_directory, write_task_archive
 from ._scientific_result import interval_evidence
 from ._task_contract import requested_status
 
@@ -140,149 +140,6 @@ _BRIDGE_DIAGNOSTIC = re.compile(
     r"roundoff_indicator|normalization_correction|imaginary_l1|raw_negative_mass|"
     r"characteristic_excess|transition_row_residual))"
 )
-
-
-def _table_coordinates(document, *, historical):
-    """Verify a declared table and its optional display coordinates together."""
-    request, result = document["request"], document["result"]
-    mapping, rows = request.get("mapping"), request.get("rows")
-    if (
-        request.get("schema_version") != 1
-        or request.get("adapter")
-        or not isinstance(mapping, dict)
-        or "time" not in mapping
-        or not isinstance(rows, list)
-        or not rows
-    ):
-        return None
-    from .onboarding import _cell
-
-    def time(value):
-        return Fraction(str(value)) if historical else Fraction(value)
-
-    try:
-        coordinates = [time(_cell(row, mapping["time"])) for row in rows]
-        if result.get("time_unit") != request["units"]["time"]:
-            return None
-        if [time(t) for t in result["window"]] != [coordinates[0], coordinates[-1]]:
-            return None
-        origin, basis = 0, "exact_absolute_strings"
-        if "record_clock" in result:
-            clock = result["record_clock"]
-            if (
-                set(clock) != {"absolute_coordinates", "times_basis", "origin", "unit"}
-                or clock["unit"] != result["time_unit"]
-                or [time(t) for t in clock["absolute_coordinates"]] != coordinates
-                or time(clock["origin"]) != coordinates[0]
-                or clock["times_basis"]
-                not in ("elapsed_from_first_frame", "exact_absolute_strings")
-            ):
-                return None
-            origin, basis = time(clock["origin"]), clock["times_basis"]
-        # A record is emitted only for a mapped symbol column. Likelihood-only
-        # and displacement tables have a clock but no outer symbol record.
-        if ("symbol" in mapping) != ("record" in result):
-            return None
-        if "record" in result:
-            times = [time(t) for t in result["record"]["times"]]
-            if basis == "elapsed_from_first_frame":
-                times = [origin + t for t in times]
-            if times != coordinates:
-                return None
-        return coordinates
-    except (KeyError, TypeError, ValueError, ZeroDivisionError):
-        return None
-
-
-def _historical_onboard_view(old, new):
-    """Compare verified historical table and posterior clocks separately."""
-    if not all(
-        d.get("schema_name") == "homological-observability.onboard"
-        and d.get("schema_version") == 1
-        for d in (old, new)
-    ) or not _legacy_clock_software(old):
-        return old
-    for document in (old, new):
-        if _sha256(document.get("request")) != document.get("request_sha256"):
-            raise ValueError("onboard request disagrees with its saved identity")
-    previous, current = old["result"], new["result"]
-    result = previous.copy()
-    before, after = (r.get("posterior") for r in (previous, current))
-    enclosed = all(
-        isinstance(d, dict)
-        and d.get("schema_name") == "homological-observability.enclosed-posterior"
-        and d.get("schema_version") == 1
-        for d in (before, after)
-    )
-    if enclosed and _legacy_enclosure(before):
-        for child in (before, after):
-            if _sha256(child.get("request")) != child.get("request_sha256"):
-                raise ValueError(
-                    "nested posterior request disagrees with its saved identity"
-                )
-        original, canonical = before["request"], after["request"]
-        restored = _historical_enclosure_request(before, original)
-        # A different finite experiment or backend retains its original fields.
-        if _sha256(restored) == after["request_sha256"] and (
-            original.get("schema_version") == canonical.get("schema_version")
-        ):
-            nested = dict(
-                before, request=canonical, request_sha256=after["request_sha256"]
-            )
-            if original.get("schema_version") == 2:
-                from .enclosure import named_enclosure_request
-
-                numerical = named_enclosure_request(
-                    {k: v for k, v in canonical.items() if k != "certification"},
-                    canonical["certification"],
-                )
-                digest = _sha256(numerical)
-                if (
-                    numerical is None
-                    or digest != after["certification"]["numerical_request_sha256"]
-                ):
-                    raise ValueError(
-                        "nested numerical request disagrees with its saved identity"
-                    )
-                nested["certification"] = dict(
-                    before["certification"], numerical_request_sha256=digest
-                )
-            result["posterior"] = nested
-            if (
-                _sha256(previous.get("posterior_request")) == before["request_sha256"]
-                and _sha256(current.get("posterior_request")) == after["request_sha256"]
-            ):
-                result["posterior_request"] = canonical
-            acq, new_acq = (
-                previous.get("acquisition", {}),
-                current.get("acquisition", {}),
-            )
-            if (
-                "effective_times" in acq
-                and "effective_times" in new_acq
-                and [Fraction(str(t)) for t in acq["effective_times"]]
-                == [Fraction(t) for t in new_acq["effective_times"]]
-            ):
-                result["acquisition"] = dict(
-                    acq, effective_times=new_acq["effective_times"]
-                )
-
-    coordinates = _table_coordinates(old, historical=True)
-    if (
-        old["request"] == new["request"]
-        and coordinates is not None
-        and coordinates == _table_coordinates(new, historical=False)
-    ):
-        result["window"] = current["window"]
-        if "record" in previous:
-            result["record"] = dict(
-                previous["record"], times=current["record"]["times"]
-            )
-        if "record_clock" in current:
-            result["record_clock"] = current["record_clock"]
-        else:
-            result.pop("record_clock", None)
-    return dict(old, result=result)
 
 
 def _compare_science(old, new):
@@ -521,7 +378,7 @@ def _compare_science(old, new):
         elif a != b or type(a) is not type(b):
             differences.append(path)
 
-    old_result, old_origins = _comparison_view(_historical_onboard_view(old, new))
+    old_result, old_origins = _comparison_view(old)
     new_result, new_origins = _comparison_view(new)
     provenance_changes = {
         scope: {"archived": old_origins.get(scope), "current": new_origins.get(scope)}
@@ -671,12 +528,6 @@ def render_replay(doc):
         )
     if migration := item.get("request_migration"):
         detail += f"\nRequest migrated ({migration['reason']}). Original and current request identities are recorded in replay.request_migration."
-    if item.get("source_update_contract"):
-        detail += (
-            "\nSource updates use the archived rc12 full-task numerical method. "
-            "Its scope is recorded in replay.source_update_contract; "
-            "fresh continuations require the current weight qualification."
-        )
     origins = item.get("run_provenance_changes", {})
     if origins:
         newly_recorded, changed = [], []
@@ -768,193 +619,6 @@ def render_replay(doc):
     )
 
 
-def _legacy_clock_software(old):
-    software = old.get("software") or {}
-    return software.get("name") == "homological-observability" and re.fullmatch(
-        r"2\.3\.0(?:rc[1-8]|\.?dev[0-9]+)", str(software.get("version"))
-    )
-
-
-def _legacy_enclosure(old):
-    return old[
-        "schema_name"
-    ] == "homological-observability.enclosed-posterior" and _legacy_clock_software(old)
-
-
-def _historical_enclosure_request(old, request):
-    """Recover the clock used by the pre-rc9 enclosure backend after identity checks."""
-    from ._clock_io import clock_value
-
-    if not _legacy_enclosure(old):
-        return request
-
-    def restore_mask_times(q):
-        record = q["record"]
-        times = [
-            clock_value(Fraction(str(t)))
-            if isinstance(t, float) and Fraction(t) != Fraction(str(t))
-            else t
-            for t in record["times"]
-        ]
-        return (
-            q if times == record["times"] else dict(q, record=dict(record, times=times))
-        )
-
-    if request.get("schema_version") == 3:
-        return restore_mask_times(request)
-    if (
-        request.get("schema_version") != 2
-        or request.get("certification", {}).get("method") != "enclosure"
-    ):
-        return request
-    from .enclosure import named_enclosure_request
-
-    spec = request["certification"]
-
-    def numerical(q):
-        return named_enclosure_request(
-            {k: v for k, v in q.items() if k != "certification"}, spec
-        )
-
-    original_backend = numerical(request)
-    if original_backend is None or _sha256(original_backend) != old.get(
-        "certification", {}
-    ).get("numerical_request_sha256"):
-        raise ValueError(
-            "archived named enclosure disagrees with its numerical request identity"
-        )
-    restored = restore_mask_times(request)
-    if restored is request:
-        return request
-    backend = restore_mask_times(original_backend)
-    # A switch between the two historical clocks can change which segments
-    # a named request admits. Reproduce the verified finite experiment itself.
-    if numerical(restored) != backend:
-        return backend
-    return restored
-
-
-# Producer identity of the distributed 2.3.0rc12 candidate, commit 3b6e994.
-# This registry distinguishes that numerical method from later repairs which
-# retained the same version string. It is an archive interpretation, not a proof.
-_RC12_SOURCE_PRODUCER = (
-    "0c4f9b3a1342b5973ee82ca9abd0ab3194ebb5cc9a99f99e7b864af5cf38f4cd"
-)
-_RC12_SOURCE_METHOD = "rc12_full_task_numeric_source_update_v1"
-
-
-def _rc12_source_update_scope(old, request, name, *, checksums_present):
-    """Recover only source-update dependencies bound into a verified archive.
-
-    A saved replay label must describe the same dependency set; it cannot add a
-    source. Neither fresh requests nor a self-declared rc12 version activate it.
-    """
-    marker = old.get("replay", {}).get("source_update_contract")
-    producer = old.get("producer", {})
-    original = (
-        old.get("software", {}).get("version") == "2.3.0rc12"
-        and producer.get("name") == "homological-observability"
-        and producer.get("version") == "2.3.0rc12"
-        and producer.get("code_sha256") == _RC12_SOURCE_PRODUCER
-    )
-    if not original and marker is None:
-        return {}, None
-    if name not in {"marked-posterior", "marked-protocol-comparison", "onboard"}:
-        if marker is not None:
-            raise ValueError("archived source-update method does not match the task")
-        return {}, None
-
-    sources = {}
-
-    def dependencies(task, result=None):
-        """Follow executable inheritance, never qualification-history snapshots."""
-        if not isinstance(task, dict):
-            return
-        entry = task.get("weights", {}).get("inheritance")
-        if entry is None:
-            return
-        if not isinstance(entry, dict):
-            raise ValueError("invalid archived source-update inheritance")
-        source = entry.get("source_request")
-        if (
-            entry.get("version") != 1
-            or not isinstance(source, dict)
-            or entry.get("source_request_sha256") != _sha256(source)
-        ):
-            raise ValueError("invalid archived source-update binding")
-        if (
-            entry.get("relation") == {"status": "source_update"}
-            and source.get("weights", {}).get("basis") == "prior"
-        ):
-            digest = entry["source_request_sha256"]
-            sources.setdefault(digest, None)
-            weights = task["weights"]
-            mixture = (result or {}).get("mixture") or {}
-            observed = mixture.get("conditioned_weights") or {}
-            if (
-                weights.get("basis") == "prior"
-                and "definition" not in weights
-                and "log_values" not in weights
-                and "prior_values" in observed
-            ):
-                if observed["prior_values"] != weights["values"] or observed.get(
-                    "source"
-                ) != weights.get("source"):
-                    raise ValueError("inherited prior differs from archived result")
-                sources[digest] = {
-                    "values": observed["prior_values"],
-                    "source": observed["source"],
-                }
-        dependencies(source)
-
-    if name == "onboard":
-        mechanism = request.get("mechanism", {})
-        dependencies(mechanism)
-        child = old.get("result", {}).get("posterior")
-        child_request = old.get("result", {}).get("posterior_request")
-        entry = (child_request or {}).get("weights", {}).get("inheritance", {})
-        if entry.get("relation") == {"status": "source_update"}:
-            # This is the finite named bridge emitted by independent acquisition
-            # onboarding. Do not discover authority by walking arbitrary results.
-            acquisition = (child_request or {}).get("acquisition", {})
-            if (
-                not isinstance(child, dict)
-                or child.get("schema_name")
-                != "homological-observability.marked-posterior"
-                or child.get("schema_version") != 1
-                or child.get("request") != child_request
-                or child.get("request_sha256") != _sha256(child_request)
-                or child.get("producer") != producer
-                or request.get("conditioned_weights") != "prior_for_new_record"
-                or entry.get("source_request") != mechanism
-                or acquisition.get("id") != request.get("acquisition_id")
-                or acquisition.get("independent_given_model_of")
-                != mechanism.get("acquisition", {}).get("id")
-                or acquisition.get("parent_request_sha256") != _sha256(mechanism)
-            ):
-                raise ValueError("invalid archived source-update onboard bridge")
-            dependencies(child_request, child["result"])
-    else:
-        dependencies(request, old.get("result"))
-    if not sources and marker is None:
-        return {}, None
-    if not checksums_present:
-        raise ValueError(
-            "archived source-update interpretation requires saved checksums"
-        )
-    expected = {
-        "version": 1,
-        "method": _RC12_SOURCE_METHOD,
-        "producer_code_sha256": _RC12_SOURCE_PRODUCER,
-        "source_request_sha256": sorted(sources),
-    }
-    if marker is not None and (not sources or marker != expected):
-        raise ValueError("archived source-update scope or method changed")
-    if old.get("replay", {}).get("weight_contract") == "through_rc11":
-        raise ValueError("conflicting archived weight interpretations")
-    return sources, expected
-
-
 def replay_run(source, output):
     from .critical_recovery import render_recovery, run_critical_request
     from .onboarding import render_onboard, run_onboard
@@ -964,9 +628,10 @@ def replay_run(source, output):
     from .target_io import render_target_text, run_target_request
 
     source = Path(source).resolve()
-    output = Path(output).resolve()
-    if output.is_relative_to(source):
+    output = Path(output)
+    if output.resolve().is_relative_to(source):
         raise ValueError("replay output must be outside the original run directory")
+    check_new_directory(output)
     names = ("request.json", "result.json", "report.txt")
     raw = {name: (source / name).read_bytes() for name in names}
     sums = {name: hashlib.sha256(data).hexdigest() for name, data in raw.items()}
@@ -1007,41 +672,7 @@ def replay_run(source, output):
     if name not in tasks:
         raise ValueError("unknown archived task kind")
     run, render = tasks[name]
-    archived_request = request
-    request = _historical_enclosure_request(old, archived_request)
-    # An archive records which contract interpreted an unlabelled model weight.
-    # Keep this mode local to replay; a fresh continuation uses the current contract.
-    from ._marked_experiment import historical_source_updates, historical_weights
-
-    version = str(old.get("software", {}).get("version", ""))
-    rc = re.fullmatch(r"2\.3\.0rc(\d+)", version)
-    historical = name in {
-        "marked-posterior",
-        "marked-protocol-comparison",
-        "onboard",
-    } and (
-        bool(rc and int(rc[1]) <= 11)
-        or old.get("replay", {}).get("weight_contract") == "through_rc11"
-    )
-    source_scope, source_contract = _rc12_source_update_scope(
-        old, request, name, checksums_present=checks.exists()
-    )
-    from ._marked_experiment import historical_precision
-
-    old_precision = (
-        historical
-        or bool(rc and int(rc[1]) == 12)
-        or old.get("replay", {}).get("precision_contract") == "through_rc12"
-    )
-    precision_token = historical_precision.set(old_precision)
-    token = historical_weights.set(historical)
-    source_token = historical_source_updates.set(source_scope)
-    try:
-        new = run(request)
-    finally:
-        historical_source_updates.reset(source_token)
-        historical_weights.reset(token)
-        historical_precision.reset(precision_token)
+    new = run(request)
     upgraded = (
         name == "marked-posterior"
         and request.get("schema_version") == 2
@@ -1070,38 +701,11 @@ def replay_run(source, output):
         migration = {
             "original_request_sha256": digest,
             "canonical_request_sha256": new["request_sha256"],
-            "reason": (
-                "historical_enclosure_decimal_clock"
-                if request is not archived_request
-                else "verified_evidence_binding"
-            ),
+            "reason": "verified_evidence_binding",
         }
         comparable = dict(
             old, request=new["request"], request_sha256=new["request_sha256"]
         )
-        if (
-            request is not archived_request
-            and archived_request.get("schema_version") == 2
-        ):
-            if request.get("schema_version") == 3:
-                migration.update(
-                    reason="historical_named_enclosure_projection",
-                    original_named_request=archived_request,
-                    original_numerical_request_sha256=old["certification"][
-                        "numerical_request_sha256"
-                    ],
-                )
-                comparable.pop("certification", None)
-            else:
-                # Both numerical request fingerprints were checked or derived
-                # from the same verified finite experiment.
-                cert = dict(
-                    old["certification"],
-                    numerical_request_sha256=new["certification"][
-                        "numerical_request_sha256"
-                    ],
-                )
-                comparable = dict(comparable, certification=cert)
     from ._comparison_provenance import producer_identity
 
     new.setdefault("producer", producer_identity())
@@ -1140,19 +744,6 @@ def replay_run(source, output):
                 for k in ("map_actions", "event_action", "feasible_actions")
             ),
         }
-    if historical:
-        new["replay"]["weight_contract"] = "through_rc11"
-    if old_precision:
-        new["replay"]["precision_contract"] = "through_rc12"
-    if source_contract is not None:
-        new["replay"]["source_update_contract"] = source_contract
-        for digest, prior in source_scope.items():
-            if prior and (gaps := prior.get("roundoff")):
-                diagnostics = new["replay"].setdefault("solver_diagnostic_changes", {})
-                diagnostics[f"source_update.{digest}.values"] = {
-                    "count": len(gaps),
-                    "maximum_absolute_difference": max(gaps.values()),
-                }
     if upgraded and not any(new["replay"]["probability_validity"].values()):
         new["replay"].update(
             assessment="certification_backend_changed",

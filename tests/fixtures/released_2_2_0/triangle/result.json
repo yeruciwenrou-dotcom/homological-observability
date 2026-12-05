@@ -1,0 +1,286 @@
+{
+  "producer": {
+    "code_sha256": "6e9f5bccb71484214ebc485b18035f89b4e97ef23e556d56dbab8cb51239b545",
+    "environment": {
+      "dependencies": {
+        "mpmath": "1.4.1",
+        "networkx": "3.7",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "sympy": "1.15.0rc3"
+      },
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "name": "homological-observability",
+    "source_commit": null,
+    "version": "2.2.0"
+  },
+  "request": {
+    "limits": {
+      "max_grid_points": 65536,
+      "max_matrix_entries": 4000000,
+      "tolerance": 1e-06
+    },
+    "model": {
+      "analysis": {},
+      "edges": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "c"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ],
+      "name": "Three-state ring",
+      "readouts": [],
+      "schema_version": 2,
+      "vertices": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "rates": [
+      {
+        "from": "a",
+        "rate": 1.0,
+        "to": "b"
+      },
+      {
+        "from": "a",
+        "rate": 1.0,
+        "to": "c"
+      },
+      {
+        "from": "b",
+        "rate": 1.0,
+        "to": "a"
+      },
+      {
+        "from": "b",
+        "rate": 1.0,
+        "to": "c"
+      },
+      {
+        "from": "c",
+        "rate": 1.0,
+        "to": "a"
+      },
+      {
+        "from": "c",
+        "rate": 1.0,
+        "to": "b"
+      }
+    ],
+    "record": {
+      "counts": {},
+      "states": [
+        "a",
+        "a"
+      ],
+      "times": [
+        0.0,
+        1.0
+      ]
+    },
+    "reverse_tree_order": false,
+    "schema_version": 1,
+    "target": {
+      "coefficients": [
+        {
+          "coefficient": -1,
+          "edge": [
+            "a",
+            "c"
+          ]
+        }
+      ],
+      "name": "turn"
+    },
+    "target_sets": [],
+    "target_unit": "turn",
+    "time_unit": "s"
+  },
+  "request_sha256": "d38cc45346067454f0edb113c8b5879c05e9ba635a9fe357648bc27830567fd5",
+  "result": {
+    "coordinates": {
+      "chord_edges": [
+        [
+          "b",
+          "c"
+        ]
+      ],
+      "chord_to_image_coordinates": {
+        "columns": 1,
+        "data": [
+          [
+            1
+          ]
+        ],
+        "rows": 1
+      },
+      "joint_image_basis": {
+        "columns": 1,
+        "data": [
+          [
+            1
+          ]
+        ],
+        "rows": 1
+      },
+      "tree_edges": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "c"
+        ]
+      ]
+    },
+    "corrected_counts": [],
+    "diagnostics": {
+      "characteristic_excess": 0.0,
+      "conditional_error_indicator": 2.6040779790504745e-13,
+      "count_probability_given_snapshots": 1.0,
+      "grid_shape": [
+        32
+      ],
+      "imaginary_l1": 4.678268446611288e-16,
+      "log_record_probability": -1.0036893322471439,
+      "log_snapshot_probability": -1.0036893322471439,
+      "normalization_correction": 4.440892098500626e-15,
+      "raw_negative_mass": 3.3411736886284643e-16,
+      "roundoff_indicator": 8.784255641836953e-14,
+      "transition_row_residual": 2.220446049250313e-16,
+      "wrap_tail_given_snapshots": 3.71185062221296e-14
+    },
+    "endpoint_offset": [
+      0
+    ],
+    "joint_rank": 1,
+    "legal_record": true,
+    "map_candidates": [
+      0
+    ],
+    "map_risk": 0.15828779821196015,
+    "outcome": "NUMERICAL_POSTERIOR",
+    "pmf": [
+      {
+        "probability": 7.159482459195962e-17,
+        "value": -13
+      },
+      {
+        "probability": 1.1422656192753018e-17,
+        "value": -11
+      },
+      {
+        "probability": 5.1479274402327585e-17,
+        "value": -10
+      },
+      {
+        "probability": 3.2526065174565275e-17,
+        "value": -9
+      },
+      {
+        "probability": 8.543513119185813e-17,
+        "value": -7
+      },
+      {
+        "probability": 1.3490863157508752e-16,
+        "value": -6
+      },
+      {
+        "probability": 3.0044821224497096e-13,
+        "value": -5
+      },
+      {
+        "probability": 8.323133986252496e-10,
+        "value": -4
+      },
+      {
+        "probability": 1.1240326984913153e-06,
+        "value": -3
+      },
+      {
+        "probability": 0.0005908466964023088,
+        "value": -2
+      },
+      {
+        "probability": 0.07855192754426503,
+        "value": -1
+      },
+      {
+        "probability": 0.8417122017880398,
+        "value": 0
+      },
+      {
+        "probability": 0.07855192754426503,
+        "value": 1
+      },
+      {
+        "probability": 0.0005908466964023102,
+        "value": 2
+      },
+      {
+        "probability": 1.1240326984917841e-06,
+        "value": 3
+      },
+      {
+        "probability": 8.323133976635066e-10,
+        "value": 4
+      },
+      {
+        "probability": 3.004393104977956e-13,
+        "value": 5
+      },
+      {
+        "probability": 1.3603349132904125e-16,
+        "value": 6
+      },
+      {
+        "probability": 9.931291899967265e-17,
+        "value": 7
+      },
+      {
+        "probability": 3.2526065174565275e-17,
+        "value": 9
+      },
+      {
+        "probability": 4.658681209898673e-17,
+        "value": 10
+      },
+      {
+        "probability": 6.779049522337511e-18,
+        "value": 11
+      },
+      {
+        "probability": 7.632169195411225e-17,
+        "value": 13
+      }
+    ],
+    "set_probabilities": {},
+    "target": "turn",
+    "target_support": {
+      "offset": 0,
+      "step": 1
+    }
+  },
+  "schema_name": "homological-observability.posterior",
+  "schema_version": 1,
+  "software": {
+    "name": "homological-observability",
+    "version": "2.2.0"
+  },
+  "status": "COMPLETE"
+}

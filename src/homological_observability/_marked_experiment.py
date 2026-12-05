@@ -3,7 +3,6 @@
 import hashlib
 import json
 import math
-from contextvars import ContextVar
 
 from scipy.special import logsumexp
 
@@ -11,12 +10,6 @@ from ._marked_process import MarkedProcess, PropagationLimit
 from ._record_inputs import fields, marked_time, number, result_document
 from .channels import native_request
 from .model import _array
-
-historical_precision = ContextVar("historical_precision", default=False)
-historical_weights = ContextVar("historical_weights", default=False)
-# Maps verified rc12 source digests to the saved prior, when independently
-# recorded in the child result. Populated only during archive replay.
-historical_source_updates = ContextVar("historical_source_updates", default=None)
 
 
 def model_prior(
@@ -87,174 +80,6 @@ class UnresolvedSource(ValueError):
         ):
             message += ". " + WEIGHT_ADOPTION_HINT
         super().__init__(message)
-
-
-def _same_archived_weight(computed, saved):
-    return (
-        type(computed) in (int, float)
-        and type(saved) in (int, float)
-        and 0 <= computed <= 1
-        and 0 <= saved <= 1
-        and (computed in (0, 1)) == (saved in (0, 1))
-        and math.isclose(computed, saved, rel_tol=8 * math.ulp(1.0), abs_tol=0)
-    )
-
-
-def inherit_record_knowledge(source, destination, *, record_inheritance=True):
-    """Condition on the complete source record before using another experiment."""
-    from ._artifacts import _sha256
-
-    archived_sources = historical_source_updates.get()
-    source_hash = (
-        _sha256(source)
-        if archived_sources and source.get("weights", {}).get("basis") == "prior"
-        else None
-    )
-    archived_update = source_hash is not None and source_hash in archived_sources
-    if not historical_weights.get() and not archived_update:
-        from .weight_knowledge import inherit_qualified_source
-
-        return inherit_qualified_source(
-            source, destination, record_inheritance=record_inheritance
-        )
-    from .tasks import infer_history
-
-    spec = source.get("weights", {})
-    if (
-        spec.get("basis") == "conditioned_on_current_record"
-        and not historical_weights.get()
-    ):
-        from .weight_knowledge import qualify_current_weights
-
-        earlier = spec.get("source_record")
-        extension = (
-            isinstance(earlier, dict)
-            and "times" in earlier
-            and earlier != source["record"]
-            and verified_identity(source, earlier, spec.get("evidence_sha256"))
-            and extends_record(earlier, source["record"])
-        )
-        if not extension:
-            verdict = qualify_current_weights(source)
-            if verdict["status"] != "QUALIFIED":
-                raise UnresolvedSource(verdict["status"], verdict["reason"])
-            previous_id = source.get("acquisition", {}).get("id")
-            destination["weights"] = posterior_prior(
-                spec,
-                previous_id or "previous record",
-                source_request=source,
-                verified=verdict["relation"],
-            )
-            return None
-    current = infer_history(source)
-    result = current["result"]
-    models = result.get("models", [])
-    complete_evidence = {m["name"] for m in models} == {
-        c["name"] for c in source["candidates"]
-    }
-    mixture = result.get("mixture")
-    viable = {
-        m["name"]
-        for m in models
-        if m.get("pmf")
-        and m.get("log_evidence") is not None
-        and math.isfinite(m["log_evidence"])
-    }
-    unique_compatible = len(viable) == 1 and all(
-        m["name"] in viable or m.get("outcome") == "impossible_record" for m in models
-    )
-    action_only_limit = (
-        result.get("reason") == "event_action_depends_on_conditional_truncation"
-        and result.get("decision_scope", {}).get("evidence_complete") is True
-    )
-    known = None
-    if (
-        action_only_limit
-        and mixture is not None
-        and mixture["decision"]["action"] is None
-    ):
-        from ._source_knowledge import transferable_weights
-
-        known = transferable_weights(source, result)
-    limited_action = action_only_limit and (
-        unique_compatible
-        or mixture is not None
-        and mixture["decision"]["action"] is not None
-        or known is not None
-    )
-    if (
-        not complete_evidence
-        or current["status"] != "COMPLETE"
-        and not limited_action
-        or result.get("outcome", "").startswith("impossible")
-    ):
-        raise UnresolvedSource(
-            current["status"],
-            "unresolved_source_model_weights"
-            if action_only_limit and complete_evidence and not limited_action
-            else result.get("reason")
-            or result.get("outcome")
-            or "unresolved source record",
-        )
-    if mixture:
-        knowledge = mixture["conditioned_weights"]
-        if known is not None:
-            # Ignore retained joint-mass estimates when the observed likelihood
-            # cancels. Preserve the declared weights and their log precision.
-            knowledge = {
-                "source": knowledge["source"],
-                "evidence_sha256": knowledge["evidence_sha256"],
-                **known,
-            }
-        previous_id = source.get("acquisition", {}).get("id")
-        destination["weights"] = (
-            posterior_prior(knowledge, previous_id)
-            if previous_id is not None
-            else model_prior(knowledge, knowledge["source"])
-        )
-    else:
-        destination["candidates"] = [
-            c for c in source["candidates"] if c["name"] in viable
-        ]
-        excluded = [m["name"] for m in models if m["name"] not in viable]
-        if excluded and destination.get("acquisition", {}).get(
-            "independent_given_model_of"
-        ):
-            destination["acquisition"]["excluded_by_previous_observation"] = excluded
-        if len(viable) == 1:
-            destination["weights"] = dict(
-                basis="prior",
-                source="only compatible mechanism",
-                values={next(iter(viable)): 1.0},
-            )
-    if archived_update and (saved := archived_sources[source_hash]) is not None:
-        # Verify the independently recomputed posterior before reconstructing the
-        # exact input bytes used by the next acquisition (including its fingerprint).
-        prior = destination.get("weights", {})
-        computed = prior.get("values", {})
-        values = saved["values"]
-        if (
-            prior.get("source") != saved["source"]
-            or not isinstance(values, dict)
-            or computed.keys() != values.keys()
-            or any(
-                not _same_archived_weight(a, values[name])
-                for name, a in computed.items()
-            )
-        ):
-            raise ValueError("inherited prior differs from qualified source")
-        for name, value in computed.items():
-            if value != values[name]:
-                gaps = saved.setdefault("roundoff", {})
-                gaps[name] = max(gaps.get(name, 0), abs(value - values[name]))
-        prior["values"] = dict(values)
-    if record_inheritance and not historical_weights.get() and "weights" in destination:
-        from .weight_knowledge import inheritance_record
-
-        destination["weights"]["inheritance"] = inheritance_record(
-            source, {"status": "source_update"}
-        )
-    return result.get("evidence_migration")
 
 
 def evidence_identity(request, record, *, legacy=False):

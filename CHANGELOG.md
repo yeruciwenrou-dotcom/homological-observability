@@ -43,10 +43,10 @@ much lower barrier to modeling your own data.
   `replay` (separating scientific agreement from environment and provenance
   metadata). CLI help now groups commands by research task.
 - **Critical torsion recovery and outward Fourier enclosures (`critical`,
-  `--certify enclosure`).** Condition on an observed readout or average over
-  outcomes for joint free-winding and torsion targets, using exact retained
-  masses and a shared tail bound to separate resolved rankings, exact ties, and
-  open comparisons. Supported single-model ideal-mask posteriors also offer
+  `--certify enclosure`).** Conditional recovery ranks joint free-winding and torsion targets using
+  exact rational retained masses and a tail bound. Averaging over opportunity
+  counts gives an interval for Poisson truncation alone, excluding floating-point
+  rounding error. Supported single-model ideal-mask posteriors also offer
   certified outward Fourier enclosures.
 - **Cross-domain benchmarks and real-data validation.** Bundled examples cover
   a simulated noisy double dot, a two-contact electron island showing

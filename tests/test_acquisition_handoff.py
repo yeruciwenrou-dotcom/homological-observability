@@ -437,7 +437,7 @@ class AcquisitionHandoffTests(unittest.TestCase):
                 weights.pop("prior_values")
                 weights.pop(
                     "qualification"
-                )  # construct the actual pre-rc12 wire format
+                )  # construct the original evidence signature
                 old = evidence_identity(q, q["record"], legacy=True)
                 weights["evidence_sha256"] = old
                 q["weights"] = weights

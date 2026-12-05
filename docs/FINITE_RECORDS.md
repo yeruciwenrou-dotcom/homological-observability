@@ -421,8 +421,7 @@ Short protocols enumerate the frame sequences. For an exact counter, the reporte
 To resume a named acquisition already represented as a Python request, use
 `study = RecordStudy.from_request(request)`. This carries the acquisition ID,
 original model weights and evidence fingerprint into an amendment. Use `replay`
-to recompute a historical archive under its saved clock and evidence
-interpretation. For a new
+to rerun the archived request and compare its scientific results. For a new
 acquisition with the same calibration, use the constructor below. For independent
 runs sharing a model, use `study.next_experiment(...)` to carry its posterior
 model weights forward. A tied event decision on the first run can still leave
@@ -599,8 +598,7 @@ The same request can be used as the mechanism in an independent table import, or
 passed to `RecordStudy.from_request(...).next_experiment(...)`. The destination
 prior and its archive retain the source. A new posterior update creates a new
 numerical estimate. A legacy unlabelled current distribution needs an explicit
-operation for a new independent experiment. Historical replay retains the contract
-under which the archived study was executed.
+operation for a new independent experiment. Replay applies the same evidence checks and records any difference from the saved result.
 
 The exact witness covers single-step absorbing channels with a common total exit
 rate and a terminal indicator observation. The common time factor cancels from

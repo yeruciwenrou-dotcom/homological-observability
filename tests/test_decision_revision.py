@@ -1,4 +1,4 @@
-"""Public-entry regressions from the two independent dev1 assessments."""
+"""Regression tests for loss-sensitive decisions and scientific replay."""
 
 import json
 import math

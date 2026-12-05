@@ -10,6 +10,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+from .._artifacts import check_new_directory
 from .._task_contract import native_task
 from ..design import design_readouts
 from ..target import analyze_target, evaluate_target
@@ -232,8 +233,7 @@ def main(argv=None):
                 f"Generated {result['config']['trajectories']} paired trajectories: {result['dataset_id']}"
             )
         elif args.command == "run":
-            if args.output_dir.exists():
-                raise FileExistsError("case output directory already exists")
+            check_new_directory(args.output_dir)
             dataset = load_dataset(args.dataset)
             result = run_case(dataset)
             args.output_dir.mkdir(parents=True)

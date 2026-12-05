@@ -141,26 +141,25 @@ def _exact_update(source, result, *, derive=False):
     if derive and spec["basis"] == "prior":
         from ._finite_weights import Stop
         from ._finite_weights import derive as derive_definition
-        from ._marked_experiment import historical_precision
         from ._weight_definition import PrecisionLimit
 
-        old_exact = (
-            _exact_update_legacy(source, result, derive=derive)
+        point_update = (
+            _point_update(source, result, derive=derive)
             if "definition" not in spec
             else {
                 "status": "LIMIT_REACHED",
                 "reason": "authoritative_definition_requires_proof",
             }
         )
-        if not historical_precision.get() and (
+        if (
             "definition" in spec
-            or old_exact.get("relation", {}).get("method")
+            or point_update.get("relation", {}).get("method")
             in {
                 "common_observation_law_preserves_declared_prior",
                 "strict_zero_and_common_observation_law",
                 PROOF_KIND,
             }
-            or old_exact.get("reason")
+            or point_update.get("reason")
             in {
                 "exact_source_weights_not_representable",
                 "source_prior_not_exactly_normalized",
@@ -170,25 +169,28 @@ def _exact_update(source, result, *, derive=False):
         ):
             try:
                 proven = derive_definition(source, result["models"])
-                if old_exact["status"] == "QUALIFIED":
+                if point_update["status"] == "QUALIFIED":
                     proven["relation"] = dict(
-                        old_exact["relation"],
+                        point_update["relation"],
                         definition_sha256=proven["weights"]["definition"][
                             "definition_sha256"
                         ],
                     )
                 return proven
             except Stop as exc:
-                if old_exact["status"] == "QUALIFIED" and exc.status == "LIMIT_REACHED":
-                    return old_exact
+                if (
+                    point_update["status"] == "QUALIFIED"
+                    and exc.status == "LIMIT_REACHED"
+                ):
+                    return point_update
                 return _stop(exc.status, exc.reason)
             except PrecisionLimit as exc:
                 return _stop("LIMIT_REACHED", str(exc))
-        return old_exact
-    return _exact_update_legacy(source, result, derive=derive)
+        return point_update
+    return _point_update(source, result, derive=derive)
 
 
-def _exact_update_legacy(source, result, *, derive=False):
+def _point_update(source, result, *, derive=False):
     from ._source_knowledge import _same_observation_law
 
     spec = source["weights"]
@@ -765,8 +767,6 @@ def check_inheritance(request):
     if previous is not None and identity.get("independent_given_model_of") != previous:
         raise ValueError("inherited source acquisition mismatch")
     if entry.get("relation", {}).get("status") == "source_update":
-        from ._marked_experiment import inherit_record_knowledge
-
         source_spec = source.get("weights", {})
         if (
             source_spec.get("basis") == "conditioned_on_current_record"
@@ -776,7 +776,7 @@ def check_inheritance(request):
                 "independent current weights require their original qualification"
             )
         carried = {}
-        inherit_record_knowledge(source, carried)
+        inherit_qualified_source(source, carried)
         origin = carried["weights"]
         if origin.get("inheritance", {}).get("relation") != entry.get("relation"):
             raise ValueError("inherited source proof changed")

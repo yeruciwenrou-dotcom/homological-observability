@@ -11,7 +11,7 @@ from homological_observability._weight_reread import binary_event_reference
 
 class RareEventRereadTests(unittest.TestCase):
     def test_returning_poisson_cycle_costs_and_ranges(self):
-        # An independent rc13 review identified this two-state Poisson return.
+        # A two-state Poisson return supplies an independent probability.
         # A return selects even jump counts. Zero completed cycles means N=0.
         request = {
             "schema_version": 2,

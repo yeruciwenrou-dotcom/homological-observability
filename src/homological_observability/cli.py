@@ -9,6 +9,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
+from ._artifacts import check_new_directory
 from ._console import write_console as _write
 from ._task_contract import requested_status
 from .analysis import AnalysisStatus, analyze_model
@@ -450,6 +451,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     arguments = parser.parse_args(argv)
     try:
+        if (
+            getattr(arguments, "output_dir", None) is not None
+            and arguments.command not in {"replay", "reproduce"}
+            and not getattr(arguments, "save_template", None)
+        ):
+            check_new_directory(arguments.output_dir)
         if arguments.command == "qualify-weights":
             from ._clock_io import read_authored, request_json
             from .weight_knowledge import (
@@ -538,10 +545,6 @@ def main(argv: list[str] | None = None) -> int:
                 write_record_bundle,
             )
 
-            if arguments.output_dir is not None and arguments.output_dir.exists():
-                raise ValueError(
-                    "output directory already exists; choose a new directory"
-                )
             request = (
                 recording_example(arguments.command, arguments.example)
                 if arguments.example
@@ -642,10 +645,6 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError(
                     "use design for design requests and target for analyze/evaluate requests"
                 )
-            if arguments.output_dir is not None and arguments.output_dir.exists():
-                raise ValueError(
-                    "output directory already exists; choose a new directory"
-                )
             document = run_target_request(request)
             if arguments.output_dir is not None:
                 write_target_bundle(document, arguments.output_dir)
@@ -690,10 +689,6 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_SUCCESS
         if arguments.command == "compare":
             study = load_study(arguments.study)
-            if arguments.output_dir is not None and arguments.output_dir.exists():
-                raise ValueError(
-                    "output directory already exists; choose a new directory"
-                )
             document = compare_configurations(
                 study,
                 reverse_tree_order=arguments.reverse_tree_order,

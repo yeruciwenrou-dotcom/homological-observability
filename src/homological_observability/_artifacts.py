@@ -34,6 +34,23 @@ def target_json(document: dict) -> str:
     )
 
 
+def check_new_directory(output):
+    """Ensure a new archive has a directory ancestor before running its task."""
+    path = Path(output)
+    for parent in (path, *path.parents):
+        try:
+            parent.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        if parent == path:
+            raise FileExistsError(
+                f"output directory already exists; choose a new directory: {path}"
+            )
+        if not parent.is_dir():
+            raise NotADirectoryError(f"output parent is not a directory: {parent}")
+        return
+
+
 def write_task_archive(output, request, document, report):
     """Write one replay instruction after the entire report, including any nested task."""
     from ._clock_io import request_json

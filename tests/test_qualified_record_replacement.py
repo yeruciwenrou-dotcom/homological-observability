@@ -1,7 +1,6 @@
 """A record revision validates old knowledge before using the original prior.
 
-The replacement pair was identified by the independent rc12 peer matrix;
-these controls also distinguish a real extension from a replacement.
+The controls distinguish a record extension from a replacement.
 """
 
 import json

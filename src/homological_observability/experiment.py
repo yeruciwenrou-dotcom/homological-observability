@@ -367,10 +367,8 @@ class RecordStudy:
     ):
         """Prepare an independent trajectory with model knowledge supplied by this record."""
         from ._artifacts import _sha256
-        from ._marked_experiment import (
-            independent_acquisition,
-            inherit_record_knowledge,
-        )
+        from ._marked_experiment import independent_acquisition
+        from .weight_knowledge import inherit_qualified_source
 
         previous = self.request()
         request = dict(
@@ -389,7 +387,7 @@ class RecordStudy:
         ):
             if value is not None:
                 request[key] = deepcopy(value)
-        inherit_record_knowledge(previous, request)
+        inherit_qualified_source(previous, request)
         return RecordStudy.from_request(request)
 
     def next_experiment(
@@ -404,10 +402,8 @@ class RecordStudy:
     ):
         """Compare protocols for a new trajectory independent of this record given the model."""
         from ._artifacts import _sha256
-        from ._marked_experiment import (
-            independent_acquisition,
-            inherit_record_knowledge,
-        )
+        from ._marked_experiment import independent_acquisition
+        from .weight_knowledge import inherit_qualified_source
 
         previous = self.request()
         identity = independent_acquisition(
@@ -423,7 +419,7 @@ class RecordStudy:
         for key, value in (("initial", initial), ("target", target), ("query", query)):
             if value is not None:
                 request[key] = deepcopy(value)
-        inherit_record_knowledge(previous, request)
+        inherit_qualified_source(previous, request)
         if limits is not None or "limits" in previous:
             request["limits"] = previous.get("limits") if limits is None else limits
         from .tasks import compare_observations

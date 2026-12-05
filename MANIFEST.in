@@ -18,7 +18,4 @@ recursive-include tests/fixtures/decision_revision *.json
 recursive-include tools *.py
 include .github/workflows/reproduce.yml
 recursive-include tests/fixtures *.json
-include tests/fixtures/rc8_enclosure/report.txt
-include tests/fixtures/rc8_named_switch/report.txt
-recursive-include tests/fixtures/rc8_onboard_* report.txt
-recursive-include tests/fixtures/rc12_source_update report.txt
+recursive-include tests/fixtures/released_2_2_0 report.txt

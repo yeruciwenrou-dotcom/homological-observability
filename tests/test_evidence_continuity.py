@@ -1,4 +1,4 @@
-"""Cross-entry tests for the independent dev3 research examples."""
+"""Evidence continuity across research entry points."""
 
 import json
 import math

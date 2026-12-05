@@ -1,0 +1,12 @@
+Target: DeltaW (turn)
+Status: COMPLETE
+Paired trajectories: 64 (fixed_event_paths)
+Risk differences use protocol minus baseline (snapshots).
+Risk differences describe this fixed set of event paths.
+snapshots: risk 39.9526%, difference +0.000 percentage points, 8 snapshots, 0 counters, 56.0 mean bytes, 64/64 resolved
+with-W: risk 15.4173%, difference -24.535 percentage points, 8 snapshots, 1 counters, 61.2 mean bytes, 64/64 resolved
+with-W-and-W_ON: risk 0.0000%, difference -39.953 percentage points, 8 snapshots, 2 counters, 70.3 mean bytes, 64/64 resolved
+Replay request SHA-256: 34ae9c11bca435f968f48ca3715b861ee8158b57ea8888bdb7e295c72db9ac0b
+
+Replay from this results directory:
+homological-observability compare-protocols request.json

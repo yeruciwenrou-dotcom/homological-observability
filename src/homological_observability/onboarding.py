@@ -159,10 +159,10 @@ def _bind_record(request, mechanism, ticks, unit, result, missing):
         evidence_identity,
         extends_record,
         independent_acquisition,
-        inherit_record_knowledge,
         model_prior,
         verified_identity,
     )
+    from .weight_knowledge import inherit_qualified_source
 
     identity = mechanism.get("acquisition", {})
     if not isinstance(identity, dict):
@@ -211,7 +211,7 @@ def _bind_record(request, mechanism, ticks, unit, result, missing):
             missing.append("the complete source record and its calibrated mechanism")
             return None
         try:
-            migration = inherit_record_knowledge(source, draft)
+            migration = inherit_qualified_source(source, draft)
         except UnresolvedSource as error:
             result["source_evidence"] = {
                 "status": error.status,

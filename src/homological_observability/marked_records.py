@@ -14,7 +14,6 @@ from ._marked_experiment import (
     _Schedule,
     _times,
     evidence_identity,
-    historical_weights,
     verified_identity,
 )
 from ._marked_process import PropagationLimit, distribution
@@ -340,13 +339,12 @@ def _pmf(law, logs):
 
 def infer_marked_record(request):
     from ._finite_weights import Stop, apply_exact
-    from ._marked_experiment import historical_precision
     from ._weight_definition import PrecisionLimit
     from ._weight_reread import apply_ledger, verified_formation
     from .weight_knowledge import knowledge_identity
 
     doc = _infer_marked_record(request)
-    if historical_precision.get() or doc["status"] == "INPUTS_REQUIRED":
+    if doc["status"] == "INPUTS_REQUIRED":
         return doc
     spec = request.get("weights", {})
     qual = spec.get("qualification", {})
@@ -921,11 +919,9 @@ def _infer_marked_record(request):
                 from copy import deepcopy
 
                 conditioned = deepcopy(request["weights"])
-            elif use_prior and not historical_weights.get():
+            elif use_prior:
                 from .weight_knowledge import numeric_qualification
 
-                if not use_prior and "log_values" in weight_spec:
-                    conditioned["log_values"] = dict(weight_spec["log_values"])
                 if "definition" in weight_spec:
                     conditioned["prior_definition"] = weight_spec["definition"]
                     # The definition retains the original input/log semantics.
@@ -938,12 +934,9 @@ def _infer_marked_record(request):
                 conditioned["qualification"] = numeric_qualification(
                     dict(request, weights=conditioned), mixture_error
                 )
-                from ._marked_experiment import historical_precision
-
-                if not historical_precision.get():
-                    conditioned["qualification"]["formation_request"] = native_request(
-                        request
-                    )
+                conditioned["qualification"]["formation_request"] = native_request(
+                    request
+                )
             result["mixture"] = {
                 "conditional_truncation_bound": mixture_error,
                 "conditioned_weights": conditioned,

@@ -1,6 +1,5 @@
-"""Executable result excerpts and sealed historical clocks keep their physical ordering."""
+"""Archived clocks and enclosure diagnostics retain their scientific meaning."""
 
-import hashlib
 import json
 import math
 import unittest
@@ -19,81 +18,31 @@ from homological_observability.record_io import (
 from homological_observability.replay import _compare_science, replay_run
 
 
-class ArchiveClockSemantics(unittest.TestCase):
-    def test_historical_tables_compare_optional_records_and_preparation_origins(self):
-        root = Path(__file__).parent / "fixtures" / "rc8_onboard_tables"
-        hashes = {
-            str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in root.rglob("*")
-            if p.is_file()
-        }
-        with TemporaryDirectory() as tmp:
-            for source in sorted(p for p in root.iterdir() if p.is_dir()):
-                with self.subTest(table=source.name):
-                    old = json.loads((source / "result.json").read_bytes())
-                    new = replay_run(source, Path(tmp) / source.name)
-                    same = source.name != "fraction_only"
-                    self.assertEqual(new["replay"]["same_scientific_result"], same)
-                    if same:
-                        self.assertIn(
-                            new["replay"]["assessment"],
-                            ("identical", "consistent_with_comparison_tolerances"),
-                        )
-                        self.assertFalse(new["replay"]["action_changes"])
-                        if "posterior" in old["result"]:
-                            a, b = (d["result"]["posterior"] for d in (old, new))
-                            self.assertEqual(a["status"], b["status"])
-                            self.assertEqual(a["schema_name"], b["schema_name"])
-                            if "map_candidate" in a["result"]:
-                                self.assertEqual(
-                                    a["result"]["map_candidate"],
-                                    b["result"]["map_candidate"],
-                                )
-                                self.assertTrue(
-                                    new["replay"]["within_combined_certificates"]
-                                )
-                            self.assertEqual(a["qualification"], b["qualification"])
-                        repeated = replay_run(
-                            Path(tmp) / source.name,
-                            Path(tmp) / (source.name + "-again"),
-                        )
-                        self.assertEqual(repeated["replay"]["assessment"], "identical")
-                    if source.name == "centered":
-                        self.assertEqual(
-                            old["result"]["posterior"]["request_sha256"],
-                            new["result"]["posterior"]["request_sha256"],
-                        )
-                        corrupt = deepcopy(old)
-                        corrupt["result"]["posterior"]["certification"][
-                            "numerical_request_sha256"
-                        ] = "0" * 64
-                        with self.assertRaisesRegex(ValueError, "numerical request"):
-                            _compare_science(corrupt, new)
-                    if source.name == "position_only":
-                        for field, value in (("origin", "0"), ("unit", "ms")):
-                            altered = deepcopy(new)
-                            altered["result"]["record_clock"][field] = value
-                            self.assertFalse(
-                                _compare_science(old, altered)["same_scientific_result"]
-                            )
-                        altered = deepcopy(old)
-                        altered["result"]["measured_displacement"]["value"] = 9
-                        self.assertFalse(
-                            _compare_science(altered, new)["same_scientific_result"]
-                        )
-                        altered = deepcopy(old)
-                        altered["request_sha256"] = "0" * 64
-                        with self.assertRaisesRegex(ValueError, "onboard request"):
-                            _compare_science(altered, new)
-        self.assertEqual(
-            hashes,
-            {
-                str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in root.rglob("*")
-                if p.is_file()
-            },
-        )
+def current_enclosures():
+    from homological_observability import infer_history
+    from homological_observability.onboarding import run_onboard
 
+    path = Path(__file__).parent / "fixtures/revision/named-clock.json"
+    request = read_authored(path.read_bytes())
+    yield "posterior", infer_history(request)
+    mechanism = {k: v for k, v in request.items() if k != "record"}
+    yield (
+        "onboard",
+        run_onboard(
+            {
+                "schema_version": 1,
+                "goal": "physical_count",
+                "source": "Calibrated clock measurements",
+                "units": {"time": "s"},
+                "mapping": {"time": "t", "symbol": "y"},
+                "rows": [{"t": "1/4", "y": "x"}, {"t": "9/10", "y": "x"}],
+                "mechanism": mechanism,
+            }
+        ),
+    )
+
+
+class ArchiveClockSemantics(unittest.TestCase):
     def test_runnable_subdocuments_preserve_binary_clock_in_result_json(self):
         gate = math.nextafter(1700000000.0, math.inf)
         request = {
@@ -125,52 +74,16 @@ class ArchiveClockSemantics(unittest.TestCase):
             )
         self.assertEqual(json.loads(target_json(parent)), parent)
 
-    def test_historical_enclosure_reopens_and_preserves_source(self):
-        source = Path(__file__).parent / "fixtures" / "rc8_enclosure"
-
-        def hashes():
-            return {
-                p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in source.iterdir()
-            }
-
-        before = hashes()
-        with TemporaryDirectory() as tmp:
-            out = Path(tmp) / "restored"
-            first = replay_run(source, out)
-            self.assertTrue(first["replay"]["same_scientific_result"])
-            self.assertNotEqual(
-                first["replay"]["request_migration"]["original_request_sha256"],
-                first["request_sha256"],
-            )
-            self.assertAlmostEqual(
-                first["result"]["map_probability"], 0.9801986607028373
-            )
-            times = read_authored((out / "request.json").read_bytes())["record"][
-                "times"
-            ]
-            self.assertEqual(Fraction(times[0]), Fraction(1, 10))
-            self.assertTrue(
-                replay_run(out, Path(tmp) / "again")["replay"]["same_scientific_result"]
-            )
-        self.assertEqual(before, hashes())
-
     def test_enclosure_step_count_is_a_diagnostic_with_scientific_controls(self):
-        fixtures = Path(__file__).parent / "fixtures"
-        for name in ("rc8_enclosure", "rc8_onboard_rational"):
+        for name, old in current_enclosures():
             with self.subTest(archive=name):
-                with TemporaryDirectory() as tmp:
-                    # Compare two equivalent, current-format envelopes.
-                    old = replay_run(fixtures / name, Path(tmp) / "first")
                 new = deepcopy(old)
-                path = (
-                    "result" if name == "rc8_enclosure" else "result.posterior.result"
-                )
+                path = "result" if name == "posterior" else "result.posterior.result"
 
                 def payload(doc):
                     return (
                         doc["result"]
-                        if name == "rc8_enclosure"
+                        if name == "posterior"
                         else doc["result"]["posterior"]["result"]
                     )
 
@@ -207,18 +120,16 @@ class ArchiveClockSemantics(unittest.TestCase):
                 # A small PMF change which violates a pair of zero-width bounds.
                 a, b = payload(old), payload(new)
                 a["total_variation_upper"] = b["total_variation_upper"] = 0
-                atom = b["pmf"][0]
+                atom = max(b["pmf"], key=lambda row: row["probability"])
                 atom["probability"] = math.nextafter(atom["probability"], 0)
                 report = _compare_science(old, new)
                 self.assertFalse(report["within_combined_certificates"])
                 self.assertFalse(report["same_scientific_result"])
 
     def test_enclosure_certificates_compare_exactly_at_contact(self):
-        root = Path(__file__).parent / "fixtures"
         delta = 2.0**-44
         radius = delta / 2
-        for name in ("rc8_enclosure", "rc8_onboard_rational"):
-            base = json.loads((root / name / "result.json").read_bytes())
+        for name, base in current_enclosures():
             for bound, compatible in (
                 (math.nextafter(radius, 0), False),
                 (radius, True),
@@ -228,7 +139,7 @@ class ArchiveClockSemantics(unittest.TestCase):
                     pair = [deepcopy(base), deepcopy(base)]
                     for doc, shift in zip(pair, (0.0, delta)):
                         result = doc["result"]
-                        if name == "rc8_onboard_rational":
+                        if name == "onboard":
                             result = result["posterior"]["result"]
                         result["pmf"] = [
                             {"value": 0, "probability": 0.75 + shift},
@@ -239,62 +150,26 @@ class ArchiveClockSemantics(unittest.TestCase):
                     self.assertEqual(report["within_combined_certificates"], compatible)
                     self.assertEqual(report["same_scientific_result"], compatible)
 
-    def test_old_named_mask_and_rate_selection_keep_the_same_experiment(self):
-        source = Path(__file__).parent / "fixtures" / "rc8_named_switch"
-        old = json.loads((source / "result.json").read_bytes())
-        with TemporaryDirectory() as tmp:
-            out = Path(tmp) / "projection"
-            doc = replay_run(source, out)
-            self.assertTrue(doc["replay"]["same_scientific_result"])
-            receipt = doc["replay"]["request_migration"]
-            self.assertEqual(receipt["original_named_request"], old["request"])
-            self.assertEqual(
-                receipt["original_numerical_request_sha256"],
-                old["certification"]["numerical_request_sha256"],
-            )
-            self.assertEqual(doc["request"]["schema_version"], 3)
-            self.assertEqual(
-                Fraction(doc["request"]["record"]["times"][-1]), Fraction(3, 10)
-            )
-            self.assertTrue(
-                replay_run(out, Path(tmp) / "again")["replay"]["same_scientific_result"]
-            )
+    def test_current_table_replays_from_its_own_exact_clock(self):
+        from homological_observability._artifacts import write_task_archive
+        from homological_observability.onboarding import render_onboard
 
-    def test_nested_replay_compares_physical_clocks_and_detects_changed_experiment(
-        self,
-    ):
-        root = Path(__file__).parent / "fixtures"
+        document = dict(current_enclosures())["onboard"]
         with TemporaryDirectory() as tmp:
-            for name, same in (("rational", True), ("changed", False)):
-                with self.subTest(name=name):
-                    source = root / ("rc8_onboard_" + name)
-                    doc = replay_run(source, Path(tmp) / name)
-                    report = doc["replay"]
-                    self.assertEqual(report["same_scientific_result"], same)
-                    self.assertEqual(bool(report["action_changes"]), not same)
-                    if same:
-                        self.assertTrue(report["within_combined_certificates"])
-                        self.assertAlmostEqual(
-                            doc["result"]["posterior"]["result"]["map_probability"],
-                            0.980198657920738,
-                            places=13,
-                        )
-                        old = json.loads((source / "result.json").read_bytes())
-                        old["result"]["posterior"]["request_sha256"] = "0" * 64
-                        with self.assertRaisesRegex(ValueError, "nested posterior"):
-                            _compare_science(old, doc)
-                    else:
-                        self.assertEqual(
-                            doc["result"]["posterior"]["result"]["models"][0][
-                                "decision"
-                            ]["event_probability"],
-                            0,
-                        )
-                    self.assertTrue(
-                        replay_run(Path(tmp) / name, Path(tmp) / (name + "-again"))[
-                            "replay"
-                        ]["same_scientific_result"]
-                    )
+            run = Path(tmp) / "original"
+            write_task_archive(
+                run, document["request"], document, render_onboard(document)
+            )
+            before = {p.name: p.read_bytes() for p in run.iterdir()}
+            for dest in ("first", "second"):
+                reread = replay_run(run, Path(tmp) / dest)
+                self.assertTrue(reread["replay"]["same_scientific_result"])
+                self.assertEqual(reread["replay"]["action_changes"], [])
+                run = Path(tmp) / dest
+            self.assertEqual(
+                before,
+                {p.name: p.read_bytes() for p in (Path(tmp) / "original").iterdir()},
+            )
 
     def test_editable_request_writer_preserves_snapshot_and_rate_gate(self):
         gate = math.nextafter(1700000000.0, math.inf)
