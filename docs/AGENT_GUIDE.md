@@ -13,7 +13,7 @@ Choose the example that matches your starting material.
 | Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
 | A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
 
-For example, running `homological-observability onboard --example minflux --output-dir motion` retains 331 localizations from the 1,202-row K28C kinesin trace and writes endpoint and fitted plateau displacements into `motion/report.txt` without fabricating unobserved chemical channels.
+For example, running `homological-observability onboard --example minflux --output-dir motion` retains 331 localizations from the 1,202-row K28C kinesin trace and writes endpoint and fitted plateau displacements into `motion/report.txt`. Inferring ATP turnover also requires a chemical channel model and observations calibrated for that count.
 
 ## Import your own measurement table
 
