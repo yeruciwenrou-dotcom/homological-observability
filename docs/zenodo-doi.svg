@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg"
      width="236" height="20" role="img"
-     aria-label="Software DOI v2.2.0: 10.5281/zenodo.24422331">
-    <title>Software DOI v2.2.0: 10.5281/zenodo.24422331</title>
+     aria-label="Software DOI v2.3.0: 10.5281/zenodo.24876755">
+    <title>Software DOI v2.3.0: 10.5281/zenodo.24876755</title>
     <linearGradient id="b" x2="0" y2="100%">
         <stop offset="0" stop-color="#bbb" stop-opacity=".1"/>
         <stop offset="1" stop-opacity=".1"/>
@@ -16,9 +16,9 @@
     </g>
     <g fill="#fff" text-anchor="middle"
        font-family="DejaVu Sans,Verdana,Geneva,sans-serif" font-size="11">
-        <text x="37" y="15" fill="#010101" fill-opacity=".3">DOI v2.2.0</text>
-        <text x="37" y="14">DOI v2.2.0</text>
-        <text x="155" y="15" fill="#010101" fill-opacity=".3">10.5281/zenodo.24422331</text>
-        <text x="155" y="14">10.5281/zenodo.24422331</text>
+        <text x="37" y="15" fill="#010101" fill-opacity=".3">DOI v2.3.0</text>
+        <text x="37" y="14">DOI v2.3.0</text>
+        <text x="155" y="15" fill="#010101" fill-opacity=".3">10.5281/zenodo.24876755</text>
+        <text x="155" y="14">10.5281/zenodo.24876755</text>
     </g>
 </svg>

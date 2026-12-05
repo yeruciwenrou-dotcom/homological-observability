@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "homological-observability"
-version = "2.3.0rc14"
+version = "2.3.0"
 description = "Identify hidden cycle and channel histories, design counters, infer accumulated counts from noisy records, and compare future observations in Markov jump processes."
 readme = "docs/PYPI.md"
 requires-python = ">=3.11,<3.14"
@@ -62,9 +62,9 @@ homological-observability = "homological_observability.cli:main"
 Paper = "https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes"
 "Paper DOI" = "https://doi.org/10.5281/zenodo.23424849"
 Repository = "https://github.com/yeruciwenrou-dotcom/homological-observability"
-Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/README.md"
+Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md"
 Issues = "https://github.com/yeruciwenrou-dotcom/homological-observability/issues"
-Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/release/2.3-candidate/CHANGELOG.md"
+Changelog = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

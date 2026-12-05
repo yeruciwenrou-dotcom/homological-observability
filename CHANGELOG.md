@@ -5,7 +5,7 @@ semantic versioning for packaged interfaces. Schema versions are tracked
 separately inside their JSON documents. Source archives are available from
 [GitHub Releases](https://github.com/yeruciwenrou-dotcom/homological-observability/releases).
 
-## 2.3.0 (release candidate)
+## 2.3.0 — 2026-12-06
 
 While earlier releases analyzed idealized noiseless snapshots on fixed graphs,
 **version 2.3 brings homological observability out of the minimal theoretical

@@ -1,7 +1,7 @@
 # Homological Observability
 
-[![PyPI v2.2.0](https://img.shields.io/badge/PyPI-v2.2.0-007ec6?logo=pypi)](https://pypi.org/project/homological-observability/2.2.0/)
-[![Software DOI v2.2.0: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
+[![PyPI v2.3.0](https://img.shields.io/badge/PyPI-v2.3.0-007ec6?logo=pypi)](https://pypi.org/project/homological-observability/2.3.0/)
+[![Software DOI v2.3.0: 10.5281/zenodo.24876755](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24876755)
 [![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
 > **Homological observability** is the recoverability of a system's accumulated cycle history from observations at finite temporal resolution. Its physical origin is that evolution unfolds continuously in time while every real measurement is finite, so a detector can read the same state twice and still miss a complete turn between readings. See [Physical interpretation](#physical-interpretation) for the physical picture.
@@ -42,9 +42,8 @@ The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stocha
 | **Reproduce the paper's frozen reference calculations** | [Reproduce evidence](#reproduce-the-paper-evidence) · [Paper-to-code map](PAPER_MAP.md) |
 
 <a id="new-in-23"></a>
-<a id="new-in-23-release-candidate"></a>
 
-Running the `2.3` release candidate? See the [full changelog](CHANGELOG.md) for all user-visible updates.
+For changes in version 2.3, see the [full changelog](CHANGELOG.md).
 
 <a id="continuous-time-evolution-meets-finite-physical-access"></a>
 
@@ -78,14 +77,14 @@ The short-time occurrence laws and concatenation relations of unresolved path su
 
 ### Install
 
-With Python 3.11–3.13, download and unpack the [2.3 candidate source ZIP](https://github.com/yeruciwenrou-dotcom/homological-observability/archive/refs/heads/release/2.3-candidate.zip), open the directory containing `pyproject.toml`, activate a virtual environment, and install:
+With Python 3.11–3.13, install the release in an activated virtual environment:
 
 ```sh
-python -m pip install .
+python -m pip install homological-observability==2.3.0
 homological-observability --version
 ```
 
-The candidate reports `2.3.0rc14`. Once installed, run the commands below from any working directory. Examples that reference files in `examples/` and the full verification script require a [source checkout](#full-verification-from-source).
+The version command reports `2.3.0`. Once installed, run the commands below from any working directory. Examples that reference files in `examples/` and the full verification script require a [source checkout](#full-verification-from-source).
 
 <details>
 <summary>Virtual environment setup (macOS, Linux, Windows), local wheels, and earlier versions</summary>
@@ -110,12 +109,12 @@ Open PowerShell in the directory containing the downloaded artifact, create an i
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install .\homological_observability-2.3.0rc14-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip install .\homological_observability-2.3.0-py3-none-any.whl
 .\.venv\Scripts\homological-observability.exe --version
 .\.venv\Scripts\homological-observability.exe posterior --example noisy-double-dot --output-dir dot-run
 ```
 
-Replace the wheel filename with `homological_observability-2.3.0rc14.tar.gz` to install from the source distribution. Saved reports use UTF-8.
+Replace the wheel filename with `homological_observability-2.3.0.tar.gz` to install from the source distribution. Saved reports use UTF-8.
 
 <a id="new-in-22"></a>
 
@@ -384,7 +383,7 @@ The checks cover finite-cycle bridge posteriors, critical kernels, a Poisson-ave
 
 ### Full verification from source
 
-From the unpacked candidate source directory containing `quickstart.py`, use the same source revision for tests and paper reference calculations. Run `python3 quickstart.py` on macOS or Linux, or `py -3.12 quickstart.py` on Windows.
+Download and unpack the [2.3.0 source ZIP](https://github.com/yeruciwenrou-dotcom/homological-observability/releases/download/v2.3.0/homological-observability-2.3.0-source.zip), then open the directory containing `quickstart.py`. Run `python3 quickstart.py` on macOS or Linux, or `py -3.12 quickstart.py` on Windows.
 
 The script installs pinned dependencies in the repository's `.venv`, runs the reader-side test suite, and reproduces the frozen paper calculations. To run individual test and verification commands in your own already-configured environment, see [CONTRIBUTING.md](CONTRIBUTING.md#verification).
 
@@ -467,13 +466,13 @@ Cite the paper [1] for theoretical results and the software for computations. Wh
 
 ### Software
 
-For work using this candidate, record the package version (`2.3.0rc14`) and the Git commit used alongside the [software series DOI](https://doi.org/10.5281/zenodo.23329442).
-
-For computations made with [version 2.2.0](https://github.com/yeruciwenrou-dotcom/homological-observability/releases/tag/v2.2.0), cite:
+For computations made with this version, cite:
 
 > Liu, H., Tian, Y., Wu, Z., & Cheng, J. (2026). *Homological Observability:
-> Cycle Histories and Sampling Thresholds in Markov Jump Processes* (Version 2.2.0) [Computer
-> software]. https://doi.org/10.5281/zenodo.24422331
+> Cycle Histories and Sampling Thresholds in Markov Jump Processes* (Version 2.3.0) [Computer
+> software]. https://doi.org/10.5281/zenodo.24876755
+
+For computations with version 2.2.0, cite its [version DOI](https://doi.org/10.5281/zenodo.24422331). The [series DOI](https://doi.org/10.5281/zenodo.23329442) covers all versions.
 
 GitHub's citation menu and [`CITATION.cff`](CITATION.cff) provide the software citation. Software authors: HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng.
 
