@@ -2,9 +2,7 @@
 
 # Import measurement tables, revise tasks, and replay runs
 
-These commands use version 2.3. From a checkout, install with
-`python -m pip install .`. Keep the request, report and result of each run
-together.
+After [installing version 2.3](../README.md#install), keep the request, report and result of each run together.
 
 Choose the example that matches your starting material.
 
@@ -14,6 +12,8 @@ Choose the example that matches your starting material.
 | A mechanism and actual instrument symbols | `homological-observability posterior --example noisy-double-dot --output-dir electron` | Candidate evidence, the combined integer posterior and decision |
 | Time and position measurements | `homological-observability onboard --example minflux --output-dir motion` | Endpoint and plateau displacements, units and source |
 | A critical catalogue | `critical_request_from_catalogue(catalogue)` in Python | Named group coordinates, original endpoint types and the readout map |
+
+For example, running `homological-observability onboard --example minflux --output-dir motion` retains 331 localizations from the 1,202-row K28C kinesin trace and writes endpoint and fitted plateau displacements into `motion/report.txt` without fabricating unobserved chemical channels.
 
 ## Import your own measurement table
 

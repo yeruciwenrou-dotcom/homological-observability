@@ -1,6 +1,12 @@
 # Rate-dependent critical experiment
 
-Use `critical MODEL` to construct the path catalogue for a graph with known rates. Use `critical --example winding-parity` to [compare recovery by free winding and torsion parity on a 35-state graph](#recover-a-target-from-known-opportunities-and-readouts). You can average over observations or condition on a particular opportunity count and residue.
+To run a bundled critical-recovery example immediately after [installation](../README.md#install) (no source checkout required), compare free winding against torsion parity on the 35-state model:
+
+```sh
+homological-observability critical --example winding-parity --output-dir critical-average
+```
+
+See [Recover a target from known opportunities and readouts](#recover-a-target-from-known-opportunities-and-readouts) for conditional recovery and custom critical requests, or use `critical MODEL` below to construct a rate-dependent path catalogue for a graph with known rates.
 
 On a four-state ring, a pair of snapshots at opposite vertices reveals that
 a crossing occurred, but two equally short routes connect those vertices.

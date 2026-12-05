@@ -584,8 +584,13 @@ the operation appropriate to the scientific input.
 | `verify_current_weights(request)` | Request fresh verification against the original prior. The public inference and transfer paths recompute the witness. |
 | `adopt_current_weights(request, note=...)` | Make the represented values a new input assumption, retaining the parent record, original prior, logs, and evidence binding. |
 
-The CLI writes a reusable qualified request to standard output, for example
-`homological-observability qualify-weights verify source.json > qualified.json`.
+The CLI writes a reusable qualified request to standard output. Starting from a saved marked request `source.json` (for instance, a copy of `dd-record/request.json` from `posterior --example noisy-double-dot --output-dir dd-record` updated with conditioned weights as shown above), run:
+
+```sh
+homological-observability qualify-weights adopt source.json --note "Use this estimate for planning the next acquisition" > qualified.json
+```
+
+Use `qualify-weights verify source.json > qualified.json` when an exact witness is supported, or `qualify-weights declare source.json --note "..." > qualified.json` for externally supplied current weights.
 The same request can be used as the mechanism in an independent table import, or
 passed to `RecordStudy.from_request(...).next_experiment(...)`. The destination
 prior and its archive retain the source. A new posterior update creates a new

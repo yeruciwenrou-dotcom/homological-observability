@@ -222,8 +222,8 @@ The report preserves a separate status for every candidate:
 To retry a resource-limited comparison, choose a new output directory and
 increase the budget for the reported resource.
 
-- `simple_cycles` — raise `analysis.max_cycles` in the study JSON.
-- `short_cycle_generators` — rerun with `--backend generators --max-generators N`,
+- `simple_cycles`: raise `analysis.max_cycles` in the study JSON.
+- `short_cycle_generators`: rerun with `--backend generators --max-generators N`,
   replacing `N` with a larger positive integer.
 
 The comparison is `COMPLETE` when every candidate is complete. On a partial

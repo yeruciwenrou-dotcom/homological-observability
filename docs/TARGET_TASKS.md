@@ -80,7 +80,7 @@ either cycle counter determines both and gives the same information for DeltaW.
 
 ## Use your own target
 
-Copy `examples/dfr_design.json` and edit the following fields. The same
+To start from an installed package without a source checkout, either define your model directly in Python (as shown below) or export a bundled parallel-channel template with `homological-observability design --example parallel-channel --save-template motor.json`. From a [source checkout](../README.md#full-verification-from-source), you can also copy `examples/dfr_design.json` and edit the following fields. The same
 [graph and signed-edge conventions](MODEL_GUIDE.md#from-a-physical-model-to-an-input)
 apply to fixed readouts, targets and candidates.
 

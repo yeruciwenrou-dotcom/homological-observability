@@ -4,19 +4,21 @@
 [![Software DOI: 10.5281/zenodo.24422331](docs/zenodo-doi.svg)](https://doi.org/10.5281/zenodo.24422331)
 [![alphaXiv Paper](docs/alphaxiv-badge.svg)](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)
 
-**Homological observability** is the recoverability of a system's accumulated cycle history from observations at finite temporal resolution. Its physical origin is that evolution unfolds continuously in time while every real measurement is finite, so a detector can read the same state twice and still miss a complete turn between readings. See [Physical interpretation](#physical-interpretation) for the physical picture.
+> **Homological observability** is the recoverability of a system's accumulated cycle history from observations at finite temporal resolution. Its physical origin is that evolution unfolds continuously in time while every real measurement is finite, so a detector can read the same state twice and still miss a complete turn between readings. See [Physical interpretation](#physical-interpretation) for the physical picture.
 
 This repository provides an open-source, **general-purpose research toolkit for homological observability**. With your own network, fitted model, or measured records, you can identify which loops and net counts (such as ATP hydrolyzed, electrons transferred, or turns completed) your measurements hide, test whether your sensors or machine-learning features determine a target, infer counts from noisy data, and compare measurement schemes before the next experiment.
 
 The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* (2026). The toolkit reproduces the paper's finite-model calculations and extends computational analysis to parallel physical channels, calibrated noisy detectors, and prospective measurement design.
 
+---
+
 **[Quick start](#quick-start)** · Infer a noisy count and plan the next frame in two commands.  
 [Research tasks](#research-tasks) · [Worked examples](#worked-examples-across-domains) · [Python API](#python-api) · [Docs](#documentation-and-feedback)
 
-- **Exact hidden-cycle structure and sampling thresholds.** Identify which integer cycle directions and discrete parity distinctions remain invisible under finite-resolution sampling, compare counter configurations for exact inclusion, incomparability, or redundancy, and compute sampling thresholds and critical-limit group recovery (see the [bridged-ring study](#compare-counter-configurations) and the [35-state critical example](docs/CRITICAL_EXPERIMENT.md)).
-- **Rate-free identifiability for targets, parallel channels, and ML features.** *(Extended in 2.3)* Before fitting transition rates or training a predictor, test whether your existing readouts determine a chosen integer count or separate parallel mechanisms that produce the same detector transition (such as an ATP step versus a thermal slip). When they cannot, the toolkit returns concrete trajectories with identical observations and different counts, and selects a minimum separating sensor set (as in the [parallel-channel example](#2-check-channel-ambiguity-without-transition-rates) and the [flashing-ratchet ML case](#target-analysis-and-scientific-ml)).
-- **Count inference, numerical certification, and measurement design on noisy records.** *(New in 2.3)* From irregular, missing, or noisy frames with calibrated detector models, compute the most likely count, its error probability, and whether raising the cost of a missed event flips the decision on the same record. Certify posteriors with rigorous numerical error enclosures on supported ideal-mask models, and predict how an extra frame or sensor changes counting error before collecting new data (as on the [noisy double quantum dot](#quick-start), [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation), and [real chiral-spinner recordings](#does-one-more-frame-help-on-real-rotor-recordings)).
-- **Direct onboarding of experimental tables and fitted models, with replayable runs.** *(New in 2.3)* Import raw CSV or NumPy trajectories for immediate displacement analysis, or generate an editable request and missing-calibration checklist without fabricating unobserved channels (as with the [MINFLUX kinesin trace](docs/AGENT_GUIDE.md)). Reuse upstream fitted transition matrices, track model-weight provenance across independent acquisitions, and verify saved runs across machines with `replay`.
+- **Hidden cycles and sampling limits, even at equilibrium.** Even at thermal equilibrium with zero dissipation, and even when macroscopic currents look well tracked, finite sampling still hides integer loops and discrete parities missed by linear rank; compare counters for redundancy or incomparability and locate exact sampling thresholds (as in the [bridged-ring study](#compare-counter-configurations) and [35-state critical example](docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts)).
+- **Rate-free identifiability before fitting or training.** `extended in 2.3` Without transition rates, prove whether readouts fix a target count, separate identical-looking parallel steps (such as an ATP step versus a thermal slip), or expose ML feature ambiguity with concrete counterexample histories and minimum extra sensors (see [parallel events](#2-check-channel-ambiguity-without-transition-rates) and the [flashing ratchet](#target-analysis-and-scientific-ml)).
+- **Noisy-record inference, numerical certification, and measurement planning.** `new in 2.3` From irregular or noisy frames, compute the most likely count and its error risk, test whether missed-event costs flip your decision on the same record, certify rigorous error bounds on ideal-mask models, and compare sensors before the next run (as on the [double quantum dot](#quick-start), [F₁-ATPase](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation), and [chiral-spinner recordings](#does-one-more-frame-help-on-real-rotor-recordings)).
+- **Your own data tables and fitted models, replayable across machines.** `new in 2.3` Import raw CSV or NumPy traces without fabricating unobserved channels (as with the [MINFLUX kinesin trace](docs/AGENT_GUIDE.md)), reuse upstream transition matrices, track model-weight provenance across runs, and verify archives with `replay`.
 
 <a id="research-questions"></a>
 <a id="choose-a-task"></a>
@@ -28,19 +30,19 @@ The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stocha
 | --- | --- |
 | **Analyze hidden cycles and asymptotic sampling thresholds** | [Analyze a network](#analyze-your-own-network) · [Model guide](docs/MODEL_GUIDE.md) |
 | **Compare counter configurations for containment, incomparability, and redundancy** | [Bridge study](#compare-counter-configurations) · [Comparison guide](docs/COMPARISON_GUIDE.md) |
-| **Build a critical-limit experiment and compute conditional group recovery** *(extended in 2.3)* | [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
-| **Test if readouts fix a target, decode counts, or separate parallel steps** *(extended in 2.3)* | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
-| **Infer counts from noisy records and revise queries or decision costs** *(new in 2.3)* | [Quick start](#quick-start) · [Noisy records](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Revise a record](docs/FINITE_RECORDS.md#reuse-one-calibrated-experiment) |
-| **Certify a posterior with a rigorous numerical error enclosure** *(new in 2.3)* | [Fourier enclosure (F₁-ATPase)](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) · [Numerical methods](docs/NUMERICS.md) |
-| **Compare recording protocols and plan the next measurement** *(extended in 2.3)* | [Compare protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) · [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Rotor study](docs/FINITE_RECORDS.md#real-spinner-recordings) |
-| **Audit ML features, project onto legal integer cosets, and score models** *(extended in 2.3)* | [Scientific ML example](#target-analysis-and-scientific-ml) · [Evaluate predictions](docs/SCIENTIFIC_ML.md#supply-your-models-predictions) |
-| **Import your own table or fitted model, qualify weights, and replay runs** *(new in 2.3)* | [Import table](docs/AGENT_GUIDE.md#import-your-own-measurement-table) · [Import model](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator) · [Qualify weights](docs/FINITE_RECORDS.md#carrying-current-weights-to-an-independent-acquisition) · [Replay](docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay) |
+| **Build a critical-limit experiment and compute conditional group recovery** `extended in 2.3` | [Critical experiments](docs/CRITICAL_EXPERIMENT.md) · [35-state recovery](docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts) |
+| **Test if readouts fix a target, decode counts, or separate parallel steps** `extended in 2.3` | [Graph targets](docs/TARGET_TASKS.md#use-your-own-target) · [Parallel events](docs/TARGET_TASKS.md#distinguish-parallel-physical-events) |
+| **Infer counts from noisy records and revise queries or decision costs** `new in 2.3` | [Quick start](#quick-start) · [Noisy records](docs/FINITE_RECORDS.md#observe-a-detector-and-infer-a-physical-channel-count) · [Revise a record](docs/FINITE_RECORDS.md#reuse-one-calibrated-experiment) |
+| **Certify a posterior with a rigorous numerical error enclosure** `new in 2.3` | [Fourier enclosure (F₁-ATPase)](docs/FINITE_RECORDS.md#certify-an-ideal-mask-observation) · [Numerical methods](docs/NUMERICS.md) |
+| **Compare recording protocols and plan the next measurement** `extended in 2.3` | [Compare protocols](docs/FINITE_RECORDS.md#compare-recording-protocols) · [Plan a measurement](docs/FINITE_RECORDS.md#choose-a-sensor-or-acquisition-time) · [Rotor study](docs/FINITE_RECORDS.md#real-spinner-recordings) |
+| **Audit ML features, project onto legal integer cosets, and score models** `extended in 2.3` | [Scientific ML example](#target-analysis-and-scientific-ml) · [Evaluate predictions](docs/SCIENTIFIC_ML.md#supply-your-models-predictions) |
+| **Import your own table or fitted model, qualify weights, and replay runs** `new in 2.3` | [Import table](docs/AGENT_GUIDE.md#import-your-own-measurement-table) · [Import model](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator) · [Qualify weights](docs/FINITE_RECORDS.md#carrying-current-weights-to-an-independent-acquisition) · [Replay](docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay) |
 | **Reproduce the paper's frozen reference calculations** | [Reproduce evidence](#reproduce-the-paper-evidence) · [Paper-to-code map](PAPER_MAP.md) |
 
 <a id="new-in-23"></a>
 <a id="new-in-23-release-candidate"></a>
 
-*2.3 release candidate:* adds parallel-channel diagnosis, calibrated noisy-detector inference, numerical posterior certification, prospective measurement planning, critical group recovery, raw-table and fitted-model onboarding, weight provenance (`qualify-weights`), and cross-machine `replay` ([full changelog](CHANGELOG.md)).
+Running the `2.3` release candidate? See the [full changelog](CHANGELOG.md) for all user-visible updates.
 
 <a id="continuous-time-evolution-meets-finite-physical-access"></a>
 
@@ -55,14 +57,20 @@ The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stocha
 <a id="integer-homology-separates-what-real-rank-and-scalar-thresholds-miss"></a>
 <a id="what-changes-as-the-observation-gets-longer"></a>
 
-**On any network with cycles, temporal resolution must race a growing history.** Accumulated cycle differences across concatenated windows are organized naturally by first integer homology. Extending the observation duration $T$ brings more snapshots, yet it also lengthens the history to be recovered and multiplies the windows (roughly $T/\delta$) in which rare detours can pass undetected. On the paper's minimal ideal model (a finite connected simple graph with known positive bidirectional rates, regular noiseless snapshots, and exact integer counters), the earliest hidden cycle layer $m$ accumulates on the exposure scale $\lambda_m = T\delta^{m-1}$. The graph topology never changes; what changes is the distinguishability boundary set jointly by the system and the recording protocol. Recovering the complete integer history as $T$ grows requires a superlinear snapshot budget ($N_T / T^{m/(m-1)} \to \infty$); otherwise the system crosses a sharp information phase transition into critical competition and supercritical logarithmic entropy growth.
+### Temporal resolution must race a growing history
 
-**This boundary is independent of thermodynamic dissipation and separate from macroscopic fluctuation accuracy.** Entropy production reads time-reversal asymmetry, whereas history recovery reads differences between path branches compatible with the same record. Under detailed balance at thermal equilibrium, mean currents and path entropy production vanish, yet the transition persists: even on this simplest symmetric three-state ring with unit rates (1 s⁻¹ in each direction), two readings of state A one second apart still leave a **15.83%** chance of nonzero net winding. Moreover, a single record can track macroscopic transport fluctuations accurately on the $\sqrt{T}$ scale while still failing almost surely to identify the exact integer cycle count; two readouts with the same hidden free rank and leading entropy slope can still achieve strictly different critical recovery once discrete integer parity (finite torsion) is retained.
+Across concatenated observation windows, unresolved cycle differences add as integers and are organized naturally by first integer homology. Extending the observation duration $T$ brings more snapshots, yet it also lengthens the history to recover and multiplies the windows (roughly $T/\delta$) in which rare detours pass undetected. On the paper's minimal ideal model (a finite connected simple graph with known positive bidirectional rates, regular noiseless snapshots, and exact integer counters), the earliest hidden layer $m$ accumulates on the exposure scale $\lambda_m = T\delta^{m-1}$. The graph topology never changes; what changes is the distinguishability boundary set jointly by the system and the recording protocol. Recovering the complete integer history as $T$ grows requires a superlinear snapshot budget ($N_T / T^{m/(m-1)} \to \infty$), or the system crosses a sharp information phase transition into critical competition and logarithmic entropy growth.
+
+### Even at zero-dissipation equilibrium, exact history recovery can still fail
+
+**Even under detailed balance with zero mean current and zero trajectory entropy production, this observability boundary still persists.** Entropy production reads time-reversal asymmetry, whereas history recovery reads differences between path branches compatible with the same record. Even on this simplest symmetric three-state ring with unit rates (1 s⁻¹ in each direction), two readings of state A one second apart still leave a **15.83%** chance of nonzero net winding. **Even when a record tracks macroscopic transport fluctuations accurately on the $\sqrt{T}$ scale, exact integer cycle recovery can still fail almost surely.** Likewise, two readouts with the same hidden free rank and leading entropy slope can still achieve strictly different critical recovery once discrete integer parity (finite torsion) is retained.
 
 <a id="from-ideal-thresholds-to-parallel-channels-and-calibrated-experiments"></a>
 <a id="what-can-a-charge-detector-distinguish"></a>
 
-**From recovery hierarchies to instrument design.** The short-time occurrence laws and concatenation relations of unresolved path substitutions organize identifiable history information into a hierarchy of recovery scales. Practically, this shifts measurement design from brute-force faster sampling to targeted observation: adding a counter aimed at the earliest hidden cycle layer lowers the required snapshot scaling. Real experiments also introduce parallel physical channels (such as an electron entering a two-contact island from either lead, or an ATP step versus a thermal slip, which denser vertex snapshots alone cannot separate) and detector noise. This toolkit combines the paper's exact ideal-model calculations with quantitative inference and measurement design for calibrated noisy instruments. For full assumptions and derivations, see [Physical interpretation and scientific scope](docs/SCIENTIFIC_SCOPE.md) and [the paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes).
+### From recovery hierarchies to instrument design
+
+The short-time occurrence laws and concatenation relations of unresolved path substitutions organize identifiable history information into a hierarchy of recovery scales. Practically, this shifts measurement design from brute-force faster sampling to targeted observation: adding a counter aimed at the earliest hidden layer lowers the required snapshot scaling. Real experiments also introduce parallel physical channels (such as an electron entering a two-contact island from either lead, or an ATP step versus a thermal slip, which denser vertex snapshots alone cannot separate) and detector noise. This toolkit combines the paper's exact ideal-model calculations with quantitative inference and measurement design for calibrated noisy instruments. For full assumptions and derivations, see [Physical interpretation and scientific scope](docs/SCIENTIFIC_SCOPE.md) and [the paper](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes).
 
 ## Quick start
 
@@ -143,19 +151,16 @@ homological-observability design --example parallel-channel --output-dir motor-d
 
 ### 3. Bring your own measurements
 
-Starting from raw experimental data does not require writing a full model JSON by hand:
-
-- **Import a raw CSV or NumPy table with `onboard`.** Even before transition rates or detector calibration are known, a position trace yields measured displacement and plateau fits. Set the goal to `physical_count` for an editable `posterior_request` draft and a `missing_inputs` calibration checklist without fabricating unobserved channels.
-- **Reuse an upstream fitted model.** Already have a fitted transition matrix or generator from another tool? [Import it with its state labels and time units](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator), and supply physical channel identities and count increments separately when targeting a channel count.
-- **Qualify model weights, edit templates, and verify with `replay`.** Use `qualify-weights` to declare, adopt, or verify candidate model weights across independent acquisitions without double-counting evidence. Export any bundled template with `--save-template`, adapt it using the [table import and agent guide](docs/AGENT_GUIDE.md), run into a fresh directory, and verify across machines:
+Import a raw CSV or NumPy trace (`onboard`) for displacement analysis or a missing-calibration checklist, import an upstream fitted transition matrix, qualify model weights (`qualify-weights`), or export any bundled template and verify runs across machines with `replay`:
 
 ```sh
+homological-observability onboard --example minflux --output-dir minflux-run
 homological-observability posterior --example triangle --save-template my-ring.json
 homological-observability posterior my-ring.json --output-dir my-ring
 homological-observability replay my-ring --output-dir my-ring-replayed
 ```
 
-Keep saved run directories unchanged; edit the independent input file and write revisions to a new directory. See the [finite-record guide](docs/FINITE_RECORDS.md) for input fields, numerical precision, and protocol comparisons.
+Keep saved run directories unchanged; edit independent input files and write revisions into new directories. See the [import and agent guide](docs/AGENT_GUIDE.md) and [finite-record guide](docs/FINITE_RECORDS.md) for custom tables, upstream models, and weight provenance.
 
 ## Worked examples across domains
 
@@ -406,8 +411,8 @@ On Windows:
 
 | What you need | Guides and references |
 | --- | --- |
-| Prepare inputs and compare counters | [Model inputs](docs/MODEL_GUIDE.md) · [Counter comparisons](docs/COMPARISON_GUIDE.md) · [Table import and replay](docs/AGENT_GUIDE.md) |
-| Analyze records or design measurements | [Finite records and protocols](docs/FINITE_RECORDS.md) · [Target and readout design](docs/TARGET_TASKS.md) · [Two-contact island](docs/TWO_CONTACT.md) |
+| Prepare inputs and compare counters | [Model inputs](docs/MODEL_GUIDE.md) · [Worked two-loop example](docs/END_TO_END_EXAMPLE.md) · [Counter comparisons](docs/COMPARISON_GUIDE.md) · [Table import and replay](docs/AGENT_GUIDE.md) |
+| Analyze records, ML features, or design measurements | [Finite records and protocols](docs/FINITE_RECORDS.md) · [Target and readout design](docs/TARGET_TASKS.md) · [Scientific ML (DFR)](docs/SCIENTIFIC_ML.md) · [Two-contact island](docs/TWO_CONTACT.md) |
 | Connect calculations to theory | [Paper map](PAPER_MAP.md) · [Scientific scope](docs/SCIENTIFIC_SCOPE.md) · [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
 | Check target derivations and validation | [Technical note](docs/TARGET_THEORY.md) · [Printable PDF](docs/TARGET_THEORY.pdf) · [Validation results](docs/TARGET_VALIDATION.md) |
 | Inspect output contracts and methods | [Output contract](docs/OUTPUT_CONTRACT.md) · [Conventions](docs/CONVENTIONS.md) · [Numerical methods](docs/NUMERICS.md) |
