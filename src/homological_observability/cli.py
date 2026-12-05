@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 import sysconfig
-from importlib import resources
+from importlib import metadata, resources
 from pathlib import Path
 from typing import Any
 
@@ -57,9 +57,23 @@ def _add_format(parser: argparse.ArgumentParser) -> None:
 
 def _agent_guide_path() -> Path:
     guide = Path("docs/AGENT_GUIDE.md")
-    installed = (
-        Path(sysconfig.get_path("data")) / "share/homological-observability" / guide
-    )
+    source_root = Path(__file__).resolve().parents[1]
+    checkout = source_root.parent / guide
+    if source_root.name == "src" and checkout.is_file():
+        return checkout
+
+    shared = Path("share/homological-observability") / guide
+    try:
+        files = metadata.files("homological-observability") or ()
+    except metadata.PackageNotFoundError:
+        files = ()
+    for entry in files:
+        if entry.match(shared.as_posix()):
+            installed = Path(entry.locate()).resolve()
+            if installed.is_file():
+                return installed
+
+    installed = Path(sysconfig.get_path("data")) / shared
     return installed if installed.is_file() else guide
 
 

@@ -37,6 +37,29 @@ def fenced_blocks(text: str, language: str) -> list[str]:
 
 
 class DocumentationTests(unittest.TestCase):
+    def test_cli_finds_the_guide_in_the_active_user_install(self) -> None:
+        from homological_observability import cli
+
+        with tempfile.TemporaryDirectory() as directory:
+            user_base = Path(directory).resolve()
+            site = user_base / "lib/site-packages"
+            dist_info = site / "homological_observability-1.dist-info"
+            dist_info.mkdir(parents=True)
+            guide = user_base / "share/homological-observability/docs/AGENT_GUIDE.md"
+            guide.parent.mkdir(parents=True)
+            guide.touch()
+            (dist_info / "RECORD").write_text(
+                "../../share/homological-observability/docs/AGENT_GUIDE.md,,\n",
+                encoding="utf-8",
+            )
+            with (
+                mock.patch.object(sys, "path", [str(site), *sys.path]),
+                mock.patch.object(
+                    cli, "__file__", site / "homological_observability/cli.py"
+                ),
+            ):
+                self.assertEqual(cli._agent_guide_path(), guide)
+
     def test_all_local_links_resolve(self) -> None:
         for path in public_markdown():
             text = path.read_text(encoding="utf-8")
