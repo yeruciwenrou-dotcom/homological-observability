@@ -12,7 +12,7 @@ The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stocha
 
 ---
 
-**[Quick start](#quick-start)** · Infer a noisy count and plan the next frame in two commands.  
+**[Install & quick start](#quick-start)** · Infer a noisy count and plan the next frame in two commands.<br>
 [Use your own data](docs/AGENT_GUIDE.md) · [Research tasks](#research-tasks) · [Worked examples](#worked-examples-across-domains) · [Python API](#python-api) · [Docs](#documentation-and-feedback)
 
 - **Residual history uncertainty, even at zero-dissipation equilibrium.** Finite sampling still hides integer loops and discrete parities missed by real linear rank; find exact sampling thresholds, locate hidden cycle directions, and compare counters (see the [bridged-ring study](#compare-counter-configurations) and [35-state critical example](docs/CRITICAL_EXPERIMENT.md#recover-a-target-from-known-opportunities-and-readouts)).
@@ -50,7 +50,7 @@ Running the `2.3` release candidate? See the [full changelog](CHANGELOG.md) for 
 
 ## Physical interpretation
 
-**Knowing the dynamical law does not make the realized history transparent.** The system evolves in continuous time, while the detector records its state with finite temporal resolution. An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop.
+**Knowing the dynamical law does not make the realized history transparent.** An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop. “Time accumulates the history, while finite access organizes its distinguishable structure” [1, Sec. VIII].
 
 <p align="center">
   <img src="docs/snapshot_ambiguity.svg" width="460" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">

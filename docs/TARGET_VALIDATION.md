@@ -72,8 +72,8 @@ snapshots and trajectory IDs.
 
 Using two instead of six counters reduces the counter payload by 66.7%, or the
 whole JSON record by about 9.4% under this encoding. Snapshot storage remains.
-The same-count alternative W + S0 is insufficient; its pressure-pair inputs
-agree while the targets are 0 and 2. Channel choice matters as well as count.
+W + S0 also uses two counters. Two trajectories give identical inputs but have
+target counts of 0 and 2, so these counters do not determine the target. Channel choice matters as well as count.
 
 A direct DeltaW accumulator, the two-counter scheme and the six-counter scheme
 are timed on the same event trajectories. If all events are available and only
@@ -82,8 +82,9 @@ useful when channels are restricted, records already exist, or measurements
 must serve several questions. Instrument costs enter through the physical
 recording design.
 
-The [prediction tutorial](SCIENTIFIC_ML.md) reports natural-data and constructed
-pressure results separately and accepts predictions from a user's model.
+The [prediction tutorial](SCIENTIFIC_ML.md) reports results for the constructed ambiguity pair
+separately from those for the natural trajectories. It accepts predictions from
+a user's model.
 The measurements here cover exact reconstruction and recording overhead.
 A training comparison can use the paired observation schemes with the same
 model, training procedure and evaluation split.

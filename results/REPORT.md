@@ -6,7 +6,7 @@
 
 The calculation reproduces the finite-cycle bridge posteriors, critical count
 limits, the Poisson-averaged binomial MAP identity, and the reciprocal-lattice
-peak mechanism presented in the paper.
+peak mechanism presented in Liu et al. [1].
 
 ## What the calculations explain
 
@@ -68,3 +68,7 @@ similar. This is a mechanism check, separate from the finite-ring experiments.
 
 The committed CSV tables are the numerical reference layer. The general
 theorems and their assumptions are established analytically in the paper.
+
+## References
+
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).

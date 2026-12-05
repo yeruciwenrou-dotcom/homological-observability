@@ -46,7 +46,7 @@ Running the `2.3` release candidate? See the [full changelog](https://github.com
 
 ## Physical interpretation
 
-**Knowing the dynamical law does not make the realized history transparent.** The system evolves in continuous time, while the detector records its state with finite temporal resolution. An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop.
+**Knowing the dynamical law does not make the realized history transparent.** An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop. “Time accumulates the history, while finite access organizes its distinguishable structure” [1, Sec. VIII].
 
 ![Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.](https://raw.githubusercontent.com/yeruciwenrou-dotcom/homological-observability/release/2.3-candidate/docs/snapshot_ambiguity.svg)
 
