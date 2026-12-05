@@ -50,7 +50,7 @@ Running the `2.3` release candidate? See the [full changelog](CHANGELOG.md) for 
 
 ## Physical interpretation
 
-**Knowing the dynamical law does not make the realized history transparent.** An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop. “Time accumulates the history, while finite access organizes its distinguishable structure” [1, Sec. VIII].
+**Knowing the dynamical law does not make the realized history transparent.** An unresolved local back-and-forth leaves net transport unchanged, whereas an unresolved winding shifts the net cycle count by an integer that accumulates under time concatenation. This mechanism already appears on the simplest cycle, a three-state ring: the direct jump A→B and the two-step detour A→C→B produce identical snapshots while differing by one closed loop. “Time accumulates the history, while finite access organizes its distinguishable structure” [[1, Sec. VIII]](https://zenodo.org/records/23424849/preview/Homological_Observability.pdf#page=26).
 
 <p align="center">
   <img src="docs/snapshot_ambiguity.svg" width="460" alt="Three-state ring: the blue direct A-to-B path and orange A-to-C-to-B path give the same snapshots but differ by one circulation.">
