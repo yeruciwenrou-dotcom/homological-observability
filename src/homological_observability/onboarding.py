@@ -690,7 +690,7 @@ def minflux_request():
         rows = archive["raw"].tolist()
     return {
         "schema_version": 1,
-        "source": "Wirth et al. (2024), DOI 10.5281/zenodo.10718784, CC BY 4.0. First deposited K28C trace at 50 μM ATP. The measured axis is oriented along the net observed movement.",
+        "source": "Jan Otto Wirth (2024), Zenodo v1, DOI 10.5281/zenodo.10718784, CC BY 4.0. First deposited K28C trace at 50 μM ATP. The measured axis is oriented along the net observed movement.",
         "source_sha256": hashlib.sha256(data).hexdigest(),
         "adapter": "minflux_k28c",
         "rows": rows,

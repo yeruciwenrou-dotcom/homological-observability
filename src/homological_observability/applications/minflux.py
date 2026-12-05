@@ -1,6 +1,6 @@
 """MINFLUX K28C scan-center estimator and signed on-axis projection.
 
-Based on the Wirth et al. deposition (10.5281/zenodo.10718784, CC BY 4.0)
+Based on the dataset deposited by Jan Otto Wirth (10.5281/zenodo.10718784, CC BY 4.0)
 and the project's independently translated reference analysis.
 """
 
