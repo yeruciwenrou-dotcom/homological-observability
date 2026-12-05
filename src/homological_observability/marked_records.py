@@ -168,6 +168,17 @@ def _request(request, task):
         raise ValueError(
             "weight basis must identify whether the current record was used"
         )
+    if task == "protocols" and weights["basis"] == "conditioned_on_current_record":
+        # Bare point weights are supported by older planning requests. A source
+        # observation or qualification must be verified before it becomes a prior.
+        if set(weights) - {"basis", "source", "values", "log_values"} or (
+            "independent_given_model_of" in request.get("acquisition", {})
+        ):
+            raise ValueError(
+                "Transfer current weights from their source record with "
+                "RecordStudy.from_request(source).next_experiment(...) before "
+                "comparing protocols for a new acquisition."
+            )
     if not isinstance(weights["values"], dict) or set(weights["values"]) != set(names):
         raise ValueError("explicit weights must cover every candidate")
     if "prior_values" in weights:

@@ -1,7 +1,9 @@
 """Regressions for action changes concealed by rounded probabilities."""
 
 import json
+import math
 import unittest
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
@@ -29,6 +31,55 @@ class ConditionalMassTests(unittest.TestCase):
                 result = render_recovery(recover_critical(self.request))
                 self.assertNotIn("retained mass: 100.000000%", result)
                 self.assertIn(f"retained mass: 1 minus 1e-{exponent}", result)
+
+    def test_rare_conditioned_residue_preserves_evidence_and_entropy_bounds(self):
+        request = dict(
+            schema_version=1,
+            source="Direct +2 or two +1 jumps, distinguished by a hidden bit",
+            operation="condition",
+            group={"free_rank": 1, "finite_moduli": [2]},
+            target={
+                "codomain": {"free_rank": 0, "finite_moduli": [2]},
+                "matrix": [[0, 1]],
+            },
+            target_shift=[0],
+            readouts={
+                "sum": {
+                    "codomain": {"free_rank": 1, "finite_moduli": []},
+                    "matrix": [[1, 0]],
+                }
+            },
+            readout="sum",
+            residue=[2],
+            opportunities=[],
+            counts={},
+            limits={"event_cutoff": 1},
+        )
+        for exponent in (155, 160, 163):
+            with self.subTest(exponent=exponent), localcontext() as context:
+                context.prec = 500
+                a = Decimal(10) ** -exponent
+                b = a * a
+                request["levy"] = [
+                    {"mark": [1, 0], "intensity": str(a)},
+                    {"mark": [2, 1], "intensity": str(b)},
+                ]
+                doc = recover_critical(request)
+                self.assertEqual(doc["status"], "COMPLETE")
+                r = doc["result"]
+                evidence = (b + a * a / 2) * (-a - b).exp()
+                lo, hi = map(Decimal.from_float, r["evidence_analytic_range"])
+                self.assertLessEqual(lo, evidence)
+                self.assertGreaterEqual(hi, evidence)
+                self.assertGreaterEqual(
+                    Decimal.from_float(r["unconditional_poisson_omission"]),
+                    1 - (-a - b).exp() * (1 + a + b),
+                )
+                error = r["entropy_tail"]["absolute_entropy_error_bound_nats"]
+                if exponent < 163:
+                    self.assertGreaterEqual(error, math.log(3) - 2 * math.log(2) / 3)
+                else:
+                    self.assertIsNone(error)
 
     def test_signed_difference_includes_all_omitted_mass(self):
         doc = recover_critical(self.request)

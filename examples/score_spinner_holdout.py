@@ -23,6 +23,7 @@ from scipy.stats import poisson, skellam
 import homological_observability as ho
 
 FPS = 30
+REFERENCE_RATES = (30, 15, 10, 2)
 N = 4
 FILES = ["0185", "0186", "0194", "0195"]
 TAU = 2 * np.pi
@@ -56,11 +57,18 @@ def windows(theta):
         # even if the real source contains a value exactly at a sector boundary.
         offsets = np.rint((unwrapped - y % TAU) / TAU).astype(int)
         delta = np.diff(phase + offsets * N)
+        winding = int(offsets[-1] - offsets[0])
+        reference_labels = [winding]
+        wrapped = y % TAU
+        for hz in REFERENCE_RATES[1:]:
+            steps = np.diff(wrapped[:: FPS // hz])
+            reference_labels.append(int((steps < -np.pi).sum() - (steps > np.pi).sum()))
         yield (
             tuple(phase[[0, FPS // 2, -1]].tolist()),
-            int(offsets[-1] - offsets[0]),
+            winding,
             delta,
             float(np.max(np.abs(d))),
+            reference_labels,
         )
 
 
@@ -134,9 +142,9 @@ def main(data, out):
             raise ValueError(f"Unexpected input digest for IMG_{name}")
     samples = {
         n: [
-            (c, i, z, t, d, m)
+            (c, i, *window)
             for c, i, a in angles(data / f"IMG_{n}_traj_v5.mat")
-            for z, t, d, m in windows(a)
+            for window in windows(a)
         ]
         for n in FILES
     }
@@ -150,7 +158,7 @@ def main(data, out):
             float(np.maximum(ds, 0).sum() / len(ds)),
             float(np.maximum(-ds, 0).sum() / len(ds)),
         ]
-    for c, i, z, t, d, m in train:
+    for c, i, z, t, d, m, labels in train:
         for obs in ((z[0], z[-1]), z):
             baseline[c, obs][t] += 1
     oracle_checks = []
@@ -195,22 +203,33 @@ def main(data, out):
             mix["decision"]["action"],
         )
 
-    def score(rows, rule):
+    @lru_cache(None)
+    def frequency_prediction(color, obs):
+        counts = baseline[color, obs]
+        return counts.most_common(1)[0][0] if counts else 0
+
+    def score(rows, rule, reference_errors=None):
         used = [x for x in rows if x[5] < rule]
         out = {}
         for tag in ("end", "mid_end"):
             err = eventerr = brier = predrisk = empr = zero = 0
-            for c, i, z, t, d, m in used:
+            for c, i, z, t, d, m, labels in used:
                 obs = (z[0], z[-1]) if tag == "end" else z
                 best, p, act = solve(c, obs)
                 err += best != t
                 eventerr += act != (t != 0)
                 brier += (p - (t != 0)) ** 2
                 predrisk += min(p, 1 - p)
-                counts = baseline[c, obs]
-                emp = counts.most_common(1)[0][0] if counts else 0
+                emp = frequency_prediction(c, obs)
                 empr += emp != t
                 zero += t != 0
+                if reference_errors is not None:
+                    for hz, label in zip(REFERENCE_RATES, labels, strict=True):
+                        counts = reference_errors[hz]
+                        if tag == "end":
+                            counts["changed_labels"] += label != t
+                        counts[tag]["model"] += best != label
+                        counts[tag]["frequency_baseline"] += emp != label
             out[tag] = {
                 "windows": len(used),
                 "integer_MAP_errors": int(err),
@@ -243,9 +262,18 @@ def main(data, out):
         "sector_rates": rates,
         "runs": {},
     }
+    reference_runs = {}
     for name in FILES[1:]:
         r = samples[name]
         tracks = {f"{x[0]}{x[1]}" for x in r}
+        reference_runs[name] = {
+            hz: {
+                "changed_labels": 0,
+                "end": {"model": 0, "frequency_baseline": 0},
+                "mid_end": {"model": 0, "frequency_baseline": 0},
+            }
+            for hz in REFERENCE_RATES
+        }
         result["runs"][name] = {
             "tracks": len(tracks),
             "possible_windows": sum(
@@ -253,7 +281,7 @@ def main(data, out):
                 for _, _, theta in angles(data / f"IMG_{name}_traj_v5.mat")
             ),
             "finite_windows": len(r),
-            "clean": score(r, np.pi / 2),
+            "clean": score(r, np.pi / 2, reference_runs[name]),
             "all_finite": score(r, np.inf),
         }
     test = [x for n in FILES[1:] for x in samples[n]]
@@ -266,6 +294,34 @@ def main(data, out):
         "finite_windows": len(test),
         "reference_qualified_windows": result["heldout_clean"]["end"]["windows"],
     }
+    window_counts = {
+        name: row["clean"]["end"]["windows"] for name, row in result["runs"].items()
+    }
+    by_hz = {}
+    for hz in REFERENCE_RATES:
+        by_run = {name: errors[hz] for name, errors in reference_runs.items()}
+        by_hz[str(hz)] = {
+            "changed_labels": sum(run["changed_labels"] for run in by_run.values()),
+            "per_run_counts": by_run,
+            "equal_run_integer_error_rate": {
+                tag: {
+                    decoder: math.fsum(
+                        run[tag][decoder] / window_counts[name]
+                        for name, run in by_run.items()
+                    )
+                    / len(by_run)
+                    for decoder in ("model", "frequency_baseline")
+                }
+                for tag in ("end", "mid_end")
+            },
+        }
+    result["reference_thinning"] = {
+        "phase": "first native frame of each one-second window",
+        "original_reference_hz": FPS,
+        "qualified_windows": sum(window_counts.values()),
+        "qualified_windows_by_run": window_counts,
+        "by_hz": by_hz,
+    }
     result["n_unique_product_calls"] = solve.cache_info().currsize
     result["solver_reference"] = {
         "method": "independent Skellam-per-segment reference, condition observed sectors and sum over lifts",
@@ -273,7 +329,7 @@ def main(data, out):
         "max_conditional_step_omission_upper": max(v[1] for v in oracle_checks),
     }
     # Future protocol risks use only the frequency of the initial sector/color in training.
-    start_distribution = Counter((c, z[0]) for c, i, z, t, d, m in train)
+    start_distribution = Counter((c, z[0]) for c, i, z, t, d, m, labels in train)
     prospective = {}
     for query in ("nonzero", "integer"):
         by_protocol = defaultdict(float)
@@ -346,6 +402,15 @@ def main(data, out):
         f"{prospective['integer']['mid_end']:.2%} wrong integer counts on new windows "
         "drawn from the training preparation. The rates above score observed windows "
         "against the 30 Hz reference.",
+        file=sys.stderr,
+    )
+    coarse = by_hz["2"]
+    coarse_rates = coarse["equal_run_integer_error_rate"]
+    print(
+        f"With only the scoring reference thinned to 2 Hz, "
+        f"{coarse['changed_labels']:,} of {sum(window_counts.values()):,} labels change. "
+        f"Training-frequency errors: {coarse_rates['end']['frequency_baseline']:.2%} "
+        f"vs. {coarse_rates['mid_end']['frequency_baseline']:.2%}.",
         file=sys.stderr,
     )
     print(

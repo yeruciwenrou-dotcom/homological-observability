@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from fractions import Fraction
 from importlib import resources
 
@@ -34,7 +35,7 @@ from ._critical_recovery_kernel import (
 )
 from ._integer_io import native_integer
 from ._record_inputs import fields, number, result_document, text
-from ._scientific_result import bound_text, confidence_percent
+from ._scientific_result import bound_text, confidence_percent, outward_float
 from .model import _array
 
 
@@ -138,6 +139,24 @@ def _finite_entropy(pmf):
         return float(total)
 
 
+def _tiny_poisson_diagnostics(lam, cutoff, retained_fiber, scaled_tail, budget):
+    """Bound absolute masses before either the survival function or its scale underflows."""
+    term = partial = Fraction(1)
+    for n in range(1, cutoff + 1):
+        term = budget.scalar(term * lam / n)
+        partial = budget.scalar(partial + term)
+    # exp(lam) = partial + R, with 0 <= R <= scaled_tail. The full
+    # evidence lies between retained_fiber/(partial+R) and
+    # (retained_fiber+R)/(partial+R); the latter increases in R.
+    normalizer = budget.scalar(partial + scaled_tail)
+    lower = outward_float(retained_fiber / normalizer, False)
+    upper = outward_float((retained_fiber + scaled_tail) / normalizer, True)
+    omission = outward_float(scaled_tail / normalizer, True)
+    # E[N; N > cutoff] = lam * P(N >= cutoff).
+    moment = outward_float(lam * (term + scaled_tail) / normalizer, True)
+    return [lower, upper], omission, moment
+
+
 def _condition_result(
     request, model, counts, readout, target, shift, cutoff, event, budget
 ):
@@ -168,24 +187,34 @@ def _condition_result(
     log_evidence = math.log(total.numerator) - math.log(total.denominator) - float(lam)
     evidence = math.exp(min(0.0, log_evidence)) if lam else float(total)
     omitted = float(poisson.sf(cutoff, float(lam))) if lam else 0.0
-    if lam and not omitted:
-        # A positive Poisson tail can be smaller than the least binary64 number.
-        omitted = math.ulp(0.0)
+    retained_lower = evidence
+    moment = float(lam) * float(poisson.sf(cutoff - 1, float(lam))) if lam else 0.0
+    if lam and omitted < sys.float_info.min:
+        evidence_range, omitted, moment = _tiny_poisson_diagnostics(
+            lam, cutoff, total, tail, budget
+        )
+        retained_lower = evidence_range[0]
+    elif lam:
+        evidence_range = [evidence, min(1.0, evidence + omitted)]
+    else:
+        evidence_range = _display_range(total)
     if lam and not float(lam):
         entropy_tail = {
             "absolute_entropy_error_bound_nats": None,
             "reason": "projected intensity below binary64 display range",
         }
-    elif lam and evidence:
+    elif lam and retained_lower:
         kernel = TruncatedKernel(
             model,
             counts,
             cutoff,
             {},
             omitted,
-            float(lam) * float(poisson.sf(cutoff - 1, float(lam))),
+            moment,
         )
-        entropy_tail = entropy_tail_budget(kernel, target, pmf, evidence, shift=shift)
+        entropy_tail = entropy_tail_budget(
+            kernel, target, pmf, retained_lower, shift=shift
+        )
         entropy_tail = {
             k: v if not isinstance(v, float) or math.isfinite(v) else None
             for k, v in entropy_tail.items()
@@ -252,9 +281,7 @@ def _condition_result(
         retained_evidence=evidence or None,
         log_evidence=log_evidence,
         unconditional_poisson_omission=omitted,
-        evidence_analytic_range=[evidence, min(1.0, evidence + omitted)]
-        if lam
-        else _display_range(total),
+        evidence_analytic_range=evidence_range,
         entropy_nats=_finite_entropy(pmf),
         entropy_tail=entropy_tail,
     )

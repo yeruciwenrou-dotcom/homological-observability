@@ -1,8 +1,10 @@
 # Inferring a target from a finite record
 
 Which integer counts fit one recorded trajectory? Would a different measurement
-reduce the risk of reporting the wrong count on the next run? Select the example
-that matches what you can observe.
+reduce the risk of reporting the wrong count on the next run? The
+[two-contact island derivation](NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md)
+shows how the joint law of the count and the readings answers both questions.
+Select the example that matches what you can observe.
 
 | Research question | Example result |
 | --- | --- |
@@ -569,12 +571,16 @@ Both decoders rank the extra frame first, although the same-information training
 
 To test how the scoring reference itself resolves winding, hold the 50,575 qualified windows, predictions and observations fixed and thin only the angular reference at a fixed phase. At 15 Hz and 10 Hz the crossing labels agree with 30 Hz in these three recordings. At 2 Hz, 14,027 labels change (27.74%); the training-frequency decoder then scores 24.56% error with endpoints and 25.70% with an added midpoint. Thus the reported 30 Hz result measures crossings resolvable by that reference.
 
+The `reference_thinning` entry in `summary.json` gives the sampling phase, the changed-label counts at each reference frequency, and the two decoders' errors for each observation schedule.
+
 ## Carrying current weights to an independent acquisition
 
 A numerical posterior records its truncation bound and floating-point qualification in
 `result.mixture.conditioned_weights.qualification`. To reuse a current distribution,
 attach those weights to the complete marked request that produced them. Then choose
 the operation appropriate to the scientific input.
+
+For a protocol comparison, call `RecordStudy.from_request(source).next_experiment(...)` on the qualified source record. Its returned `request` includes the transferred prior and can be passed directly to `compare-protocols`.
 
 | Python function | Meaning |
 | --- | --- |

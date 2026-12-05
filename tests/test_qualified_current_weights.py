@@ -14,6 +14,7 @@ from jsonschema import validate
 from homological_observability import (
     RecordStudy,
     adopt_current_weights,
+    compare_recording_protocols,
     declare_current_weights,
     infer_history,
     load_task_schema,
@@ -109,6 +110,30 @@ class QualificationTests(unittest.TestCase):
                     "certified" if with_prior else "not_asserted",
                 )
                 self.assertIs(mix["decision"]["action"], False)
+
+    def test_planning_requires_transfer_of_source_bound_weights(self):
+        protocols = [{"name": "frame", "times": [1]}]
+        qualified = verify_current_weights(self.source)
+        child = RecordStudy.from_request(qualified).next_experiment("B", protocols)
+        request = child["request"]
+        expected = -math.expm1(-2) / 2
+        self.assertAlmostEqual(
+            child["result"]["protocols"][0]["mixture_risk"], expected
+        )
+        self.assertEqual(
+            compare_recording_protocols(request)["result"], child["result"]
+        )
+        for values in (self.q, {"dim": 0.5, "bright": 0.5}):
+            source = deepcopy(self.source)
+            source["weights"]["values"] = values
+            raw = dict(request, weights=verify_current_weights(source)["weights"])
+            with self.subTest(values=values):
+                with self.assertRaisesRegex(ValueError, "next_experiment"):
+                    compare_recording_protocols(raw)
+                # Omitting the acquisition label must not bypass source verification.
+                raw.pop("acquisition")
+                with self.assertRaisesRegex(ValueError, "next_experiment"):
+                    compare_recording_protocols(raw)
 
     def test_identity_and_physical_changes(self):
         qualified = verify_current_weights(self.source)

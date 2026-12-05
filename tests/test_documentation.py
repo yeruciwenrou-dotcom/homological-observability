@@ -365,6 +365,7 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "docs/SCIENTIFIC_SCOPE.md",
             ROOT / "docs/END_TO_END_EXAMPLE.md",
             ROOT / "docs/MODEL_GUIDE.md",
+            ROOT / "docs/NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md",
             ROOT / "docs/OUTPUT_CONTRACT.md",
             ROOT / "docs/TARGET_TASKS.md",
             ROOT / "docs/TARGET_THEORY.md",

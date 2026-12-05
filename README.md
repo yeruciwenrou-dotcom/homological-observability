@@ -115,7 +115,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\homological-observability.exe posterior --example noisy-double-dot --output-dir dot-run
 ```
 
-Replace the wheel filename with `homological-observability-2.3.0rc14.tar.gz` to install from the source distribution. Saved reports use UTF-8.
+Replace the wheel filename with `homological_observability-2.3.0rc14.tar.gz` to install from the source distribution. Saved reports use UTF-8.
 
 <a id="new-in-22"></a>
 
@@ -417,7 +417,7 @@ On Windows:
 | --- | --- |
 | Prepare inputs and compare counters | [Model inputs](docs/MODEL_GUIDE.md) · [Worked two-loop example](docs/END_TO_END_EXAMPLE.md) · [Counter comparisons](docs/COMPARISON_GUIDE.md) · [Table import and replay](docs/AGENT_GUIDE.md) |
 | Analyze records, ML features, or design measurements | [Finite records and protocols](docs/FINITE_RECORDS.md) · [Target and readout design](docs/TARGET_TASKS.md) · [Scientific ML (DFR)](docs/SCIENTIFIC_ML.md) · [Two-contact island](docs/TWO_CONTACT.md) |
-| Connect calculations to theory | [Paper map](PAPER_MAP.md) · [Scientific scope](docs/SCIENTIFIC_SCOPE.md) · [Critical experiments](docs/CRITICAL_EXPERIMENT.md) |
+| Connect calculations to theory | [Paper map](PAPER_MAP.md) · [Scientific scope](docs/SCIENTIFIC_SCOPE.md) · [Critical experiments](docs/CRITICAL_EXPERIMENT.md) · [Count inference and measurement design with noisy records](docs/NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md) |
 | Check target derivations and validation | [Technical note](docs/TARGET_THEORY.md) · [Printable PDF](docs/TARGET_THEORY.pdf) · [Validation results](docs/TARGET_VALIDATION.md) |
 | Inspect output contracts and methods | [Output contract](docs/OUTPUT_CONTRACT.md) · [Conventions](docs/CONVENTIONS.md) · [Numerical methods](docs/NUMERICS.md) |
 | Verify paper evidence and data provenance | [Reproduction commands](#reproduce-the-paper-evidence) · [Computational report](results/REPORT.md) · [Data and mechanisms](docs/DATA_SOURCES.md) |

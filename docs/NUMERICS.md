@@ -158,6 +158,8 @@ factor. Restrict these joint masses to the observed readout **before**
 normalizing. Let $a_1,a_0$ be the retained event and complement masses in this
 fiber, $A=a_1+a_0$, and $T_K$ an upper bound for the total omitted mass in the
 same units. A single tail is shared across all labels and both actions.
+For an unbounded winding count, the [entropy bound](NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md#how-much-entropy-can-a-truncated-winding-count-hide)
+also uses the first moment of the omitted tail.
 
 For false-report cost $f$ and cost $g$ of missing a nonzero target coordinate, the signed unnormalized
 loss difference (report minus silence) has retained value $D=f a_0-g a_1$.

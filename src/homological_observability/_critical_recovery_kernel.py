@@ -358,7 +358,7 @@ def _assemble(
     lam = model.invisible_rate
     tail = _poisson_tail(event_cutoff, lam)
     if lam and tail == 0:
-        raise ArithmeticError("positive_poisson_tail_outside_binary64_range")
+        raise ArithmeticError("positive_poisson_tail_unresolved_in_binary64_evaluation")
     moment = float(lam * poisson.sf(event_cutoff - 1, lam)) if lam else 0.0
     return TruncatedKernel(model, counts, event_cutoff, out, tail, moment)
 
@@ -637,7 +637,7 @@ def average_over_environments(
     eps_n = _poisson_tail(ncut, model.invisible_rate)
     eps_m = _poisson_tail(mcut, model.visible_rate)
     if (model.invisible_rate and eps_n == 0) or (model.visible_rate and eps_m == 0):
-        raise ArithmeticError("positive_poisson_tail_outside_binary64_range")
+        raise ArithmeticError("positive_poisson_tail_unresolved_in_binary64_evaluation")
     eps_total = outward_float(1 - (1 - Fraction(eps_n)) * (1 - Fraction(eps_m)), True)
     lam = model.invisible_rate
     h_poisson = (1 + lam) * log1p(lam) - lam * log(lam) if lam else 0.0

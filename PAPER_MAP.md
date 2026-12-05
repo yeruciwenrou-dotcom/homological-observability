@@ -130,6 +130,8 @@ Finite-time posteriors use the actual time grid and rate model.
 The paper characterizes history uncertainty as temporal resolution changes.
 The applications below take a specified rate model and ask what a particular
 instrument can recover about a trajectory.
+For the joint law behind count inference and prospective risk, see
+[count inference and measurement design with noisy records](docs/NOISY_RECORDS_AND_MEASUREMENT_DESIGN.md).
 
 - **What happened on this run?** For [regular snapshots and exact counters](docs/FINITE_RECORDS.md#use-your-own-model),
   the [graph solver](src/homological_observability/posterior.py) identifies
