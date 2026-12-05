@@ -29,6 +29,7 @@ from ._critical_recovery_kernel import (
     partition_decision,
     poisson_cutoff,
     recovery_collision,
+    recovery_ranges,
     validate_environment,
 )
 from ._integer_io import native_integer
@@ -629,16 +630,12 @@ def _evaluate_critical_request(request):
                 if not model.invisible_rate:
                     exact_scores[name] = success
 
-                def interval(value):
-                    if not model.invisible_rate:
-                        return _display_range(value)
-                    return [min(1.0, value), min(1.0, value + tail)]
-
+                success_range, risk_range = recovery_ranges(success, risk, tail)
                 result["schemes"][name] = {
                     "map_success_retained_submeasure": min(1.0, float(success)),
-                    "map_success_analytic_range": interval(success),
+                    "map_success_analytic_range": success_range,
                     "map_risk_retained_submeasure": min(1.0, float(risk)),
-                    "map_risk_analytic_range": interval(risk),
+                    "map_risk_analytic_range": risk_range,
                 }
                 if risk > 0:
                     result["schemes"][name]["positive_support_collision"] = (

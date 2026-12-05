@@ -5,6 +5,7 @@ import json
 import math
 import unittest
 from copy import deepcopy
+from decimal import Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
@@ -42,6 +43,52 @@ class FullLawWorkflows(unittest.TestCase):
             lo, hi = tight["result"]["schemes"][label]["map_success_analytic_range"]
             self.assertLessEqual(lo, exact + 1e-15)
             self.assertGreaterEqual(hi, exact - 1e-15)
+
+    def test_rare_poisson_uncertainty_survives_in_both_full_law_intervals(self):
+        # Conditional on at least one fair opportunity, the hidden bit is fair.
+        # With invisible unit flips instead, its odd-parity probability is known.
+        for rate in (1e-8, 1e-22):
+            for op in ("average", "compare_given_counts"):
+                with self.subTest(rate=rate, op=op), localcontext() as context:
+                    context.prec = 90
+                    request = example("ranking")
+                    request["operation"] = op
+                    request["limits"] = {"tail": 1e-12}
+                    request["readouts"] = {
+                        "blind": {
+                            "codomain": {"free_rank": 0, "finite_moduli": []},
+                            "matrix": [],
+                        },
+                        "complete": request["target"],
+                    }
+                    if op == "average":
+                        del request["counts"]
+                        request["levy"] = []
+                        request["opportunities"][0].update(
+                            rate=rate,
+                            law=[
+                                {"mark": [0, 0], "probability": "1/2"},
+                                {"mark": [1, 0], "probability": "1/2"},
+                            ],
+                        )
+                        exponent = -Decimal.from_float(rate)
+                    else:
+                        request["counts"] = {}
+                        request["opportunities"] = []
+                        request["levy"] = [{"mark": [1, 0], "intensity": rate}]
+                        exponent = -2 * Decimal.from_float(rate)
+                    risk = (1 - exponent.exp()) / 2
+                    rows = recover_critical(request)["result"]["schemes"]
+                    for quantity, expected in (("risk", risk), ("success", 1 - risk)):
+                        lo, hi = rows["blind"][f"map_{quantity}_analytic_range"]
+                        self.assertLessEqual(Decimal.from_float(lo), expected)
+                        self.assertGreaterEqual(Decimal.from_float(hi), expected)
+                    self.assertEqual(
+                        rows["complete"]["map_success_analytic_range"], [1, 1]
+                    )
+                    self.assertEqual(
+                        rows["complete"]["map_risk_analytic_range"], [0, 0]
+                    )
 
     def test_replay_preserves_an_unordered_set_of_competing_readouts(self):
         req = example("ranking")

@@ -13,6 +13,7 @@ from fractions import Fraction as Q
 from typing import Mapping
 
 from ._critical_recovery_kernel import AbelianGroup
+from ._scientific_result import outward_float
 
 Label = tuple[int, ...]
 Joint = tuple[Label, Label]
@@ -170,22 +171,6 @@ def translation_stabilizer(
         if valid:
             good.add(h)
     return good
-
-
-def outward_float(x: Q, upward: bool) -> float | None:
-    """An outward binary64 display bound; exact rational remains authoritative."""
-    try:
-        y = float(x)
-    except OverflowError:
-        return None
-    if not math.isfinite(y):
-        return None
-    qy = Q(y)
-    if upward and qy < x:
-        y = math.nextafter(y, math.inf)
-    elif not upward and qy > x:
-        y = math.nextafter(y, -math.inf)
-    return y
 
 
 def encoded_interval(lo: Q, hi: Q, budget: Budget) -> dict:

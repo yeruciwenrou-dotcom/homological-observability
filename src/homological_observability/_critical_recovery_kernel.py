@@ -5,11 +5,14 @@ positive-convolution benchmark. Poisson bounds exclude floating-point roundoff.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp, fsum, isfinite, log, log1p, prod
+from fractions import Fraction
+from math import exp, expm1, fsum, inf, isfinite, log, log1p, nextafter, prod
 from types import MappingProxyType
 from typing import Callable, Mapping, Sequence
 
 from scipy.stats import poisson
+
+from ._scientific_result import outward_float
 
 Element = tuple[int, ...]
 Weights = dict[Element, float]
@@ -215,6 +218,14 @@ def binary_entropy(p: float) -> float:
     return -p * log(p) - (1 - p) * log1p(-p)
 
 
+def _poisson_tail(cutoff, rate):
+    if cutoff == 0:
+        # P(N > 0) = -expm1(-rate) <= rate. The usual survival function
+        # loses several ulps at tiny rates, even without an underflow.
+        return min(rate, 1.0, nextafter(-expm1(-rate), inf))
+    return float(poisson.sf(cutoff, rate))
+
+
 def poisson_cutoff(rate: float, tail_budget: float) -> int:
     if not 0 < tail_budget < 1:
         raise ValueError("tail_budget must be in (0,1)")
@@ -226,9 +237,9 @@ def poisson_cutoff(rate: float, tail_budget: float) -> int:
     if not isfinite(value):
         value = rate + 12 * (rate + 1) ** 0.5 + 32
     k = max(0, int(value))
-    while float(poisson.sf(k, rate)) > tail_budget:
+    while _poisson_tail(k, rate) > tail_budget:
         k += 1
-    while k and float(poisson.sf(k - 1, rate)) <= tail_budget:
+    while k and _poisson_tail(k - 1, rate) <= tail_budget:
         k -= 1
     return k
 
@@ -318,6 +329,17 @@ def partition_decision(fibers, accumulate=fsum):
     return accumulate(correct), accumulate(errors)
 
 
+def recovery_ranges(success, risk, omitted):
+    """Extend the smaller retained mass by the omitted tail, then take its complement."""
+    # A retained success can round to one while the independently accumulated
+    # risk is still positive. Keep the complement exact until outward conversion.
+    lower = max(0, min(1, Fraction(min(success, risk))))
+    upper = min(1, lower + Fraction(omitted))
+    small = [outward_float(lower, False), outward_float(upper, True)]
+    large = [outward_float(1 - upper, False), outward_float(1 - lower, True)]
+    return (small, large) if success <= risk else (large, small)
+
+
 def _assemble(
     model: KernelModel,
     counts: tuple[int, ...],
@@ -334,7 +356,7 @@ def _assemble(
             for _ in range(count):
                 out = convolve(model.group, out, item.kappa)
     lam = model.invisible_rate
-    tail = float(poisson.sf(event_cutoff, lam))
+    tail = _poisson_tail(event_cutoff, lam)
     if lam and tail == 0:
         raise ArithmeticError("positive_poisson_tail_outside_binary64_range")
     moment = float(lam * poisson.sf(event_cutoff - 1, lam)) if lam else 0.0
@@ -612,9 +634,11 @@ def average_over_environments(
             stats[name]["risk"].append(weight * risk)
             stats[name]["entropy"].append(weight * h_cond)
             stats[name]["entropy_inner_error"].append(weight * h_error)
-    eps_n = float(poisson.sf(ncut, model.invisible_rate))
-    eps_m = float(poisson.sf(mcut, model.visible_rate))
-    eps_total = eps_n + eps_m - eps_n * eps_m
+    eps_n = _poisson_tail(ncut, model.invisible_rate)
+    eps_m = _poisson_tail(mcut, model.visible_rate)
+    if (model.invisible_rate and eps_n == 0) or (model.visible_rate and eps_m == 0):
+        raise ArithmeticError("positive_poisson_tail_outside_binary64_range")
+    eps_total = outward_float(1 - (1 - Fraction(eps_n)) * (1 - Fraction(eps_m)), True)
     lam = model.invisible_rate
     h_poisson = (1 + lam) * log1p(lam) - lam * log(lam) if lam else 0.0
     c0 = h_poisson + (lam * log(len(model.levy)) if lam else 0.0)
@@ -629,12 +653,13 @@ def average_over_environments(
     for name, values in stats.items():
         success = min(1.0, fsum(values["success"]))
         risk = max(0.0, min(1.0, fsum(values["risk"])))
+        success_range, risk_range = recovery_ranges(success, risk, eps_total)
         h, hi = fsum(values["entropy"]), fsum(values["entropy_inner_error"])
         results[name] = {
             "map_success_retained_submeasure": success,
-            "map_success_analytic_range": [success, min(1.0, success + eps_total)],
+            "map_success_analytic_range": success_range,
             "map_risk_retained_submeasure": risk,
-            "map_risk_analytic_range": [risk, min(1.0, risk + eps_total)],
+            "map_risk_analytic_range": risk_range,
             "mean_conditional_entropy_nats": h,
             "entropy_inner_analytic_error": hi,
             "entropy_outer_analytic_error": outer_entropy_error,

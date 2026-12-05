@@ -9,11 +9,11 @@ from ._conditional_mass import (
     add_weight,
     convolve,
     exact_number,
-    outward_float,
     poisson_scaled_tail,
     rational_sum,
 )
 from ._critical_recovery_kernel import _count_vectors
+from ._scientific_result import outward_float
 
 
 def recovery_identity(readout, target):

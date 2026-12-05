@@ -282,4 +282,4 @@ The conditional calculation uses exact rational masses from the declared catalog
 
 For a readout comparison, `readout_comparison.possible_best` lists the schemes still eligible under the full law. Its verdict distinguishes a unique best scheme, an exact tie, overlap from omitted Poisson terms, and an unresolved arithmetic comparison.
 
-Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.
+Near certainty, consult the recovery-error interval. A success interval with upper endpoint 1 can still allow a small positive error. Exact group maps can identify a perfect readout. Two positive target labels at the same residue witness imperfect recovery. When these facts leave a choice open, bounded rational summation can separate the competing probabilities.

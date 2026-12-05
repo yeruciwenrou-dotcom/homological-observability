@@ -6,6 +6,22 @@ from decimal import Decimal
 from fractions import Fraction
 
 
+def outward_float(x: Fraction, upward: bool) -> float | None:
+    """An outward binary64 display bound; exact rational remains authoritative."""
+    try:
+        y = float(x)
+    except OverflowError:
+        return None
+    if not math.isfinite(y):
+        return None
+    qy = Fraction(y)
+    if upward and qy < x:
+        y = math.nextafter(y, math.inf)
+    elif not upward and qy > x:
+        y = math.nextafter(y, -math.inf)
+    return y
+
+
 def confidence_percent(value):
     """Keep all supplied digits when converting a probability threshold to percent."""
     percent = (Decimal(str(value)) * 100).normalize()
