@@ -343,6 +343,16 @@ class PosteriorTests(unittest.TestCase):
             1e-10,
         )
 
+    def test_simulated_dfr_record_can_be_used_with_a_different_target(self):
+        request = recording_example("posterior", "dfr")
+        request["target"]["coefficients"] = request["model"]["readouts"][0][
+            "coefficients"
+        ]
+        doc = ho.infer_target_posterior(request)
+        report = render_record_result(doc)
+        self.assertIn("simulated flashing-ratchet data", report)
+        self.assertNotIn("DeltaW counts signed crossings", report)
+
     def test_kinesin_endpoint_correction_and_odd_support(self):
         req = recording_example("posterior", "kinesin")
         doc = ho.infer_target_posterior(req)

@@ -906,8 +906,16 @@ def render_recovery(doc):
     if "target_shift" not in doc["request"]:
         lines.append("Labels are relative to the reference history.")
     if "map_success" in r:
+        retained = f"{r['map_success']:.6%}"
+        if retained == "100.000000%" and len(r["target_pmf"]) > 1:
+            # Risk is summed from the competing masses before conversion to float.
+            retained = (
+                f"1 minus {r['map_risk']:.6g}"
+                if r["map_risk"] > 0
+                else "below 100% (positive competing mass is below floating-point range)"
+            )
         lines.append(
-            f"Full-law MAP candidates among retained labels {r['map_actions']}. Full conditional law: success range {r['map_success_analytic_range']}. Success after normalizing the retained mass: {r['map_success']:.6%}."
+            f"Full-law MAP candidates among retained labels {r['map_actions']}. Full conditional law: success range {r['map_success_analytic_range']}. Success after normalizing the retained mass: {retained}."
         )
     if r.get("map_status") == "unresolved":
         lines.append(

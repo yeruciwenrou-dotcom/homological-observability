@@ -162,11 +162,12 @@ def _example_data_note(request):
     elif model_name == "DFR known-Q research application":
         command = "posterior" if key == "record" else "compare-protocols"
         reference = recording_example(command, "dfr")
-        note = (
-            "These observations match the bundled simulated flashing-ratchet data. "
-            "DeltaW counts signed crossings of a fixed cut with the potential ON minus "
-            "those with it OFF. W sums the two counts."
-        )
+        note = "These observations match the bundled simulated flashing-ratchet data."
+        if request["target"] == reference["target"]:
+            note += (
+                " DeltaW counts signed crossings of a fixed cut with the potential ON minus "
+                "those with it OFF. W sums the two counts."
+            )
     else:
         return None
     if (
