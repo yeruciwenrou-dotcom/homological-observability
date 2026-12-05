@@ -2,7 +2,7 @@ name: Reproduce companion checks
 
 on:
   push:
-    branches: [main, release/2.3-candidate]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
