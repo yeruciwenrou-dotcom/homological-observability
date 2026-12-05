@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import sysconfig
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,14 @@ def _add_format(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _agent_guide_path() -> Path:
+    guide = Path("docs/AGENT_GUIDE.md")
+    installed = (
+        Path(sysconfig.get_path("data")) / "share/homological-observability" / guide
+    )
+    return installed if installed.is_file() else guide
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="homological-observability",
@@ -75,7 +84,10 @@ def _build_parser() -> argparse.ArgumentParser:
             "\nNetworks and counters\n"
             "  analyze, compare        Analyze a network or compare counter configurations.\n"
             "  examples, example, study-example   Explore built-in networks and studies.\n"
-            "\nRun a command with --help for inputs and options."
+            "\nRun a command with --help for inputs and options.\n\n"
+            "The request and result formats are designed for researchers who delegate "
+            "calculations to AI agents.\n"
+            f"Agent guide: {_agent_guide_path()}"
         ),
     )
     parser.add_argument("--version", action="version", version=__version__)

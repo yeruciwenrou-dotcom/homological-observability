@@ -1,4 +1,9 @@
-"""Public API for exact homological-observability analysis."""
+"""Public API for homological observability.
+
+The request and result formats are designed for AI agents running calculations
+on a researcher's behalf. Use load_task_schema() for the versioned schemas and
+the bundled AGENT_GUIDE.md for agent workflows.
+"""
 
 from ._target_common import TargetLimits
 from ._weight_definition import Distribution as ModelWeightDistribution

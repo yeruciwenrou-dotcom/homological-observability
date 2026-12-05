@@ -164,7 +164,7 @@ homological-observability posterior my-ring.json --output-dir my-ring
 homological-observability replay my-ring --output-dir my-ring-replayed
 ```
 
-Keep saved run directories unchanged; edit independent input files and write revisions into new directories. See the [import and agent guide](docs/AGENT_GUIDE.md) and [finite-record guide](docs/FINITE_RECORDS.md) for custom tables, upstream models, and weight provenance.
+Keep saved run directories unchanged; edit independent input files and write revisions into new directories. We designed these interfaces so researchers can delegate calculations to AI agents, with versioned JSON schemas for requests, checklists for missing inputs, and `replay` for verifying saved runs. See the [import and agent guide](docs/AGENT_GUIDE.md) and [finite-record guide](docs/FINITE_RECORDS.md) for custom tables, upstream models, and weight provenance.
 
 ## Worked examples across domains
 
