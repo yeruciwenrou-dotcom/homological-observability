@@ -794,8 +794,14 @@ def render_recovery(doc):
             )
             if row.get("full_law_identity"):
                 retained = row["map_success_retained_submeasure"]
+                error_bound = row["truncation_only_risk_range"][1]
+                mass = (
+                    "approximately 100%"
+                    if retained == 1 and error_bound > 0
+                    else _percentage_range((retained, retained))
+                )
                 lines.append(
-                    f"    This readout determines the target exactly. Retained success mass: {_percentage_range((retained, retained))}. The truncation calculation alone gives error at most {bound_text(row['truncation_only_risk_range'][1], 4)}."
+                    f"    This readout determines the target exactly. Retained success mass: {mass}. The truncation calculation alone gives error at most {bound_text(error_bound, 4)}."
                 )
     elif decision := r.get("bounded_decision"):
         actions = [

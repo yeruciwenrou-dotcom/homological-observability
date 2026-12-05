@@ -78,7 +78,13 @@ class FullLawWorkflows(unittest.TestCase):
                         request["levy"] = [{"mark": [1, 0], "intensity": rate}]
                         exponent = -2 * Decimal.from_float(rate)
                     risk = (1 - exponent.exp()) / 2
-                    rows = recover_critical(request)["result"]["schemes"]
+                    doc = recover_critical(request)
+                    rows = doc["result"]["schemes"]
+                    if rate == 1e-22:
+                        self.assertIn(
+                            "Retained success mass: approximately 100%",
+                            render_recovery(doc),
+                        )
                     for quantity, expected in (("risk", risk), ("success", 1 - risk)):
                         lo, hi = rows["blind"][f"map_{quantity}_analytic_range"]
                         self.assertLessEqual(Decimal.from_float(lo), expected)
