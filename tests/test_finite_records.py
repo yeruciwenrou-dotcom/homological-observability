@@ -347,11 +347,14 @@ class PosteriorTests(unittest.TestCase):
         req = recording_example("posterior", "kinesin")
         doc = ho.infer_target_posterior(req)
         self.assertEqual(doc["result"]["map_candidates"], [1])
-        self.assertIn("Exact target: 1 ATP", render_record_result(doc))
+        report = render_record_result(doc)
+        self.assertIn("Exact target: 1 ATP", report)
+        self.assertIn("constructed six-state kinesin", report)
         req["model"]["readouts"].pop()
         del req["record"]["counts"]["A"]
-        result = output(req)
-        self.assertEqual(result["target_support"], {"offset": 1, "step": 2})
+        changed = ho.infer_target_posterior(req)
+        self.assertNotIn("constructed six-state kinesin", render_record_result(changed))
+        self.assertEqual(changed["result"]["target_support"], {"offset": 1, "step": 2})
 
     def test_schema_and_replay_do_not_depend_on_input_order(self):
         req = self.triangle

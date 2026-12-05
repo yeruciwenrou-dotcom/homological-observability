@@ -149,6 +149,35 @@ def write_record_request(path, request):
     Path(path).write_text(request_json(native), encoding="utf-8")
 
 
+def _example_data_note(request):
+    # Saved requests have no example flag. Match the observations themselves so
+    # an edited trajectory cannot inherit the provenance of a bundled example.
+    from .model import parse_model
+
+    model_name = request["model"]["name"]
+    key = "record" if "record" in request else "source"
+    if model_name == "Six-state kinesin topology" and key == "record":
+        reference = recording_example("posterior", "kinesin")
+        note = "The endpoint states and cumulative M and A counts match the constructed six-state kinesin example."
+    elif model_name == "DFR known-Q research application":
+        command = "posterior" if key == "record" else "compare-protocols"
+        reference = recording_example(command, "dfr")
+        note = (
+            "These observations match the bundled simulated flashing-ratchet data. "
+            "DeltaW counts signed crossings of a fixed cut with the potential ON minus "
+            "those with it OFF. W sums the two counts."
+        )
+    else:
+        return None
+    if (
+        request[key] == reference[key]
+        and request["time_unit"] == reference["time_unit"]
+        and request["model"] == model_to_dict(parse_model(reference["model"]))
+    ):
+        return note
+    return None
+
+
 def _graph_probability_text(value, indicator):
     if indicator > 0:
         if value <= indicator:
@@ -163,7 +192,7 @@ def _graph_probability_text(value, indicator):
 
 def render_record_result(doc):
     from ._record_reports import _clock_text
-    from ._scientific_result import bound_text
+    from ._scientific_result import bound_text, confidence_percent
 
     if doc.get("certification", {}).get("status") == "UNSUPPORTED":
         estimate = dict(doc)
@@ -209,24 +238,24 @@ def render_record_result(doc):
         if r.get("confidence_threshold_met") is not None:
             verdict = "met" if r["confidence_threshold_met"] else "not met"
             lines.append(
-                f"The requested {100 * r['confidence']:.12g}% posterior probability "
+                f"The requested {confidence_percent(r['confidence'])} posterior probability "
                 f"threshold for the leading count on this record is {verdict}."
             )
         elif r.get("total_variation_upper") is not None:
             lines.append(
                 f"The bounds do not settle whether the leading count on this record "
-                f"reaches the requested {100 * r['confidence']:.12g}% posterior probability."
+                f"reaches the requested {confidence_percent(r['confidence'])} posterior probability."
             )
         if "map_probability" in r:
             value = r["map_candidate"]
             if "residue_pmf" in r:
                 modulus = r["fourier_grid_size"]
                 lines.append(
-                    f"Estimated probability of residue {value % modulus} modulo {modulus}: {r['map_probability']:.8g}. This class includes all counts congruent to {value}."
+                    f"Estimated probability of residue {value % modulus} modulo {modulus}: {_graph_probability_text(r['map_probability'], 0)}. This class includes all counts congruent to {value}."
                 )
             else:
                 lines.append(
-                    f"Fourier-grid estimate for integer {value}: probability {r['map_probability']:.8g}."
+                    f"Fourier-grid estimate for integer {value}: probability {_graph_probability_text(r['map_probability'], 0)}."
                 )
         if r.get("total_variation_upper") is not None:
             tv = f"Full posterior TV upper bound {bound_text(r['total_variation_upper'], 8)}"
@@ -490,6 +519,8 @@ def render_record_result(doc):
                 lines.append(
                     f"  Sample mean risk bounds {json.dumps(p['mean_risk_bounds'])}: {threshold_status}"
                 )
+    if note := _example_data_note(doc["request"]):
+        lines.append(note)
     lines.append(f"Replay request SHA-256: {doc['request_sha256']}")
     return "\n".join(lines) + "\n"
 

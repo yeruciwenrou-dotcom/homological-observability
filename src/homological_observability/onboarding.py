@@ -862,16 +862,13 @@ def render_onboard(doc):
             f"Observations used: {', '.join(info['used_observations'])}. Mechanism clock: {info['model_time_unit']}."
         )
     if result.get("missing_inputs"):
-        if (
-            doc["request"].get("goal") == "physical_count"
-            and "posterior" not in result
-            and "measured_displacement" in result
-            and "instrument emission probabilities" in result["missing_inputs"]
-        ):
-            lines.append(
-                "Positions measure displacement. To infer the requested physical count, supply the channel rates, target increments and calibration linking hidden states to these observations."
-            )
-        lines.append("Supply " + ", ".join(result["missing_inputs"]) + ".")
+        missing = [
+            "instrument emission probabilities linking hidden states to the observed readings"
+            if item == "instrument emission probabilities"
+            else item
+            for item in result["missing_inputs"]
+        ]
+        lines.append("Supply " + ", ".join(missing) + ".")
     if (
         "posterior_request" in result
         and "posterior" not in result

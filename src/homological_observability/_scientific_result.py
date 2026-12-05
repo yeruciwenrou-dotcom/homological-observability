@@ -2,7 +2,16 @@
 
 import math
 import sys
+from decimal import Decimal
 from fractions import Fraction
+
+
+def confidence_percent(value):
+    """Keep all supplied digits when converting a probability threshold to percent."""
+    percent = (Decimal(str(value)) * 100).normalize()
+    return (
+        str(percent) if 0 < percent < Decimal("1e-6") else format(percent, "f")
+    ) + "%"
 
 
 def bound_text(value, digits=4, *, upper=True):

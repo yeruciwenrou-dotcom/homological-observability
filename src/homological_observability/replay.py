@@ -649,6 +649,12 @@ def _compare_science(old, new):
     }
 
 
+def _action_text(action):
+    if isinstance(action, bool):
+        return "report nonzero" if action else "report zero"
+    return "unavailable" if action is None else str(action)
+
+
 def render_replay(doc):
     item = doc["replay"]
     detail = ""
@@ -719,6 +725,17 @@ def render_replay(doc):
             "\nScientific actions changed."
             if item["action_changes"]
             else "\nScientific actions agree."
+        )
+    decisions = [
+        change
+        for change in item["action_changes"]
+        if change["path"].endswith(".action")
+    ]
+    for change in decisions:
+        scope = f" at {change['path']}" if len(decisions) > 1 else ""
+        detail += (
+            f"\nDecision changed{scope}: archived {_action_text(change['archived'])}, "
+            f"current {_action_text(change['current'])}."
         )
     if item["within_combined_certificates"] is not None:
         detail += f"\nCompatible with the two posterior certificates: {item['within_combined_certificates']}."

@@ -33,7 +33,7 @@ from ._critical_recovery_kernel import (
 )
 from ._integer_io import native_integer
 from ._record_inputs import fields, number, result_document, text
-from ._scientific_result import bound_text
+from ._scientific_result import bound_text, confidence_percent
 from .model import _array
 
 
@@ -668,10 +668,18 @@ def _evaluate_critical_request(request):
 
 def _percentage_range(pair):
     low, high = pair
-    if format(low, ".2%") == format(high, ".2%"):
-        return format(low, ".2%")
-    lower = bound_text(Fraction(low) * 100, 8, upper=False)
-    upper = bound_text(Fraction(high) * 100, 8)
+    short = format(low, ".2%")
+    if short == format(high, ".2%"):
+        if short not in ("0.00%", "100.00%") or (low == high and low in (0, 1)):
+            return short
+        if low == high:
+            return confidence_percent(low)
+        estimate = format(100 * low, ".8g")
+        if estimate not in ("0", "100") and estimate == format(100 * high, ".8g"):
+            return f"about {estimate}%"
+    digits = 17 if low > 0.9999 else 8
+    lower = bound_text(Fraction(low) * 100, digits, upper=False)
+    upper = bound_text(Fraction(high) * 100, digits)
     return f"[{lower}%, {upper}%]"
 
 
@@ -790,7 +798,7 @@ def render_recovery(doc):
             if row.get("full_law_identity"):
                 retained = row["map_success_retained_submeasure"]
                 lines.append(
-                    f"    This readout determines the target exactly. Retained success mass: {retained:.2%}. The truncation calculation alone gives error at most {bound_text(row['truncation_only_risk_range'][1], 4)}."
+                    f"    This readout determines the target exactly. Retained success mass: {_percentage_range((retained, retained))}. The truncation calculation alone gives error at most {bound_text(row['truncation_only_risk_range'][1], 4)}."
                 )
     elif decision := r.get("bounded_decision"):
         actions = [

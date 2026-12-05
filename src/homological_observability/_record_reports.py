@@ -5,7 +5,7 @@ import sys
 from decimal import Decimal
 from fractions import Fraction
 
-from ._scientific_result import bound_text
+from ._scientific_result import bound_text, confidence_percent
 
 
 def _clock_text(value):
@@ -485,7 +485,7 @@ def _protocols(doc, unit_loss):
             )
         if row.get("mixture_risk_interval") is not None:
             out.append(
-                f"    {sample['confidence']:.1%} sampling interval for "
+                f"    {confidence_percent(sample['confidence'])} sampling interval for "
                 + (
                     "wrong-decision risk: "
                     if unit_loss
@@ -496,7 +496,7 @@ def _protocols(doc, unit_loss):
             )
         if index and row.get("paired_improvement_interval") is not None:
             out.append(
-                f"    {sample['confidence']:.1%} paired sampling interval for the "
+                f"    {confidence_percent(sample['confidence'])} paired sampling interval for the "
                 + (
                     "risk reduction (percentage points): "
                     if unit_loss
