@@ -2,9 +2,9 @@
 
 # Import measurement tables, revise tasks, and replay runs
 
-After [installing version 2.3](../README.md#install), keep the request, report and result of each run together.
+Choose the example that fits your data and run it yourself or hand it to your agent. The input specifications are designed so AI agents can prepare inputs and run calculations on your behalf.
 
-These specifications are designed so AI agents can prepare inputs and run calculations on your behalf. Choose the example that fits your data and run it yourself or hand it to your agent. If a physical count requires additional calibration, the software tells you which inputs to supply rather than guessing unobserved channels.
+After [installing version 2.3](../README.md#install), keep the request, report and result of each run together. If a physical count requires additional calibration, the software tells you which inputs to supply rather than guessing unobserved channels.
 
 | Materials in hand | First command or Python function | Read first |
 | --- | --- | --- |
