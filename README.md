@@ -477,3 +477,7 @@ For computations with version 2.2.0, cite its [version DOI](https://doi.org/10.5
 GitHub's citation menu and [`CITATION.cff`](CITATION.cff) provide the software citation. Software authors: HongZheng Liu, YiNuo Tian, Zhiyue Wu, and Jianqun Cheng.
 
 The code is licensed under MIT. The bundled MINFLUX trace is licensed under CC BY 4.0, and the F₁ channel export includes MIT-licensed upstream material; see [NOTICE](NOTICE). The archived paper is licensed under CC BY 4.0.
+
+## Acknowledgments
+
+We acknowledge OpenAI's GPT and Google's Gemini for assistance with software engineering, documentation, and independent cross-checking. The authors take full responsibility for the software and its results.
