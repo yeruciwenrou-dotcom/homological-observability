@@ -60,7 +60,7 @@ homological-observability = "homological_observability.cli:main"
 
 [project.urls]
 Paper = "https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes"
-"Paper DOI" = "https://doi.org/10.5281/zenodo.23424849"
+"Paper DOI" = "https://doi.org/10.5281/zenodo.25685053"
 Repository = "https://github.com/yeruciwenrou-dotcom/homological-observability"
 Documentation = "https://github.com/yeruciwenrou-dotcom/homological-observability/blob/v2.3.0/README.md"
 Issues = "https://github.com/yeruciwenrou-dotcom/homological-observability/issues"

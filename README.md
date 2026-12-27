@@ -8,7 +8,7 @@
 
 This repository provides an open-source, **general-purpose research toolkit for homological observability**. With your own network, fitted model, or measured records, you can identify which loops and net counts (such as ATP hydrolyzed, electrons transferred, or turns completed) your measurements hide, test whether your sensors or machine-learning features determine a target, infer counts from noisy data, and compare measurement schemes before the next experiment.
 
-The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* (2026). The toolkit reproduces the paper's finite-model calculations and extends computational analysis to parallel physical channels, calibrated noisy detectors, and prospective measurement design.
+Liu, Tian, Wu, and Cheng develop the theory in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* ([version 2](https://doi.org/10.5281/zenodo.25685053), 2026). The toolkit reproduces the [original finite-cycle benchmarks](https://doi.org/10.5281/zenodo.23424849) and extends the analysis to parallel physical channels, calibrated noisy detectors, and prospective measurement design.
 
 ---
 
@@ -359,9 +359,9 @@ In Python, use `Fraction("1/3")` for an exact sampling exponent; model and study
 
 ## Reproduce the paper evidence
 
-For the [three-frame counting experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting) in the second manuscript version, run `python3 reproduce.py` in the linked directory. It computes the finite-spacing success probabilities and upper bounds in Eq. (F.46) using only the Python standard library.
+For the [three-frame counting experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/743dea6ae8ee31ce58a71935a3942d2028773a23/reproducibility/three_frame_counting) in [paper v2](https://doi.org/10.5281/zenodo.25685053), run `python3 reproduce.py` in the linked directory. It computes the finite-spacing success probabilities and upper bounds in Eq. (F.46) using only the Python standard library.
 
-For the original finite-cycle calculations (v1), [install the package](#install) and compare the generated tables against the frozen references:
+For the [original finite-cycle calculations (v1)](https://doi.org/10.5281/zenodo.23424849), [install the package](#install) and compare the generated tables against the frozen references:
 
 ```bash
 homological-observability reproduce --check --output-dir generated_results
@@ -428,7 +428,7 @@ For version history, see the [changelog](CHANGELOG.md). The [contributing guide]
 
 ## References
 
-1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
+1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability in Markov Jump Processes.** Zenodo, preprint v2 (2026). [doi:10.5281/zenodo.25685053](https://doi.org/10.5281/zenodo.25685053).
 2. S. Singh et al. **Universal First-Passage-Time Distribution of Non-Gaussian Currents.** *Physical Review Letters* **122**, 230602 (2019). [doi:10.1103/PhysRevLett.122.230602](https://doi.org/10.1103/PhysRevLett.122.230602).
 3. S. Li et al. **Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners.** *Communications Physics* **7**, 136 (2024). [doi:10.1038/s42005-024-01619-4](https://doi.org/10.1038/s42005-024-01619-4).
 4. Shengkai Li. **Data for “Memory of elastic collisions drives high minority spin and oscillatory entropy in underdamped chiral spinners”.** Trajectory dataset, Zenodo, v1 (2024). [doi:10.5281/zenodo.10899899](https://doi.org/10.5281/zenodo.10899899).
@@ -455,13 +455,13 @@ Cite the paper [1] for theoretical results and the software for computations. Wh
 @misc{liu2026stochastic_histories,
   author = {Liu, HongZheng and Tian, YiNuo and Wu, Zhiyue and Cheng, Jianqun},
   title = {{Stochastic Histories at Finite Temporal Resolution:
-            Homological Observability and Information Phase Diagrams
-            in Markov Jump Processes}},
+            Homological Observability in Markov Jump Processes}},
   year = {2026},
   howpublished = {Zenodo},
-  doi = {10.5281/zenodo.23424849},
-  url = {https://doi.org/10.5281/zenodo.23424849},
-  note = {Preprint, version 1}
+  version = {2},
+  doi = {10.5281/zenodo.25685053},
+  url = {https://doi.org/10.5281/zenodo.25685053},
+  note = {Preprint, version 2}
 }
 ```
 

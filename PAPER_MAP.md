@@ -3,7 +3,7 @@
 The installed guide includes the requests, derivations, source files and reference outputs for the release you installed. The [three-frame counting example](#three-frame-counting) runs separately from a repository checkout.
 
 The frozen benchmarks correspond to the original paper (v1),
-*[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* [1].
+*[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://doi.org/10.5281/zenodo.23424849)* [1].
 See the [citation information](README.md#citation-and-license) for the
 paper and archived software release.
 
@@ -22,10 +22,9 @@ trajectory or a choice of recording schedules, see
 
 ## Three-frame counting
 
-The [triangle and pentagon example](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting) follows the second manuscript version,
-*Stochastic Histories at Finite Temporal Resolution: Homological Observability
-in Markov Jump Processes*. Run these commands in that directory, available
-from the repository separately from the 2.3.0 installation.
+The [triangle and pentagon example](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/743dea6ae8ee31ce58a71935a3942d2028773a23/reproducibility/three_frame_counting) reproduces the calculations in [paper v2](https://doi.org/10.5281/zenodo.25685053) [4].
+Use the linked directory for the exact revision cited on page 32.
+The example runs separately from the 2.3.0 installation.
 
 | Paper result | What to run | What to check |
 | --- | --- | --- |
@@ -223,3 +222,4 @@ The original software baseline, v1.1.0 [3], preserves the paper calculations. [N
 1. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes.** Zenodo, preprint v1 (2026). [doi:10.5281/zenodo.23424849](https://doi.org/10.5281/zenodo.23424849).
 2. R. C. Read and R. J. Wilson. **An Atlas of Graphs.** Oxford University Press (1998). Graphs distributed with [NetworkX `graph_atlas_g`](https://networkx.org/documentation/stable/reference/generated/networkx.generators.atlas.graph_atlas_g.html).
 3. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Homological Observability: Cycle Histories and Sampling Thresholds in Markov Jump Processes.** Software, Zenodo, v1.1.0 (2026). [doi:10.5281/zenodo.23329444](https://doi.org/10.5281/zenodo.23329444).
+4. H. Liu, Y. Tian, Z. Wu and J. Cheng. **Stochastic Histories at Finite Temporal Resolution: Homological Observability in Markov Jump Processes.** Zenodo, preprint v2 (2026). [doi:10.5281/zenodo.25685053](https://doi.org/10.5281/zenodo.25685053).
