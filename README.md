@@ -40,6 +40,7 @@ The theoretical framework was introduced by Liu, Tian, Wu, and Cheng in *[Stocha
 | **Audit ML features, project onto legal integer cosets, and score models** `extended in 2.3` | [Scientific ML example](#target-analysis-and-scientific-ml) · [Evaluate predictions](docs/SCIENTIFIC_ML.md#supply-your-models-predictions) · [Legal coset action](docs/SCIENTIFIC_ML.md#choose-an-action-in-the-observed-integer-coset) |
 | **Import your own table or fitted model, qualify weights, and replay runs** `new in 2.3` | [Import table](docs/AGENT_GUIDE.md#import-your-own-measurement-table) · [Import model](docs/AGENT_GUIDE.md#import-an-upstream-transition-matrix-or-generator) · [Qualify weights](docs/FINITE_RECORDS.md#carrying-current-weights-to-an-independent-acquisition) · [Replay](docs/AGENT_GUIDE.md#revise-a-saved-task-and-replay) |
 | **Reproduce the paper's frozen reference calculations** | [Reproduce evidence](#reproduce-the-paper-evidence) · [Paper-to-code map](PAPER_MAP.md) |
+| **Predict the chance of an exact count from three-frame frequencies** | [Triangle and pentagon experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting) · [Paper-to-code map](PAPER_MAP.md#three-frame-counting) |
 
 <a id="new-in-23"></a>
 
@@ -358,7 +359,9 @@ In Python, use `Fraction("1/3")` for an exact sampling exponent; model and study
 
 ## Reproduce the paper evidence
 
-After [installing the package](#install), regenerate the paper's finite-cycle calculations and compare them against the frozen reference tables:
+For the [three-frame counting experiment](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting) in the second manuscript version, run `python3 reproduce.py` in the linked directory. It computes the finite-spacing success probabilities and upper bounds in Eq. (F.46) using only the Python standard library.
+
+For the original finite-cycle calculations (v1), [install the package](#install) and compare the generated tables against the frozen references:
 
 ```bash
 homological-observability reproduce --check --output-dir generated_results

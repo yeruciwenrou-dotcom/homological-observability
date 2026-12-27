@@ -1,8 +1,8 @@
 # Paper map and evidence
 
-The installed guide includes the example requests, derivations, reference outputs and source files cited below, all from the version you installed. For the complete development environment and executable test suite, unpack the source distribution.
+The installed guide includes the requests, derivations, source files and reference outputs for the release you installed. The [three-frame counting example](#three-frame-counting) runs separately from a repository checkout.
 
-This repository provides the companion code for
+The frozen benchmarks correspond to the original paper (v1),
 *[Stochastic Histories at Finite Temporal Resolution: Homological Observability and Information Phase Diagrams in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* [1].
 See the [citation information](README.md#citation-and-license) for the
 paper and archived software release.
@@ -19,6 +19,25 @@ after the available observations. For a reader's introduction, start with
 [physical interpretation and scope](docs/SCIENTIFIC_SCOPE.md). For a measured
 trajectory or a choice of recording schedules, see
 [finite records and protocol comparisons](#finite-records-and-protocol-comparisons).
+
+## Three-frame counting
+
+The [triangle and pentagon example](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting) follows the second manuscript version,
+*Stochastic Histories at Finite Temporal Resolution: Homological Observability
+in Markov Jump Processes*. Run these commands in that directory, available
+from the repository separately from the 2.3.0 installation.
+
+| Paper result | What to run | What to check |
+| --- | --- | --- |
+| Proposition 4.4 and Appendix B.5 | `python3 reproduce.py --full` | Three-frame error coefficients and the two-ring expansions |
+| Section VIII C, Eqs. (8.4)–(8.6) | [Calibration and scoring](https://github.com/yeruciwenrou-dotcom/homological-observability/tree/main/reproducibility/three_frame_counting#measure-predict-and-score-a-fresh-run) | Count triples on a separate recording before scoring a fresh run |
+| Appendix F.7, Eqs. (F.41) and (F.46) | `python3 reproduce.py` | Shortest-path success and the upper bound on optimal success at two frame spacings |
+| Figure 5 and the single-ring limits | `python3 critical_limits.py` with version 2.3.0 | Compare 0.7993 and 0.8938 for both counts, and 0.4658 for each designated ring at its own calibrated time |
+
+The two finite-spacing columns average over all records. Inferring a
+posterior for one supplied record answers a different question. The v1
+[reference calculations](#frozen-finite-cycle-evidence) keep their original
+inputs and commands.
 
 ## Integer homology and filtrations
 
