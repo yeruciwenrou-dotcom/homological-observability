@@ -10,6 +10,8 @@ This repository provides an open-source, **general-purpose research toolkit for 
 
 Liu, Tian, Wu, and Cheng develop the theory in *[Stochastic Histories at Finite Temporal Resolution: Homological Observability in Markov Jump Processes](https://www.alphaxiv.org/abs/2610.homological-observability-markov-jump-processes)* ([version 2](https://doi.org/10.5281/zenodo.25685053), 2026). The toolkit reproduces the [original finite-cycle benchmarks](https://doi.org/10.5281/zenodo.23424849) and extends the analysis to parallel physical channels, calibrated noisy detectors, and prospective measurement design.
 
+**Companion essay** · [Perrin’s Thirty Seconds — On the Knowability of the Past](https://yeruciwenrou-dotcom.github.io/essays/perrin/)
+
 ---
 
 **[Install & quick start](#quick-start)** · Infer a noisy count and plan the next frame in two commands.<br>
